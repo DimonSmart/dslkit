@@ -51,6 +51,7 @@ namespace DSLKIT.Parser
                                 if (ReferenceEquals(rightFirst, Empty))
                                 {
                                     containsEmpty = true;
+                                    continue;
                                 }
 
                                 updated |= leftFirsts.Add(rightFirst);

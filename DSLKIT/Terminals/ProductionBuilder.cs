@@ -95,7 +95,7 @@ namespace DSLKIT.Terminals
             foreach (var expandedTerms in ExpandInlinePatterns(terms))
             {
                 var definition = BuildRuleDefinition(
-                    expandedTerms.Length == 0 && terms.Length > 0
+                    expandedTerms.Length == 0
                         ? new object[] { EmptyTerm.Empty }
                         : expandedTerms);
                 var production = new Production(leftNonTerminal, definition);

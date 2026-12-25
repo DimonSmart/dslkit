@@ -55,10 +55,11 @@ namespace DSLKIT.Parser
                 throw new InvalidOperationException($"No extended root non-terminal found for '{_root.Name}'.");
             }
 
+            foreach (var production in _exProductions)
+                _follow.TryAdd(production.ExLeftNonTerminal, []);
+
             foreach (var rootSymbol in rootSymbols)
-            {
-                _follow.Add(rootSymbol, new HashSet<ITerm> { _eof });
-            }
+                _follow[rootSymbol].Add(_eof);
 
             bool updated;
             do
@@ -68,48 +69,25 @@ namespace DSLKIT.Parser
                 {
                     var rule = exProduction.ExProductionDefinition;
                     var r = exProduction.ExLeftNonTerminal;
-                    var count = rule.Count;
-                    if (count >= 2)
+                    for (var i = 0; i < rule.Count; i++)
                     {
-                        // 2.Suppose we have a rule R → a* DB.
-                        // Everything in First(B)(except for ε) is added to Follow(D).
-                        for (var i = 0; i < rule.Count - 1; i++)
+                        if (rule[i] is not IExNonTerminal nonTerminal)
+                            continue;
+
+                        var suffixNullable = true;
+                        for (var j = i + 1; j < rule.Count; j++)
                         {
-                            var termD = rule[i];
-                            var termB = rule[i + 1];
-                            if (termD is not IExNonTerminal exNonTerminalD)
+                            var firstInfo = GetFirstInfo(rule[j]);
+                            updated |= AddFollow(nonTerminal, firstInfo.NonEmptyTerms);
+                            if (!firstInfo.HasEpsilon)
                             {
-                                continue;
-                            }
-
-                            var firstInfo = GetFirstInfo(termB);
-                            updated |= AddFollow(exNonTerminalD, firstInfo.NonEmptyTerms);
-                        }
-
-                        // Add back cycle with epsilon checking
-                        // 2.Suppose we have a rule R → a* DB.
-                        // 2.1 If First(B) contains ε then everything in Follow(R) is put in Follow(D)
-                        for (var i = rule.Count - 2; i >= 0; i--)
-                        {
-                            var termD = rule[i];
-                            var termB = rule[i + 1];
-
-                            var firstInfo = GetFirstInfo(termB);
-                            if (firstInfo.HasEpsilon && termD is IExNonTerminal exNonTerminalD)
-                            {
-                                updated |= AddFollow(exNonTerminalD, GetFollow(r));
-                            }
-                            else
-                            {
+                                suffixNullable = false;
                                 break;
                             }
                         }
-                    }
 
-                    // if we have a rule R → a* D, then everything in Follow(R) is placed in Follow(D).
-                    if (rule[count - 1] is IExNonTerminal lastNonTerminal)
-                    {
-                        updated |= AddFollow(lastNonTerminal, GetFollow(r));
+                        if (suffixNullable)
+                            updated |= AddFollow(nonTerminal, GetFollow(r));
                     }
                 }
             } while (updated);

@@ -27,13 +27,13 @@ namespace DSLKIT.Parser
         {
             Name = name;
             Root = root;
-            Terminals = terminals as IReadOnlyCollection<ITerminal> ?? terminals.ToList();
-            NonTerminals = nonTerminals as IReadOnlyCollection<INonTerminal> ?? nonTerminals.ToList();
-            Productions = productions as IReadOnlyCollection<Production> ?? productions.ToList();
-            ExProductions = exProductions as IReadOnlyCollection<ExProduction> ?? exProductions.ToList();
+            Terminals = terminals.ToList().AsReadOnly();
+            NonTerminals = nonTerminals.ToList().AsReadOnly();
+            Productions = productions.ToList().AsReadOnly();
+            ExProductions = exProductions.ToList().AsReadOnly();
             Firsts = firsts;
             Follows = follows;
-            RuleSets = ruleSets as IReadOnlyCollection<RuleSet> ?? ruleSets.ToList();
+            RuleSets = ruleSets.ToList().AsReadOnly();
             TranslationTable = translationTable;
             ActionAndGotoTable = actionAndGotoTable;
             Eof = eof ?? EofTerminal.Instance;
