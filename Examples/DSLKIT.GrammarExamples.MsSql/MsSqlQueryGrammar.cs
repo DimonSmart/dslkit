@@ -82,9 +82,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(SelectItemList).Repeat(SeparatedBy(",", SelectItem));
             gb.Rule(QueryAliasTerm).CanBe(StrictIdentifierTerm);
             gb.Rule(SelectItem).OneOf(
-                ["*"], [Expression, "AS", Choice(QueryAliasTerm, stringLiteral)],
-                [Expression, Choice(QueryAliasTerm, stringLiteral)], [Expression], [QualifiedName, ".", "*"],
-                [VariableReference, Choice("=", CompoundAssignOp), Expression]);
+                ["*"], [Expression, Choice("AS", Seq()), Choice(QueryAliasTerm, stringLiteral)], [Expression],
+                [QualifiedName, ".", "*"], [VariableReference, Choice("=", CompoundAssignOp), Expression]);
         }
     }
 }

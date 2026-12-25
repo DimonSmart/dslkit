@@ -148,8 +148,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(DropIndexOption).OneOf(
                 ["MAXDOP", "=", Expression], ["ONLINE", "=", "ON"], ["ONLINE", "=", "OFF"],
                 ["MOVE", "TO", DropMoveToTarget],
-                ["MOVE", "TO", DropMoveToTarget, "FILESTREAM_ON", DropFileStreamTarget],
-                ["FILESTREAM_ON", DropFileStreamTarget]);
+                [Choice(Seq("MOVE", "TO", DropMoveToTarget), Seq()), "FILESTREAM_ON", DropFileStreamTarget]);
             gb.Rule(DropMoveToTarget).OneOf([QualifiedName], [QualifiedName, Parens(AdminIdentifierTerm)]);
             gb.Rule(DropFileStreamTarget)
                 .CanBe(QualifiedName);

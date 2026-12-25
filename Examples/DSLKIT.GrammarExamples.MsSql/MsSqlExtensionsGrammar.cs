@@ -52,10 +52,9 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(MatchGraphShortestPath).CanBe(MatchGraphShortestPathBody, "{", number, ",", number, "}");
             gb.Rule(MatchGraphPath).CanBe(GraphIdentifierTerm, Optional(MatchGraphStepChain));
             gb.Rule(MatchGraphShortestPathBody).CanBe(GraphIdentifierTerm, Parens(MatchGraphStepChain));
-            gb.Rule(MatchGraphStep)
-                .CanBe("-", Parens(GraphIdentifierTerm), "-", ">", GraphIdentifierTerm)
-                .Or("<", "-", Parens(GraphIdentifierTerm), "-", GraphIdentifierTerm)
-                .Or("-", Parens(GraphIdentifierTerm), "-", GraphIdentifierTerm);
+            gb.Rule(MatchGraphStep).OneOf(
+                ["-", Parens(GraphIdentifierTerm), "-", ">", GraphIdentifierTerm],
+                [Choice("<", Seq()), "-", Parens(GraphIdentifierTerm), "-", GraphIdentifierTerm]);
             gb.Rule(MatchGraphStepChain).Repeat(OneOrMore(MatchGraphStep));
         }
 
@@ -87,9 +86,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ["WHEN", "NOT", "MATCHED", "BY", "SOURCE", Optional("AND", SearchCondition), "THEN", MergeMatchedAction]);
             gb.Rule(MergeMatchedAction).OneOf(["UPDATE", "SET", UpdateSetList], ["DELETE"]);
             gb.Rule(MergeNotMatchedAction).OneOf(
-                ["INSERT", Parens(InsertColumnList), "VALUES", Parens(InsertValueList)],
-                ["INSERT", "VALUES", Parens(InsertValueList)],
-                ["INSERT", Parens(InsertColumnList), "DEFAULT", "VALUES"], ["INSERT", "DEFAULT", "VALUES"]);
+                ["INSERT", Choice(Parens(InsertColumnList), Seq()), "VALUES", Parens(InsertValueList)],
+                ["INSERT", Choice(Parens(InsertColumnList), Seq()), "DEFAULT", "VALUES"]);
         }
 
         public static void BuildSecurityPolicyGrammar(GrammarBuilder gb)

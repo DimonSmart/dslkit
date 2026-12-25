@@ -70,8 +70,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateTableColumnConstraintBody).OneOf(
                 ["PRIMARY", "KEY", Optional(CreateTableColumnKeyClusterType)],
                 ["UNIQUE", Optional(CreateTableColumnKeyClusterType)], ["CHECK", Parens(SearchCondition)],
-                ["FOREIGN", "KEY", "REFERENCES", QualifiedName, Optional(Parens(SchemaDdlIdentifierList))],
-                ["REFERENCES", QualifiedName, Optional(Parens(SchemaDdlIdentifierList))], ["DEFAULT", Expression]);
+                [Choice(Seq("FOREIGN", "KEY"), Seq()), "REFERENCES", QualifiedName, Optional(Parens(SchemaDdlIdentifierList))],
+                ["DEFAULT", Expression]);
 
             gb.Rule(CreateTableTableConstraintBody).OneOf(
                 ["PRIMARY", "KEY", Optional("NONCLUSTERED", "HASH"), Parens(CreateTableKeyColumnList)],
@@ -207,7 +207,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or(IndexOnOffValue);
             gb.Rule(IndexOptionValue).CanBe(Choice("NONE", "SELF", "BLOCKERS", "ROW", "COLUMNSTORE_ARCHIVE"));
             gb.Rule(IndexOptionValue).OneOf(
-                [Expression, "MINUTES"], [IndexOnOffValue, Parens(IndexOptionList)], [Parens(IndexOptionList)]);
+                [Expression, "MINUTES"], [Choice(IndexOnOffValue, Seq()), Parens(IndexOptionList)]);
             gb.Rule(IndexOnOffValue).CanBe(Choice("ON", "OFF"));
 
             gb.Rule(NamedOptionValue).CanBe(Expression);

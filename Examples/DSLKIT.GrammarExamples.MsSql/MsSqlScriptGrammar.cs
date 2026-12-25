@@ -19,7 +19,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(Script).OneOf(
                 [StatementList], [StatementList, StatementSeparatorList], [StatementSeparatorList, StatementList],
-                [StatementSeparatorList, StatementList, StatementSeparatorList], [StatementSeparatorList], []);
+                [Choice(Seq(StatementSeparatorList, StatementList), Seq()), StatementSeparatorList], []);
             gb.Rule(StatementList).OneOf(
                 [Statement], [StatementList, StatementSeparatorList, Statement],
                 [StatementList, ImplicitStatementNoLeadingWith]);

@@ -49,16 +49,13 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("INSERT", InsertTarget, DeleteOutputClause, "VALUES", RowValueList)
                 .Or("INSERT", InsertTarget, DeleteOutputClause, QueryExpression);
             gb.Rule(InsertTarget).OneOf(
-                ["INTO", DmlQualifiedName], [DmlQualifiedName],
-                ["INTO", DmlQualifiedName, Parens(InsertColumnList)], [DmlQualifiedName, Parens(InsertColumnList)],
-                ["INTO", VariableReference], [VariableReference],
-                ["INTO", VariableReference, Parens(InsertColumnList)],
-                [VariableReference, Parens(InsertColumnList)],
-                ["INTO", DmlQualifiedName, "WITH", Parens(TableHintLimitedList)],
-                [DmlQualifiedName, "WITH", Parens(TableHintLimitedList)],
+                [Choice("INTO", Seq()), DmlQualifiedName],
+                [Choice("INTO", Seq()), DmlQualifiedName, Parens(InsertColumnList)],
+                [Choice("INTO", Seq()), VariableReference],
+                [Choice("INTO", Seq()), VariableReference, Parens(InsertColumnList)],
+                [Choice("INTO", Seq()), DmlQualifiedName, "WITH", Parens(TableHintLimitedList)],
                 ["INTO", DmlQualifiedName, Parens(InsertColumnList), "WITH", Parens(TableHintLimitedList)],
-                ["INTO", DmlQualifiedName, "WITH", Parens(TableHintLimitedList), Parens(InsertColumnList)],
-                [DmlQualifiedName, "WITH", Parens(TableHintLimitedList), Parens(InsertColumnList)]);
+                [Choice("INTO", Seq()), DmlQualifiedName, "WITH", Parens(TableHintLimitedList), Parens(InsertColumnList)]);
             gb.Rule(InsertColumnList).Repeat(SeparatedBy(",", DmlIdentifierTerm));
             if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
@@ -98,11 +95,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 NOEXPAND INDEX FORCESEEK FORCESCAN
                 """));
 
-            gb.Rule(DeleteStatementTail).OneOf(
-                [DeleteOutputClause, DeleteStatementTailNoOutput], [DeleteStatementTailNoOutput]);
-            gb.Rule(DeleteStatementTailNoOutput).OneOf(
-                [DeleteSourceFromClause, DeleteStatementTailNoFrom], [DeleteStatementTailNoFrom]);
-            gb.Rule(DeleteStatementTailNoFrom).OneOf([DeleteWhereClause, DeleteOptionOpt], [DeleteOptionOpt]);
+            gb.Rule(DeleteStatementTail).CanBe(Choice(DeleteOutputClause, Seq()), DeleteStatementTailNoOutput);
+            gb.Rule(DeleteStatementTailNoOutput).CanBe(Choice(DeleteSourceFromClause, Seq()), DeleteStatementTailNoFrom);
+            gb.Rule(DeleteStatementTailNoFrom).CanBe(Choice(DeleteWhereClause, Seq()), DeleteOptionOpt);
             gb.Rule(DeleteOptionOpt).CanBe(Optional(DeleteOptionClause));
 
             gb.Rule(DeleteOutputClause).CanBe("OUTPUT", SelectItemList, Optional("INTO", DeleteOutputTarget, DeleteOutputIntoColumnListOpt));

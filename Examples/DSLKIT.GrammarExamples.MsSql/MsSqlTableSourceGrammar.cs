@@ -46,17 +46,12 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [VariableReference, Optional("AS", TableSourceAliasTerm)],
                 [VariableReference, TableSourceAliasTerm], [FunctionCall, Optional("AS", TableSourceAliasTerm)],
                 [FunctionCall, TableSourceAliasTerm],
-                [FunctionCall, "AS", TableSourceAliasTerm, Parens(TableSourceColumnAliasList)],
-                [FunctionCall, TableSourceAliasTerm, Parens(TableSourceColumnAliasList)],
+                [FunctionCall, Choice("AS", Seq()), TableSourceAliasTerm, Parens(TableSourceColumnAliasList)],
                 [OpenJsonCall, Optional("AS", TableSourceAliasTerm)], [OpenJsonCall, TableSourceAliasTerm],
-                [Parens(QueryExpression), "AS", TableSourceAliasTerm],
-                [Parens(QueryExpression), TableSourceAliasTerm],
-                [Parens(QueryExpression), "AS", TableSourceAliasTerm, Parens(TableSourceColumnAliasList)],
-                [Parens(QueryExpression), TableSourceAliasTerm, Parens(TableSourceColumnAliasList)],
-                [Parens(QueryExpression), "AS", TableSourceAliasTerm, "PIVOT", Parens(PivotClause), "AS", TableSourceAliasTerm],
-                [Parens(QueryExpression), TableSourceAliasTerm, "PIVOT", Parens(PivotClause), "AS", TableSourceAliasTerm],
-                [Parens(QueryExpression), "AS", TableSourceAliasTerm, "PIVOT", Parens(PivotClause), TableSourceAliasTerm],
-                [Parens(QueryExpression), TableSourceAliasTerm, "PIVOT", Parens(PivotClause), TableSourceAliasTerm],
+                [Parens(QueryExpression), Choice("AS", Seq()), TableSourceAliasTerm],
+                [Parens(QueryExpression), Choice("AS", Seq()), TableSourceAliasTerm, Parens(TableSourceColumnAliasList)],
+                [Parens(QueryExpression), Choice("AS", Seq()), TableSourceAliasTerm, "PIVOT", Parens(PivotClause), "AS", TableSourceAliasTerm],
+                [Parens(QueryExpression), Choice("AS", Seq()), TableSourceAliasTerm, "PIVOT", Parens(PivotClause), TableSourceAliasTerm],
                 [QualifiedName, Optional("AS", TableSourceAliasTerm), "PIVOT", Parens(PivotClause), "AS", TableSourceAliasTerm],
                 [QualifiedName, TableSourceAliasTerm, "PIVOT", Parens(PivotClause), "AS", TableSourceAliasTerm],
                 [QualifiedName, Optional("AS", TableSourceAliasTerm), "PIVOT", Parens(PivotClause), TableSourceAliasTerm],
@@ -64,10 +59,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(PivotClause).CanBe(FunctionCall, "FOR", TableSourceColumnIdentifierTerm, "IN", Parens(PivotValueList));
             gb.Rule(PivotValueList).Repeat(SeparatedBy(",", Expression));
             gb.Rule(TableFactor).OneOf(
-                [Parens(QueryExpression), "AS", TableSourceAliasTerm, "UNPIVOT", Parens(UnpivotClause), "AS", TableSourceAliasTerm],
-                [Parens(QueryExpression), TableSourceAliasTerm, "UNPIVOT", Parens(UnpivotClause), "AS", TableSourceAliasTerm],
-                [Parens(QueryExpression), "AS", TableSourceAliasTerm, "UNPIVOT", Parens(UnpivotClause), TableSourceAliasTerm],
-                [Parens(QueryExpression), TableSourceAliasTerm, "UNPIVOT", Parens(UnpivotClause), TableSourceAliasTerm],
+                [Parens(QueryExpression), Choice("AS", Seq()), TableSourceAliasTerm, "UNPIVOT", Parens(UnpivotClause), "AS", TableSourceAliasTerm],
+                [Parens(QueryExpression), Choice("AS", Seq()), TableSourceAliasTerm, "UNPIVOT", Parens(UnpivotClause), TableSourceAliasTerm],
                 [QualifiedName, Optional("AS", TableSourceAliasTerm), "UNPIVOT", Parens(UnpivotClause), "AS", TableSourceAliasTerm],
                 [QualifiedName, TableSourceAliasTerm, "UNPIVOT", Parens(UnpivotClause), "AS", TableSourceAliasTerm],
                 [QualifiedName, Optional("AS", TableSourceAliasTerm), "UNPIVOT", Parens(UnpivotClause), TableSourceAliasTerm],
@@ -76,13 +69,11 @@ namespace DSLKIT.GrammarExamples.MsSql
                 TableSourceColumnIdentifierTerm, "FOR", TableSourceColumnIdentifierTerm, "IN",
                 Parens(UnpivotColumnList));
             gb.Rule(UnpivotColumnList).Repeat(SeparatedBy(",", TableSourceColumnIdentifierTerm));
-            gb.Rule(TableFactor)
-                .CanBe(Parens("VALUES", RowValueList), "AS", TableSourceAliasTerm)
-                .Or(Parens("VALUES", RowValueList), TableSourceAliasTerm)
-                .Or(Parens("VALUES", RowValueList), "AS", TableSourceAliasTerm, Parens(TableSourceColumnAliasList))
-                .Or(Parens("VALUES", RowValueList), TableSourceAliasTerm, Parens(TableSourceColumnAliasList))
-                .Or(Parens(TableSource), Optional("AS", TableSourceAliasTerm))
-                .Or(Parens(TableSource), TableSourceAliasTerm);
+            gb.Rule(TableFactor).OneOf(
+                [Parens("VALUES", RowValueList), Choice("AS", Seq()), TableSourceAliasTerm],
+                [Parens("VALUES", RowValueList), Choice("AS", Seq()), TableSourceAliasTerm, Parens(TableSourceColumnAliasList)],
+                [Parens(TableSource), Optional("AS", TableSourceAliasTerm)],
+                [Parens(TableSource), TableSourceAliasTerm]);
 
             gb.Rule(OpenJsonCall).CanBe("OPENJSON", Parens(FunctionArgumentList), Optional(OpenJsonWithClause));
             gb.Rule(OpenJsonWithClause).CanBe("WITH", Parens(OpenJsonColumnList));
