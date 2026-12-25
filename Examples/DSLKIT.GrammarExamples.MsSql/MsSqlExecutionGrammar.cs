@@ -1,4 +1,4 @@
-using static DSLKIT.GrammarExamples.MsSql.SqlRules;
+using static DSLKIT.GrammarExamples.MsSql.SqlRule;
 using static DSLKIT.Terminals.GrammarPatterns;
 
 namespace DSLKIT.GrammarExamples.MsSql

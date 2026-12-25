@@ -100,6 +100,9 @@ namespace DSLKIT.Terminals
                     case ITerminal terminal:
                         ruleDefinition.Add(grammarBuilder.AddTerminalBody(terminal));
                         break;
+                    case Enum symbol:
+                        ruleDefinition.Add(grammarBuilder.GetOrAddNonTerminal(grammarBuilder.GetEnumSymbolName(symbol)));
+                        break;
                     case INonTerminal nonTerminal:
                         ruleDefinition.Add(grammarBuilder.AddNonTerminal(nonTerminal));
                         break;

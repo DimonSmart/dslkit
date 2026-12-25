@@ -1,7 +1,6 @@
-using static DSLKIT.GrammarExamples.MsSql.SqlRules;
+using static DSLKIT.GrammarExamples.MsSql.SqlRule;
 using static DSLKIT.Terminals.GrammarPatterns;
 using System.Collections.Generic;
-using DSLKIT.NonTerminals;
 using DSLKIT.Terminals;
 
 namespace DSLKIT.GrammarExamples.MsSql
@@ -204,8 +203,8 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         private static void DefineNamedOptionList(
             GrammarBuilder gb,
-            INonTerminal list,
-            INonTerminal namedOptionValue,
+            SqlRule list,
+            SqlRule namedOptionValue,
             params string[] optionNames)
         {
             foreach (var optionName in optionNames)
@@ -221,8 +220,8 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         private static void DefineKeywordAndNamedOptionList(
             GrammarBuilder gb,
-            INonTerminal list,
-            INonTerminal namedOptionValue,
+            SqlRule list,
+            SqlRule namedOptionValue,
             IEnumerable<string> keywordOptionNames,
             IEnumerable<string> namedOptionNames)
         {

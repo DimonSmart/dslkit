@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using DSLKIT.NonTerminals;
 
 namespace DSLKIT.GrammarExamples.MsSql
 {
@@ -10,11 +8,10 @@ namespace DSLKIT.GrammarExamples.MsSql
         private readonly List<StatementSpec> _statements = [];
 
         public void Add(
-            INonTerminal symbol,
-            INonTerminal? implicitSymbol = null,
+            SqlRule symbol,
+            SqlRule? implicitSymbol = null,
             bool allowedInFunctionPrelude = true)
         {
-            ArgumentNullException.ThrowIfNull(symbol);
 
             _statements.Add(new StatementSpec(
                 symbol,
@@ -47,8 +44,8 @@ namespace DSLKIT.GrammarExamples.MsSql
         }
 
         private sealed record StatementSpec(
-            INonTerminal Symbol,
-            INonTerminal ImplicitSymbol,
+            SqlRule Symbol,
+            SqlRule ImplicitSymbol,
             bool AllowedInFunctionPrelude);
     }
 }
