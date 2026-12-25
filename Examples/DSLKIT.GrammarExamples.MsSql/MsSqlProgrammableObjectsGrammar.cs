@@ -33,9 +33,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 Seq(CreateProcName, CreateProcSignatureParameterListOpt, CreateProcSignatureWithClauseOpt, CreateProcSignatureForReplicationOpt));
 
             gb.Rule(CreateProcParameterList).Repeat(SeparatedBy(",", CreateProcParameter));
-            gb.Rule(CreateProcParameter)
-                .CanBe(VariableReference, TypeSpec, Optional(CreateProcParameterOptionList))
-                .Or(VariableReference, "AS", TypeSpec, Optional(CreateProcParameterOptionList));
+            gb.Rule(CreateProcParameter).CanBe(
+                VariableReference, Optional("AS"), TypeSpec, Optional(CreateProcParameterOptionList));
             gb.Rule(CreateProcParameterOptionList).Repeat(OneOrMore(CreateProcParameterOption));
             gb.Rule(CreateProcParameterOption)
                 .CanBe("VARYING")
@@ -53,13 +52,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .OneOf("ENCRYPTION", "RECOMPILE", "NATIVE_COMPILATION", "SCHEMABINDING");
 
             gb.Rule(ProcExecuteAsIdentifierTerm).OneOf(StrictIdentifierTerm);
-            gb.Rule(CreateProcExecuteAsClause)
-                .CanBe("EXECUTE", "AS", "CALLER")
-                .Or("EXECUTE", "AS", "SELF")
-                .Or("EXECUTE", "AS", "OWNER")
-                .Or("EXECUTE", "AS", stringLiteral)
-                .Or("EXECUTE", "AS", UnicodeStringLiteral)
-                .Or("EXECUTE", "AS", ProcExecuteAsIdentifierTerm);
+            gb.Rule(CreateProcExecuteAsClause).CanBe(
+                "EXECUTE", "AS",
+                Choice("CALLER", "SELF", "OWNER", stringLiteral, UnicodeStringLiteral, ProcExecuteAsIdentifierTerm));
 
             gb.Rule(CreateProcForReplicationClause).CanBe("FOR", "REPLICATION");
 
@@ -170,40 +165,12 @@ namespace DSLKIT.GrammarExamples.MsSql
                 CreateFunctionBodyTrailingSeparatorsOpt,
                 "END");
 
-            gb.Rule(CreateFunctionStatement)
-                .CanBe(
-                    CreateFunctionHead,
-                    CreateFunctionSignature,
-                    CreateFunctionScalarReturnsClause,
-                    CreateFunctionScalarBody)
-                .Or(
-                    CreateFunctionHead,
-                    CreateFunctionSignature,
-                    CreateFunctionScalarReturnsClause,
-                    CreateFunctionWithClause,
-                    CreateFunctionScalarBody)
-                .Or(
-                    CreateFunctionHead,
-                    CreateFunctionSignature,
-                    CreateFunctionInlineTableReturnsClause,
-                    CreateFunctionInlineTableBody)
-                .Or(
-                    CreateFunctionHead,
-                    CreateFunctionSignature,
-                    CreateFunctionInlineTableReturnsClause,
-                    CreateFunctionWithClause,
-                    CreateFunctionInlineTableBody)
-                .Or(
-                    CreateFunctionHead,
-                    CreateFunctionSignature,
-                    CreateFunctionTableVariableReturnsClause,
-                    CreateFunctionTableVariableBody)
-                .Or(
-                    CreateFunctionHead,
-                    CreateFunctionSignature,
-                    CreateFunctionTableVariableReturnsClause,
-                    CreateFunctionWithClause,
-                    CreateFunctionTableVariableBody);
+            gb.Rule(CreateFunctionStatement).CanBe(
+                CreateFunctionHead, CreateFunctionSignature,
+                Choice(
+                    Seq(CreateFunctionScalarReturnsClause, Optional(CreateFunctionWithClause), CreateFunctionScalarBody),
+                    Seq(CreateFunctionInlineTableReturnsClause, Optional(CreateFunctionWithClause), CreateFunctionInlineTableBody),
+                    Seq(CreateFunctionTableVariableReturnsClause, Optional(CreateFunctionWithClause), CreateFunctionTableVariableBody)));
 
             if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
             {

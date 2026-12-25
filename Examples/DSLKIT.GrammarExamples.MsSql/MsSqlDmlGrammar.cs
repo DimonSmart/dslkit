@@ -73,9 +73,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(RowValue).CanBe("(", InsertValueList, ")");
             gb.Rule(RowValueList).Repeat(SeparatedBy(",", RowValue));
 
-            gb.Rule(DeleteStatement)
-                .CanBe("DELETE", Optional("FROM"), DeleteTarget, DeleteStatementTail)
-                .Or("DELETE", DeleteTopClause, Optional("FROM"), DeleteTarget, DeleteStatementTail);
+            gb.Rule(DeleteStatement).CanBe(
+                "DELETE", Optional(DeleteTopClause), Optional("FROM"), DeleteTarget, DeleteStatementTail);
 
             gb.Rule(DeleteTopClause).CanBe("TOP", "(", Expression, ")", Optional("PERCENT"));
 
@@ -146,10 +145,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(DeleteWhereClause)
                 .CanBe("WHERE", SearchCondition)
-                .Or("WHERE", "CURRENT", "OF", DmlIdentifierTerm)
-                .Or("WHERE", "CURRENT", "OF", VariableReference)
-                .Or("WHERE", "CURRENT", "OF", "GLOBAL", DmlIdentifierTerm)
-                .Or("WHERE", "CURRENT", "OF", "GLOBAL", VariableReference);
+                .Or("WHERE", "CURRENT", "OF", Optional("GLOBAL"), Choice(DmlIdentifierTerm, VariableReference));
 
             gb.Rule(DeleteOptionClause).CanBe("OPTION", "(", DeleteQueryHintList, ")");
             gb.Rule(DeleteQueryHintList).Repeat(SeparatedBy(",", DeleteQueryHint));

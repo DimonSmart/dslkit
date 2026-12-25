@@ -113,17 +113,13 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe(DbccShrinkFileTarget, Optional(",", number))
                 .Or(DbccShrinkFileTarget, ",", Choice("EMPTYFILE", "NOTRUNCATE", "TRUNCATEONLY"))
                 .Or(DbccShrinkFileTarget, ",", number, ",", Choice("NOTRUNCATE", "TRUNCATEONLY"));
-            gb.Rule(DbccShrinkWaitOption)
-                .CanBe("WAIT_AT_LOW_PRIORITY")
-                .Or("WAIT_AT_LOW_PRIORITY", "(",
-                "ABORT_AFTER_WAIT", "=", "SELF", ")")
-                .Or("WAIT_AT_LOW_PRIORITY", "(",
-                "ABORT_AFTER_WAIT", "=", "BLOCKERS", ")");
-            gb.Rule(DbccStatement)
-                .CanBe("DBCC", "SHRINKFILE", "(", DbccShrinkFileArguments, ")", Optional("WITH", "NO_INFOMSGS"))
-                .Or(
-                    "DBCC", "SHRINKFILE", "(", DbccShrinkFileArguments, ")", "WITH", DbccShrinkWaitOption,
-                    Optional(",", "NO_INFOMSGS"));
+            gb.Rule(DbccShrinkWaitOption).CanBe(
+                "WAIT_AT_LOW_PRIORITY", Optional("(", "ABORT_AFTER_WAIT", "=", Choice("SELF", "BLOCKERS"), ")"));
+            gb.Rule(DbccStatement).CanBe(
+                "DBCC", "SHRINKFILE", "(", DbccShrinkFileArguments, ")",
+                Choice(
+                    Optional("WITH", "NO_INFOMSGS"),
+                    Seq("WITH", DbccShrinkWaitOption, Optional(",", "NO_INFOMSGS"))));
 
             // These internal/undocumented commands are intentionally not treated as documented SQL Server syntax.
             gb.Rule(DbccLegacyCommand).OneOf("LOGINFO", "PAGE", "WRITEPAGE");
@@ -143,12 +139,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .OneOf("NO_INFOMSGS", "ALL_ERRORMSGS", "MAXDOP", "TABLERESULTS");
 
             gb.Rule(DropProcStatement)
-                .CanBe("DROP", "PROC", QualifiedName)
-                .Or("DROP", "PROCEDURE", QualifiedName)
-                .Or("DROP", "PROC", DropIfExistsClause, QualifiedName)
-                .Or("DROP", "PROCEDURE", DropIfExistsClause, QualifiedName)
-                .Or("DROP", "FUNCTION", QualifiedName)
-                .Or("DROP", "FUNCTION", DropIfExistsClause, QualifiedName);
+                .CanBe("DROP", Choice("PROC", "PROCEDURE"), QualifiedName)
+                .Or("DROP", Choice("PROC", "PROCEDURE"), DropIfExistsClause, QualifiedName)
+                .Or("DROP", "FUNCTION", Optional(DropIfExistsClause), QualifiedName);
             gb.Rule(DropIfExistsClause).CanBe("IF", "EXISTS");
 
             gb.Rule(DropTableStatement).CanBe("DROP", "TABLE", Optional(DropIfExistsClause), DropTableTargetList);
@@ -281,18 +274,14 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("QUERY_STORE", "=", "OFF", "(", IndexOptionList, ")")
                 .Or(Choice("AUTOMATIC_TUNING", "FILESTREAM"), "(", IndexOptionList, ")");
 
-            gb.Rule(CreateLoginStatement)
-                .CanBe(
-                    "CREATE", "LOGIN", StrictIdentifierTerm, "WITH", CreateLoginPasswordSpec,
-                    Optional(",", CreateLoginOptionList))
-                .Or(
-                    "CREATE", "LOGIN", StrictIdentifierTerm, "FROM", "WINDOWS",
-                    Optional("WITH", CreateLoginWindowsOptionList))
-                .Or(
-                    "CREATE", "LOGIN", StrictIdentifierTerm, "FROM", "EXTERNAL", "PROVIDER",
-                    Optional("WITH", "OBJECT_ID", "=", stringLiteral))
-                .Or("CREATE", "LOGIN", StrictIdentifierTerm, "FROM", "CERTIFICATE", StrictIdentifierTerm)
-                .Or("CREATE", "LOGIN", StrictIdentifierTerm, "FROM", "ASYMMETRIC", "KEY", StrictIdentifierTerm);
+            gb.Rule(CreateLoginStatement).CanBe(
+                "CREATE", "LOGIN", StrictIdentifierTerm,
+                Choice(
+                    Seq("WITH", CreateLoginPasswordSpec, Optional(",", CreateLoginOptionList)),
+                    Seq("FROM", "WINDOWS", Optional("WITH", CreateLoginWindowsOptionList)),
+                    Seq("FROM", "EXTERNAL", "PROVIDER", Optional("WITH", "OBJECT_ID", "=", stringLiteral)),
+                    Seq("FROM", "CERTIFICATE", StrictIdentifierTerm),
+                    Seq("FROM", "ASYMMETRIC", "KEY", StrictIdentifierTerm)));
             gb.Rule(CreateLoginPasswordSpec)
                 .CanBe("PASSWORD", "=", Expression, Optional("HASHED"))
                 .Or("PASSWORD", "=", Expression, Optional("HASHED"), "MUST_CHANGE");
@@ -305,9 +294,9 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateLoginWindowsOptionList).Repeat(SeparatedBy(",", CreateLoginWindowsOption));
             gb.Rule(CreateLoginWindowsOption).CanBe(Choice("DEFAULT_DATABASE", "DEFAULT_LANGUAGE"), "=", NamedOptionValue);
 
-            gb.Rule(CreateUserStatement)
-                .CanBe("CREATE", "USER", StrictIdentifierTerm, "FOR", "LOGIN", StrictIdentifierTerm)
-                .Or("CREATE", "USER", StrictIdentifierTerm, "WITHOUT", "LOGIN");
+            gb.Rule(CreateUserStatement).CanBe(
+                "CREATE", "USER", StrictIdentifierTerm,
+                Choice(Seq("FOR", "LOGIN", StrictIdentifierTerm), Seq("WITHOUT", "LOGIN")));
 
             gb.Rule(CreateStatisticsStatement).CanBe(
                 "CREATE", "STATISTICS", StrictIdentifierTerm, "ON", QualifiedName, "(", StatisticsIdentifierList,
@@ -320,13 +309,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(RevertStatement).OneOf(
                 "REVERT",
                 Seq("REVERT", "WITH", "COOKIE", "=", Expression));
-            gb.Rule(DropEventSessionStatement).OneOf(
-                Seq("DROP", "EVENT", "SESSION", StrictIdentifierTerm, "ON", "DATABASE"),
-                Seq("DROP", "EVENT", "SESSION", StrictIdentifierTerm, "ON", "SERVER"));
+            gb.Rule(DropEventSessionStatement).CanBe(
+                "DROP", "EVENT", "SESSION", StrictIdentifierTerm, "ON", Choice("DATABASE", "SERVER"));
 
-            gb.Rule(CreateTypeStatement)
-                .CanBe("CREATE", "TYPE", QualifiedName, "AS", TableTypeDefinition)
-                .Or("CREATE", "TYPE", QualifiedName, "FROM", TypeSpec);
+            gb.Rule(CreateTypeStatement).CanBe(
+                "CREATE", "TYPE", QualifiedName, Choice(Seq("AS", TableTypeDefinition), Seq("FROM", TypeSpec)));
 
             gb.Rule(CheckpointStatement).CanBe("CHECKPOINT");
         }

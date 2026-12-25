@@ -70,9 +70,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or(">")
                 .Or(">=");
 
-            gb.Rule(AdditiveExpression)
-                .CanBe(MultiplicativeExpression)
-                .Or(AdditiveExpression, Choice("+", "-", "&", "|", "^"), MultiplicativeExpression);
+            gb.Rule(AdditiveExpression).CanBe(
+                Optional(AdditiveExpression, Choice("+", "-", "&", "|", "^")), MultiplicativeExpression);
 
             gb.Rule(MultiplicativeExpression)
                 .CanBe(UnaryExpression)
@@ -163,9 +162,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(UnicodeStringLiteral).CanBe("N", stringLiteral);
             gb.Rule(VariableReference).CanBe(variable);
 
-            gb.Rule(CaseExpression)
-                .CanBe("CASE", CaseWhenList, Optional("ELSE", Expression), "END")
-                .Or("CASE", Expression, CaseWhenList, Optional("ELSE", Expression), "END");
+            gb.Rule(CaseExpression).CanBe("CASE", Optional(Expression), CaseWhenList, Optional("ELSE", Expression), "END");
             gb.Rule(CaseWhenList).Repeat(OneOrMore(CaseWhen));
             gb.Rule(CaseWhen).CanBe("WHEN", Choice(SearchCondition, Expression), "THEN", Expression);
 

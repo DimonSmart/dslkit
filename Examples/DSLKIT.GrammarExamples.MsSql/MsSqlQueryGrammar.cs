@@ -21,9 +21,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe(QuerySpecification)
                 .Or(ImplicitQueryIntersectExpression, "INTERSECT", QueryPrimary);
             gb.Rule(QueryExpression).CanBe(QueryUnionExpression, QueryExpressionTail);
-            gb.Rule(QueryUnionExpression)
-                .CanBe(QueryIntersectExpression)
-                .Or(QueryUnionExpression, SetOperator, QueryIntersectExpression);
+            gb.Rule(QueryUnionExpression).CanBe(Optional(QueryUnionExpression, SetOperator), QueryIntersectExpression);
             gb.Rule(QueryIntersectExpression)
                 .CanBe(QueryPrimary)
                 .Or(QueryIntersectExpression, "INTERSECT", QueryPrimary);
@@ -89,9 +87,10 @@ namespace DSLKIT.GrammarExamples.MsSql
                 Seq("WITH", "CUBE"));
             gb.Rule(QuerySpecificationGroupByExpressionList).CanBe(ExpressionList, QuerySpecificationGroupByWithOpt);
             gb.Rule(QuerySpecificationGroupByGroupingSets).CanBe("GROUPING", "SETS", "(", GroupingSetList, ")");
-            gb.Rule(QuerySpecificationGroupByClause).OneOf(
-                Seq("GROUP", "BY", QuerySpecificationGroupByExpressionList, QuerySpecificationHavingOpt),
-                Seq("GROUP", "BY", QuerySpecificationGroupByGroupingSets, QuerySpecificationHavingOpt));
+            gb.Rule(QuerySpecificationGroupByClause).CanBe(
+                "GROUP", "BY",
+                Choice(QuerySpecificationGroupByExpressionList, QuerySpecificationGroupByGroupingSets),
+                QuerySpecificationHavingOpt);
             gb.Rule(QuerySpecification).OneOf(
                 SelectCore,
                 Seq(SelectCore, QuerySpecificationWhereClause),

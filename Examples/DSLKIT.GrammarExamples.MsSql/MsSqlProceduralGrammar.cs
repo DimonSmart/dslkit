@@ -49,11 +49,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 "SHOWPLAN_XML",
                 "TEXTSIZE",
                 "XACT_ABORT");
-            gb.Rule(SetStatisticsOption)
-                .CanBe("STATISTICS", "IO")
-                .Or("STATISTICS", "TIME")
-                .Or("STATISTICS", "XML")
-                .Or("STATISTICS", "PROFILE");
+            gb.Rule(SetStatisticsOption).CanBe("STATISTICS", Choice("IO", "TIME", "XML", "PROFILE"));
             gb.Rule(SetStatement)
                 .CanBe("SET", VariableReference, Choice("=", CompoundAssignOp), Expression)
                 .Or("SET", SetOptionName, Choice("ON", "OFF"))
@@ -77,22 +73,13 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("RETURN", Expression);
 
             gb.Rule(TransactionStatement)
-                .CanBe("BEGIN", "TRAN")
-                .Or("BEGIN", "TRANSACTION")
-                .Or("BEGIN", "TRAN", StrictIdentifierTerm)
-                .Or("BEGIN", "TRANSACTION", StrictIdentifierTerm)
-                .Or("SAVE", "TRAN", StrictIdentifierTerm)
-                .Or("SAVE", "TRANSACTION", StrictIdentifierTerm)
-                .Or("COMMIT")
-                .Or("COMMIT", "TRAN")
-                .Or("COMMIT", "TRANSACTION")
-                .Or("COMMIT", "TRAN", StrictIdentifierTerm)
-                .Or("COMMIT", "TRANSACTION", StrictIdentifierTerm)
-                .Or("ROLLBACK")
-                .Or("ROLLBACK", "TRAN")
-                .Or("ROLLBACK", "TRANSACTION")
-                .Or("ROLLBACK", "TRAN", StrictIdentifierTerm)
-                .Or("ROLLBACK", "TRANSACTION", StrictIdentifierTerm);
+                .CanBe("BEGIN", Choice("TRAN", "TRANSACTION"))
+                .Or("BEGIN", Choice("TRAN", "TRANSACTION"), StrictIdentifierTerm)
+                .Or("SAVE", Choice("TRAN", "TRANSACTION"), StrictIdentifierTerm)
+                .Or("COMMIT", Optional(Choice("TRAN", "TRANSACTION")))
+                .Or("COMMIT", Choice("TRAN", "TRANSACTION"), StrictIdentifierTerm)
+                .Or("ROLLBACK", Optional(Choice("TRAN", "TRANSACTION")))
+                .Or("ROLLBACK", Choice("TRAN", "TRANSACTION"), StrictIdentifierTerm);
 
             gb.Rule(RaiserrorStatement).CanBe("RAISERROR", "(", RaiserrorArgList, ")", Optional("WITH", RaiserrorWithOptionList));
             gb.Rule(RaiserrorArgList).Repeat(SeparatedBy(",", Expression));
@@ -132,50 +119,18 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(TryCatchStatement)
                 .CanBe(
-                    "BEGIN", "TRY",
-                    ProcStatementList,
-                    "END", "TRY",
-                    "BEGIN", "CATCH",
+                    "BEGIN", "TRY", ProcStatementList, "END", "TRY", "BEGIN", "CATCH", Optional(ProcStatementList),
                     "END", "CATCH")
                 .Or(
-                    "BEGIN", "TRY",
-                    ProcStatementList,
-                    "END", "TRY",
-                    "BEGIN", "CATCH",
-                    ProcStatementList,
-                    "END", "CATCH")
+                    "BEGIN", "TRY", ProcStatementList, StatementSeparatorList, "END", "TRY", "BEGIN", "CATCH",
+                    Optional(ProcStatementList, Optional(StatementSeparatorList)), "END", "CATCH")
                 .Or(
-                    "BEGIN", "TRY",
-                    ProcStatementList, StatementSeparatorList,
-                    "END", "TRY",
-                    "BEGIN", "CATCH",
-                    "END", "CATCH")
-                .Or(
-                    "BEGIN", "TRY",
-                    ProcStatementList, StatementSeparatorList,
-                    "END", "TRY",
-                    "BEGIN", "CATCH",
-                    ProcStatementList,
-                    "END", "CATCH")
-                .Or(
-                    "BEGIN", "TRY",
-                    ProcStatementList, StatementSeparatorList,
-                    "END", "TRY",
-                    "BEGIN", "CATCH",
-                    ProcStatementList, StatementSeparatorList,
-                    "END", "CATCH")
-                .Or(
-                    "BEGIN", "TRY",
-                    ProcStatementList,
-                    "END", "TRY",
-                    "BEGIN", "CATCH",
-                    ProcStatementList, StatementSeparatorList,
-                    "END", "CATCH");
+                    "BEGIN", "TRY", ProcStatementList, "END", "TRY", "BEGIN", "CATCH", ProcStatementList,
+                    StatementSeparatorList, "END", "CATCH");
 
             gb.Rule(CursorReference).CanBe(StrictIdentifierTerm);
-            gb.Rule(DeclareCursorStatement).OneOf(
-                Seq("DECLARE", StrictIdentifierTerm, "CURSOR", "FOR", QueryExpression),
-                Seq("DECLARE", StrictIdentifierTerm, "CURSOR", CursorOptionList, "FOR", QueryExpression));
+            gb.Rule(DeclareCursorStatement).CanBe(
+                "DECLARE", StrictIdentifierTerm, "CURSOR", Optional(CursorOptionList), "FOR", QueryExpression);
             gb.Rule(CursorOptionList).Repeat(OneOrMore(CursorOption));
             gb.Rule(CursorOption).OneOf(
                 "LOCAL",
@@ -196,13 +151,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 Seq("CLOSE", CursorReference),
                 Seq("DEALLOCATE", CursorReference),
                 FetchStatement);
-            gb.Rule(FetchStatement).OneOf(
-                Seq("FETCH", "FROM", CursorReference),
-                Seq("FETCH", "FROM", CursorReference, "INTO", FetchTargetList),
-                Seq("FETCH", FetchDirection, "FROM", CursorReference),
-                Seq("FETCH", FetchDirection, "FROM", CursorReference, "INTO", FetchTargetList),
-                Seq("FETCH", CursorReference),
-                Seq("FETCH", CursorReference, "INTO", FetchTargetList));
+            gb.Rule(FetchStatement).CanBe(
+                "FETCH", Choice("FROM", Seq(FetchDirection, "FROM"), Seq()), CursorReference,
+                Optional("INTO", FetchTargetList));
             gb.Rule(FetchDirection).OneOf(
                 "NEXT",
                 "PRIOR",
@@ -216,9 +167,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 stringLiteral,
                 UnicodeStringLiteral,
                 VariableReference);
-            gb.Rule(WaitforStatement).OneOf(
-                Seq("WAITFOR", "DELAY", WaitforTimeValue),
-                Seq("WAITFOR", "TIME", WaitforTimeValue));
+            gb.Rule(WaitforStatement).CanBe("WAITFOR", Choice("DELAY", "TIME"), WaitforTimeValue);
         }
     }
 }

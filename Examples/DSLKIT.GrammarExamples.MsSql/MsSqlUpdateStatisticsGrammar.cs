@@ -10,11 +10,13 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             var gb = context.Gb;
 
-            gb.Rule(UpdateStatisticsStatement)
-                .CanBe("UPDATE", "STATISTICS", QualifiedName)
-                .Or("UPDATE", "STATISTICS", QualifiedName, StrictIdentifierTerm)
-                .Or("UPDATE", "STATISTICS", QualifiedName, "WITH", UpdateStatisticsOptionList)
-                .Or("UPDATE", "STATISTICS", QualifiedName, StrictIdentifierTerm, "WITH", UpdateStatisticsOptionList);
+            gb.Rule(UpdateStatisticsStatement).CanBe(
+                "UPDATE", "STATISTICS", QualifiedName,
+                Choice(
+                    Seq(),
+                    StrictIdentifierTerm,
+                    Seq("WITH", UpdateStatisticsOptionList),
+                    Seq(StrictIdentifierTerm, "WITH", UpdateStatisticsOptionList)));
             gb.Rule(UpdateStatisticsOptionList).Repeat(SeparatedBy(",", UpdateStatisticsOption));
             gb.Rule(UpdateStatisticsSimpleOption).OneOf("FULLSCAN", "NORECOMPUTE", "RESAMPLE");
             gb.Rule(UpdateStatisticsOnOffOptionName).OneOf("AUTO_DROP", "INCREMENTAL", "PERSIST_SAMPLE_PERCENT");

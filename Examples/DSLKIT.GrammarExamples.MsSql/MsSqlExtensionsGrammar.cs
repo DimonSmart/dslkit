@@ -73,23 +73,22 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(MergeSourceTable).CanBe(TableSource);
             gb.Rule(MergeOutputClauseOpt).CanBe(Optional(DeleteOutputClause));
             gb.Rule(MergeOptionClauseOpt).CanBe(Optional(OptionClause));
-            gb.Rule(MergeStatement).OneOf(
-                Seq("MERGE", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
-                Seq("MERGE", "INTO", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
-                Seq("MERGE", "TOP", TopValue, MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
-                Seq("MERGE", "TOP", TopValue, "PERCENT", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
-                Seq("MERGE", "TOP", TopValue, "INTO", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
-                Seq("MERGE", "TOP", TopValue, "PERCENT", "INTO", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt));
+            gb.Rule(MergeStatement).CanBe(
+                "MERGE",
+                Choice(
+                    Seq(),
+                    "INTO",
+                    Seq("TOP", TopValue, Optional("PERCENT")),
+                    Seq("TOP", TopValue, Optional("PERCENT"), "INTO")),
+                MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList,
+                MergeOutputClauseOpt, MergeOptionClauseOpt);
             gb.Rule(MergeWhenList).Repeat(OneOrMore(MergeWhen));
-            gb.Rule(MergeWhen).OneOf(
-                Seq("WHEN", "MATCHED", "THEN", MergeMatchedAction),
-                Seq("WHEN", "MATCHED", "AND", SearchCondition, "THEN", MergeMatchedAction),
-                Seq("WHEN", "NOT", "MATCHED", "THEN", MergeNotMatchedAction),
-                Seq("WHEN", "NOT", "MATCHED", "AND", SearchCondition, "THEN", MergeNotMatchedAction),
-                Seq("WHEN", "NOT", "MATCHED", "BY", "TARGET", "THEN", MergeNotMatchedAction),
-                Seq("WHEN", "NOT", "MATCHED", "BY", "TARGET", "AND", SearchCondition, "THEN", MergeNotMatchedAction),
-                Seq("WHEN", "NOT", "MATCHED", "BY", "SOURCE", "THEN", MergeMatchedAction),
-                Seq("WHEN", "NOT", "MATCHED", "BY", "SOURCE", "AND", SearchCondition, "THEN", MergeMatchedAction));
+            gb.Rule(MergeWhen)
+                .CanBe("WHEN", "MATCHED", Optional("AND", SearchCondition), "THEN", MergeMatchedAction)
+                .Or(
+                    "WHEN", "NOT", "MATCHED", Optional("BY", "TARGET"), Optional("AND", SearchCondition), "THEN",
+                    MergeNotMatchedAction)
+                .Or("WHEN", "NOT", "MATCHED", "BY", "SOURCE", Optional("AND", SearchCondition), "THEN", MergeMatchedAction);
             gb.Rule(MergeMatchedAction).OneOf(
                 Seq("UPDATE", "SET", UpdateSetList),
                 "DELETE");
@@ -109,11 +108,11 @@ namespace DSLKIT.GrammarExamples.MsSql
                 "ALTER", "SECURITY", "POLICY", QualifiedName, SecurityPolicyClauseList,
                 Optional("WITH", "(", SecurityPolicyOptionList, ")"));
             gb.Rule(SecurityPolicyClauseList).Repeat(SeparatedBy(",", SecurityPolicyClause));
-            gb.Rule(SecurityPolicyClause)
-                .CanBe("ADD", "FILTER", "PREDICATE", FunctionCall, "ON", QualifiedName)
-                .Or("ADD", "BLOCK", "PREDICATE", FunctionCall, "ON", QualifiedName)
-                .Or("DROP", "FILTER", "PREDICATE", "ON", QualifiedName)
-                .Or("DROP", "BLOCK", "PREDICATE", "ON", QualifiedName);
+            gb.Rule(SecurityPolicyClause).CanBe(
+                Choice(
+                    Seq("ADD", Choice("FILTER", "BLOCK"), "PREDICATE", FunctionCall),
+                    Seq("DROP", Choice("FILTER", "BLOCK"), "PREDICATE")),
+                "ON", QualifiedName);
             gb.Rule(SecurityPolicyOptionName).OneOf("STATE", "SCHEMABINDING");
             gb.Rule(SecurityPolicyOptionList).Repeat(SeparatedBy(",", SecurityPolicyOption));
             gb.Rule(SecurityPolicyOption).CanBe(SecurityPolicyOptionName, "=", Choice("ON", "OFF"));
@@ -160,9 +159,9 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         public static void BuildBulkInsertGrammar(GrammarBuilder gb)
         {
-            gb.Rule(BulkInsertStatement)
-                .CanBe("BULK", "INSERT", QualifiedName, "FROM", Expression)
-                .Or("BULK", "INSERT", QualifiedName, "FROM", Expression, "WITH", "(", BulkInsertOptionList, ")");
+            gb.Rule(BulkInsertStatement).CanBe(
+                "BULK", "INSERT", QualifiedName, "FROM", Expression,
+                Optional("WITH", "(", BulkInsertOptionList, ")"));
             DefineKeywordAndNamedOptionList(
                 gb,
                 BulkInsertOptionList,

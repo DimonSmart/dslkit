@@ -37,12 +37,14 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or(QualifiedName, TableSourceAliasTerm, "WITH", "(", TableHintLimitedList, ")")
                 .Or(QualifiedName, TemporalClause, Optional("AS", TableSourceAliasTerm))
                 .Or(QualifiedName, TemporalClause, TableSourceAliasTerm);
-            gb.Rule(TemporalClause).OneOf(
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "AS", "OF", AdditiveExpression),
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "ALL"),
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "BETWEEN", AdditiveExpression, "AND", AdditiveExpression),
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "FROM", AdditiveExpression, "TO", AdditiveExpression),
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "CONTAINED", "IN", "(", AdditiveExpression, ",", AdditiveExpression, ")"));
+            gb.Rule(TemporalClause).CanBe(
+                forSystemTimeStart, "SYSTEM_TIME",
+                Choice(
+                    Seq("AS", "OF", AdditiveExpression),
+                    "ALL",
+                    Seq("BETWEEN", AdditiveExpression, "AND", AdditiveExpression),
+                    Seq("FROM", AdditiveExpression, "TO", AdditiveExpression),
+                    Seq("CONTAINED", "IN", "(", AdditiveExpression, ",", AdditiveExpression, ")")));
             gb.Rule(TableFactor)
                 .CanBe(VariableReference, Optional("AS", TableSourceAliasTerm))
                 .Or(VariableReference, TableSourceAliasTerm)
@@ -96,9 +98,9 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(OpenJsonPath)
                 .CanBe(stringLiteral)
                 .Or(UnicodeStringLiteral);
-            gb.Rule(OpenJsonColumnDef)
-                .CanBe(TableSourceColumnIdentifierTerm, TypeSpec, OpenJsonPath)
-                .Or(TableSourceColumnIdentifierTerm, TypeSpec, Optional(OpenJsonPath), "AS", "JSON");
+            gb.Rule(OpenJsonColumnDef).CanBe(
+                TableSourceColumnIdentifierTerm, TypeSpec,
+                Choice(OpenJsonPath, Seq(Optional(OpenJsonPath), "AS", "JSON")));
 
             gb.Rule(JoinPart)
                 .CanBe(Optional(JoinType), "JOIN", TableFactor, "ON", SearchCondition)
@@ -106,20 +108,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("OUTER", "APPLY", TableFactor);
 
             gb.Rule(JoinType)
-                .CanBe("INNER")
-                .Or("INNER", "HASH")
-                .Or("INNER", "LOOP")
-                .Or("INNER", "MERGE")
-                .Or("LEFT")
-                .Or("LEFT", "OUTER")
-                .Or("LEFT", "HASH")
-                .Or("LEFT", "OUTER", "HASH")
-                .Or("RIGHT")
-                .Or("RIGHT", "OUTER")
-                .Or("RIGHT", "HASH")
-                .Or("RIGHT", "OUTER", "HASH")
-                .Or("FULL")
-                .Or("FULL", "OUTER");
+                .CanBe("INNER", Optional(Choice("HASH", "LOOP", "MERGE")))
+                .Or(Choice("LEFT", "RIGHT"), Choice(Seq(), "OUTER", "HASH", Seq("OUTER", "HASH")))
+                .Or("FULL", Optional("OUTER"));
         }
     }
 }

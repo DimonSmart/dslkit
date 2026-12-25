@@ -17,12 +17,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .OneOf("NAME");
 
             gb.Rule(ExecuteStatement)
-                .CanBe("EXEC", ExecuteModuleCall)
-                .Or("EXECUTE", ExecuteModuleCall)
-                .Or("EXEC", ExecuteDynamicCall)
-                .Or("EXECUTE", ExecuteDynamicCall)
-                .Or("EXEC", ExecuteAsContext)
-                .Or("EXECUTE", ExecuteAsContext);
+                .CanBe(Choice("EXEC", "EXECUTE"), ExecuteModuleCall)
+                .Or(Choice("EXEC", "EXECUTE"), ExecuteDynamicCall)
+                .Or(Choice("EXEC", "EXECUTE"), ExecuteAsContext);
 
             gb.Rule(ExecuteModuleCall).CanBe(ExecuteModuleCallCore, Optional(ExecuteWithOptions));
             gb.Rule(ExecuteModuleCallCore)

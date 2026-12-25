@@ -26,11 +26,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("CREATE", "TABLE", QualifiedName, "(", CreateTableElementList, ")", CreateTableTailClauseList);
             if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
-                gb.Rule(CreateTableStatement)
-                    .CanBe("CREATE", "TABLE", QualifiedName, "(", CreateTableElementList, ")", "AS", Choice("EDGE", "NODE"))
-                    .Or(
-                        "CREATE", "TABLE", QualifiedName, "(", CreateTableElementList, ")", CreateTableTailClauseList, "AS",
-                        Choice("EDGE", "NODE"));
+                gb.Rule(CreateTableStatement).CanBe(
+                    "CREATE", "TABLE", QualifiedName, "(", CreateTableElementList, ")",
+                    Optional(CreateTableTailClauseList), "AS", Choice("EDGE", "NODE"));
             }
 
             gb.Rule(CreateTableTailClauseList)
@@ -143,9 +141,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("NONCLUSTERED");
 
             gb.Rule(CreateTableKeyColumnList).Repeat(SeparatedBy(",", CreateTableKeyColumn));
-            gb.Rule(CreateTableKeyColumn)
-                .CanBe(SchemaDdlIdentifierTerm, Optional("ASC"))
-                .Or(SchemaDdlIdentifierTerm, "DESC");
+            gb.Rule(CreateTableKeyColumn).CanBe(SchemaDdlIdentifierTerm, Optional(Choice("ASC", "DESC")));
 
             gb.Rule(CreateTableTableIndex)
                 .CanBe(
@@ -204,22 +200,23 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe(SchemaDdlIdentifierTerm)
                 .OneOf("ALL");
 
-            gb.Rule(CreateKeyListIndexHead)
-                .CanBe("CREATE", Optional("UNIQUE"), "INDEX", SchemaDdlIdentifierTerm)
-                .Or("CREATE", Choice("CLUSTERED", "NONCLUSTERED"), "INDEX", SchemaDdlIdentifierTerm)
-                .Or("CREATE", "UNIQUE", Choice("CLUSTERED", "NONCLUSTERED"), "INDEX", SchemaDdlIdentifierTerm)
-                .Or("CREATE", "NONCLUSTERED", "COLUMNSTORE", "INDEX", SchemaDdlIdentifierTerm);
+            gb.Rule(CreateKeyListIndexHead).CanBe(
+                "CREATE",
+                Choice(
+                    Optional("UNIQUE"),
+                    Choice("CLUSTERED", "NONCLUSTERED"),
+                    Seq("UNIQUE", Choice("CLUSTERED", "NONCLUSTERED")),
+                    Seq("NONCLUSTERED", "COLUMNSTORE")),
+                "INDEX", SchemaDdlIdentifierTerm);
             gb.Rule(CreateKeylessIndexHead).CanBe("CREATE", "CLUSTERED", "COLUMNSTORE", "INDEX", SchemaDdlIdentifierTerm);
-            gb.Rule(CreateIndexStatement)
-                .CanBe(
-                    CreateKeyListIndexHead, "ON", QualifiedName, "(", CreateIndexKeyList, ")",
-                    Optional(CreateIndexTailClauseList))
-                .Or(CreateKeylessIndexHead, "ON", QualifiedName, Optional(CreateIndexTailClauseList));
+            gb.Rule(CreateIndexStatement).CanBe(
+                Choice(
+                    Seq(CreateKeyListIndexHead, "ON", QualifiedName, "(", CreateIndexKeyList, ")"),
+                    Seq(CreateKeylessIndexHead, "ON", QualifiedName)),
+                Optional(CreateIndexTailClauseList));
 
             gb.Rule(CreateIndexKeyList).Repeat(SeparatedBy(",", CreateIndexKeyItem));
-            gb.Rule(CreateIndexKeyItem)
-                .CanBe(SchemaDdlIdentifierTerm, Optional("ASC"))
-                .Or(SchemaDdlIdentifierTerm, "DESC");
+            gb.Rule(CreateIndexKeyItem).CanBe(SchemaDdlIdentifierTerm, Optional(Choice("ASC", "DESC")));
 
             gb.Rule(CreateIndexTailClauseList)
                 .CanBe(
@@ -304,12 +301,12 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(MaskingOptionList).CanBe("FUNCTION", "=", Expression);
 
-            gb.Rule(EncryptionOptionList)
-                .CanBe("COLUMN_ENCRYPTION_KEY", "=", NamedOptionValue)
-                .Or(
-                    EncryptionOptionList, ",", Choice("ENCRYPTION_TYPE", "ALGORITHM", "COLUMN_ENCRYPTION_KEY"), "=",
-                    NamedOptionValue)
-                .Or(Choice("ENCRYPTION_TYPE", "ALGORITHM"), "=", NamedOptionValue);
+            gb.Rule(EncryptionOptionList).CanBe(
+                Choice(
+                    "COLUMN_ENCRYPTION_KEY",
+                    Seq(EncryptionOptionList, ",", Choice("ENCRYPTION_TYPE", "ALGORITHM", "COLUMN_ENCRYPTION_KEY")),
+                    Choice("ENCRYPTION_TYPE", "ALGORITHM")),
+                "=", NamedOptionValue);
 
             gb.Rule(IndexPartitionList).Repeat(SeparatedBy(",", IndexPartitionItem));
             gb.Rule(IndexPartitionItem)
@@ -370,20 +367,21 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateDatabaseContainmentClause).CanBe("CONTAINMENT", "=", Choice("NONE", "PARTIAL"));
 
             gb.Rule(CreateDatabaseOnClause).CanBe("ON", Optional("PRIMARY"), CreateDatabaseOnFilespecSequence);
-            gb.Rule(CreateDatabaseOnFilespecSequence)
-                .CanBe(CreateDatabaseFilespec)
-                .Or(
-                    CreateDatabaseFilespec, ",", Choice(CreateDatabaseOnFilespecSequence, CreateDatabaseFilegroup))
-                .Or(CreateDatabaseFilespec, ",", "LOG", "ON", CreateDatabaseFilespecList);
+            gb.Rule(CreateDatabaseOnFilespecSequence).CanBe(
+                CreateDatabaseFilespec,
+                Optional(
+                    ",",
+                    Choice(CreateDatabaseOnFilespecSequence, CreateDatabaseFilegroup, Seq("LOG", "ON", CreateDatabaseFilespecList))));
 
             gb.Rule(CreateDatabaseFilespecList).Repeat(SeparatedBy(",", CreateDatabaseFilespec));
 
-            gb.Rule(CreateDatabaseFilegroup)
-                .CanBe("FILEGROUP", StrictIdentifierTerm, Optional("DEFAULT"), CreateDatabaseOnFilespecSequence)
-                .Or(
-                    "FILEGROUP", StrictIdentifierTerm, "CONTAINS", "FILESTREAM", Optional("DEFAULT"),
-                    CreateDatabaseOnFilespecSequence)
-                .Or("FILEGROUP", StrictIdentifierTerm, "CONTAINS", "MEMORY_OPTIMIZED_DATA", CreateDatabaseOnFilespecSequence);
+            gb.Rule(CreateDatabaseFilegroup).CanBe(
+                "FILEGROUP", StrictIdentifierTerm,
+                Choice(
+                    Optional("DEFAULT"),
+                    Seq("CONTAINS", "FILESTREAM", Optional("DEFAULT")),
+                    Seq("CONTAINS", "MEMORY_OPTIMIZED_DATA")),
+                CreateDatabaseOnFilespecSequence);
 
             gb.Rule(CreateDatabaseCollateClause).CanBe("COLLATE", StrictIdentifierTerm);
 
@@ -421,29 +419,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("DIRECTORY_NAME", "=", stringLiteral);
             gb.Rule(CreateDatabaseNonTransactedAccessValue).OneOf("OFF", "READ_ONLY", "FULL");
 
-            gb.Rule(CreateDatabaseFilespec)
-                .CanBe(
-                    "(",
-                    "NAME",
-                    "=",
-                    CreateDatabaseFileName,
-                    ",",
-                    "FILENAME",
-                    "=",
-                    stringLiteral,
-                    ")")
-                .Or(
-                    "(",
-                    "NAME",
-                    "=",
-                    CreateDatabaseFileName,
-                    ",",
-                    "FILENAME",
-                    "=",
-                    stringLiteral,
-                    ",",
-                    CreateDatabaseFilespecOptionList,
-                    ")");
+            gb.Rule(CreateDatabaseFilespec).CanBe(
+                "(", "NAME", "=", CreateDatabaseFileName, ",", "FILENAME", "=", stringLiteral,
+                Optional(",", CreateDatabaseFilespecOptionList), ")");
 
             gb.Rule(CreateDatabaseFileName)
                 .CanBe(StrictIdentifierTerm)
