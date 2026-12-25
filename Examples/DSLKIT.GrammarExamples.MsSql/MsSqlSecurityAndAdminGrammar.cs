@@ -66,19 +66,16 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .OrKeywords("NAME");
             gb.Rule(adminIdentifierList).SeparatedBy(",", adminIdentifierTerm);
 
-            gb.Prod(grantPermissionSet).Is("ALL");
-            gb.Prod(grantPermissionSet).Is("ALL", "PRIVILEGES");
+            gb.Prod(grantPermissionSet).Is("ALL", gb.Optional("PRIVILEGES"));
             gb.Prod(grantPermissionSet).Is(grantPermissionList);
             gb.Rule(grantPermissionList).SeparatedBy(",", grantPermissionItem);
-            gb.Prod(grantPermissionItem).Is(grantPermission);
-            gb.Prod(grantPermissionItem).Is(grantPermission, "(", adminIdentifierList, ")");
+            gb.Prod(grantPermissionItem).Is(grantPermission, gb.Optional("(", adminIdentifierList, ")"));
 
             gb.Prod(grantPermission).Is(grantPermissionWord);
             gb.Prod(grantPermission).Is("VIEW", "DEFINITION");
             gb.Prod(grantPermission).Is("TAKE", "OWNERSHIP");
             gb.Prod(grantPermission).Is("CREATE", "ANY", "SCHEMA");
-            gb.Prod(grantPermission).Is("VIEW", "ANY", "COLUMN", "MASTER", "KEY", "DEFINITION");
-            gb.Prod(grantPermission).Is("VIEW", "ANY", "COLUMN", "ENCRYPTION", "KEY", "DEFINITION");
+            gb.Prod(grantPermission).Is("VIEW", "ANY", "COLUMN", gb.Choice("MASTER", "ENCRYPTION"), "KEY", "DEFINITION");
 
             gb.Rule(grantPermissionWord)
                 .Keywords(
@@ -95,8 +92,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                     "RECEIVE",
                     "SEND");
 
-            gb.Prod(grantOnClause).Is("ON", grantSecurable);
-            gb.Prod(grantOnClause).Is("ON", grantClassType, "::", grantSecurable);
+            gb.Prod(grantOnClause).Is("ON", gb.Optional(grantClassType, "::"), grantSecurable);
             gb.Rule(grantClassType).Keywords("LOGIN", "DATABASE", "OBJECT", "ROLE", "SCHEMA", "USER");
             gb.Prod(grantSecurable).Is(strictQualifiedName);
 
@@ -104,14 +100,12 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(grantPrincipal).Is(strictQualifiedName);
             gb.Prod(grantPrincipal).Is("PUBLIC");
 
-            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, "TO", grantPrincipalList);
-            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, grantOnClause, "TO", grantPrincipalList);
-            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, "TO", grantPrincipalList, "WITH", "GRANT", "OPTION");
-            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, grantOnClause, "TO", grantPrincipalList, "WITH", "GRANT", "OPTION");
-            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, "TO", grantPrincipalList, "AS", grantPrincipal);
-            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, grantOnClause, "TO", grantPrincipalList, "AS", grantPrincipal);
-            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, "TO", grantPrincipalList, "WITH", "GRANT", "OPTION", "AS", grantPrincipal);
-            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, grantOnClause, "TO", grantPrincipalList, "WITH", "GRANT", "OPTION", "AS", grantPrincipal);
+            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, gb.Optional(grantOnClause), "TO", grantPrincipalList);
+            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, gb.Optional(grantOnClause), "TO", grantPrincipalList, "WITH", "GRANT", "OPTION");
+            gb.Prod(grantStatement).Is("GRANT", grantPermissionSet, gb.Optional(grantOnClause), "TO", grantPrincipalList, "AS", grantPrincipal);
+            gb.Prod(grantStatement).Is(
+                "GRANT", grantPermissionSet, gb.Optional(grantOnClause), "TO", grantPrincipalList, "WITH", "GRANT",
+                "OPTION", "AS", grantPrincipal);
 
             var dbccDatabaseTarget = gb.NT("DbccDatabaseTarget");
             var dbccCheckdbArguments = gb.NT("DbccCheckdbArguments");
@@ -132,11 +126,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(dbccDatabaseTarget).Is(stringLiteral);
             gb.Prod(dbccDatabaseTarget).Is(unicodeStringLiteral);
             gb.Prod(dbccDatabaseTarget).Is(number);
-            gb.Prod(dbccCheckdbArguments).Is(dbccDatabaseTarget);
-            gb.Prod(dbccCheckdbArguments).Is(dbccDatabaseTarget, ",", "NOINDEX");
-            gb.Prod(dbccCheckdbArguments).Is(dbccDatabaseTarget, ",", "REPAIR_ALLOW_DATA_LOSS");
-            gb.Prod(dbccCheckdbArguments).Is(dbccDatabaseTarget, ",", "REPAIR_FAST");
-            gb.Prod(dbccCheckdbArguments).Is(dbccDatabaseTarget, ",", "REPAIR_REBUILD");
+            gb.Prod(dbccCheckdbArguments).Is(dbccDatabaseTarget, gb.Optional(",", "NOINDEX"));
+            gb.Prod(dbccCheckdbArguments).Is(dbccDatabaseTarget, ",", gb.Choice("REPAIR_ALLOW_DATA_LOSS", "REPAIR_FAST", "REPAIR_REBUILD"));
 
             gb.Rule(dbccCheckdbOption)
                 .Keywords("ALL_ERRORMSGS", "EXTENDED_LOGICAL_CHECKS", "NO_INFOMSGS",
@@ -145,57 +136,43 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(dbccCheckdbOption).Is("MAXDOP", "=", dbccOptionValue);
             gb.Rule(dbccCheckdbOptionList).SeparatedBy(",", dbccCheckdbOption);
 
-            gb.Prod(dbccStatement).Is("DBCC", "CHECKDB");
-            gb.Prod(dbccStatement).Is("DBCC", "CHECKDB", "(", dbccCheckdbArguments, ")");
-            gb.Prod(dbccStatement).Is("DBCC", "CHECKDB", "WITH", dbccCheckdbOptionList);
-            gb.Prod(dbccStatement).Is("DBCC", "CHECKDB", "(", dbccCheckdbArguments, ")", "WITH", dbccCheckdbOptionList);
+            gb.Prod(dbccStatement).Is("DBCC", "CHECKDB", gb.Optional("(", dbccCheckdbArguments, ")"));
+            gb.Prod(dbccStatement).Is("DBCC", "CHECKDB", gb.Optional("(", dbccCheckdbArguments, ")"), "WITH", dbccCheckdbOptionList);
 
-            gb.Prod(dbccStatement).Is("DBCC", "DROPCLEANBUFFERS");
-            gb.Prod(dbccStatement).Is("DBCC", "DROPCLEANBUFFERS", "WITH", "NO_INFOMSGS");
+            gb.Prod(dbccStatement).Is("DBCC", "DROPCLEANBUFFERS", gb.Optional("WITH", "NO_INFOMSGS"));
 
             gb.Rule(dbccTraceNumbers).SeparatedBy(",", number);
-            gb.Prod(dbccTraceStatusArguments).Is("(", ")");
-            gb.Prod(dbccTraceStatusArguments).Is("(", dbccTraceNumbers, ")");
-            gb.Prod(dbccTraceStatusArguments).Is("(", "-", number, ")");
-            gb.Prod(dbccTraceStatusArguments).Is("(", dbccTraceNumbers, ",", "-", number, ")");
-            gb.Prod(dbccStatement).Is("DBCC", "TRACESTATUS", dbccTraceStatusArguments);
-            gb.Prod(dbccStatement).Is("DBCC", "TRACESTATUS", dbccTraceStatusArguments, "WITH", "NO_INFOMSGS");
+            gb.Prod(dbccTraceStatusArguments).Is("(", gb.Optional(dbccTraceNumbers), ")");
+            gb.Prod(dbccTraceStatusArguments).Is("(", gb.Optional(dbccTraceNumbers, ","), "-", number, ")");
+            gb.Prod(dbccStatement).Is("DBCC", "TRACESTATUS", dbccTraceStatusArguments, gb.Optional("WITH", "NO_INFOMSGS"));
 
-            gb.Prod(dbccStatement).Is("DBCC", "TRACEON", "(", dbccTraceNumbers, ")");
-            gb.Prod(dbccStatement).Is("DBCC", "TRACEON", "(", dbccTraceNumbers, ",", "-", number, ")");
-            gb.Prod(dbccStatement).Is("DBCC", "TRACEON", "(", dbccTraceNumbers, ")", "WITH", "NO_INFOMSGS");
-            gb.Prod(dbccStatement).Is("DBCC", "TRACEON", "(", dbccTraceNumbers, ",", "-", number, ")", "WITH", "NO_INFOMSGS");
+            gb.Prod(dbccStatement).Is("DBCC", "TRACEON", "(", dbccTraceNumbers, gb.Optional(",", "-", number), ")");
+            gb.Prod(dbccStatement).Is("DBCC", "TRACEON", "(", dbccTraceNumbers, gb.Optional(",", "-", number), ")", "WITH", "NO_INFOMSGS");
 
             gb.Prod(dbccFreeProcCacheTarget).Is(strictIdentifierTerm);
             gb.Prod(dbccFreeProcCacheTarget).Is(stringLiteral);
             gb.Prod(dbccFreeProcCacheTarget).Is(unicodeStringLiteral);
             gb.Prod(dbccFreeProcCacheTarget).Is(number);
             gb.Prod(dbccFreeProcCacheTarget).Is(gb.NT("VariableReference"));
-            gb.Prod(dbccStatement).Is("DBCC", "FREEPROCCACHE");
-            gb.Prod(dbccStatement).Is("DBCC", "FREEPROCCACHE", "(", dbccFreeProcCacheTarget, ")");
-            gb.Prod(dbccStatement).Is("DBCC", "FREEPROCCACHE", "WITH", "NO_INFOMSGS");
-            gb.Prod(dbccStatement).Is("DBCC", "FREEPROCCACHE", "(", dbccFreeProcCacheTarget, ")", "WITH", "NO_INFOMSGS");
+            gb.Prod(dbccStatement).Is("DBCC", "FREEPROCCACHE", gb.Optional("(", dbccFreeProcCacheTarget, ")"));
+            gb.Prod(dbccStatement).Is("DBCC", "FREEPROCCACHE", gb.Optional("(", dbccFreeProcCacheTarget, ")"), "WITH", "NO_INFOMSGS");
 
             gb.Prod(dbccShrinkFileTarget).Is(strictIdentifierTerm);
             gb.Prod(dbccShrinkFileTarget).Is(stringLiteral);
             gb.Prod(dbccShrinkFileTarget).Is(unicodeStringLiteral);
             gb.Prod(dbccShrinkFileTarget).Is(number);
-            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget);
-            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, ",", number);
-            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, ",", "EMPTYFILE");
-            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, ",", "NOTRUNCATE");
-            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, ",", "TRUNCATEONLY");
-            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, ",", number, ",", "NOTRUNCATE");
-            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, ",", number, ",", "TRUNCATEONLY");
+            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, gb.Optional(",", number));
+            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, ",", gb.Choice("EMPTYFILE", "NOTRUNCATE", "TRUNCATEONLY"));
+            gb.Prod(dbccShrinkFileArguments).Is(dbccShrinkFileTarget, ",", number, ",", gb.Choice("NOTRUNCATE", "TRUNCATEONLY"));
             gb.Prod(dbccShrinkWaitOption).Is("WAIT_AT_LOW_PRIORITY");
             gb.Prod(dbccShrinkWaitOption).Is("WAIT_AT_LOW_PRIORITY", "(",
                 "ABORT_AFTER_WAIT", "=", "SELF", ")");
             gb.Prod(dbccShrinkWaitOption).Is("WAIT_AT_LOW_PRIORITY", "(",
                 "ABORT_AFTER_WAIT", "=", "BLOCKERS", ")");
-            gb.Prod(dbccStatement).Is("DBCC", "SHRINKFILE", "(", dbccShrinkFileArguments, ")");
-            gb.Prod(dbccStatement).Is("DBCC", "SHRINKFILE", "(", dbccShrinkFileArguments, ")", "WITH", "NO_INFOMSGS");
-            gb.Prod(dbccStatement).Is("DBCC", "SHRINKFILE", "(", dbccShrinkFileArguments, ")", "WITH", dbccShrinkWaitOption);
-            gb.Prod(dbccStatement).Is("DBCC", "SHRINKFILE", "(", dbccShrinkFileArguments, ")", "WITH", dbccShrinkWaitOption, ",", "NO_INFOMSGS");
+            gb.Prod(dbccStatement).Is("DBCC", "SHRINKFILE", "(", dbccShrinkFileArguments, ")", gb.Optional("WITH", "NO_INFOMSGS"));
+            gb.Prod(dbccStatement).Is(
+                "DBCC", "SHRINKFILE", "(", dbccShrinkFileArguments, ")", "WITH", dbccShrinkWaitOption,
+                gb.Optional(",", "NO_INFOMSGS"));
 
             // These internal/undocumented commands are intentionally not treated as documented SQL Server syntax.
             gb.Rule(dbccLegacyCommand).Keywords("LOGINFO", "PAGE", "WRITEPAGE");
@@ -204,15 +181,12 @@ namespace DSLKIT.GrammarExamples.MsSql
                 gb.Prod(dbccLegacyCommand).Is("PDW_SHOWSPACEUSED");
             }
 
-            gb.Prod(dbccStatement).Is("DBCC", dbccLegacyCommand);
-            gb.Prod(dbccStatement).Is("DBCC", dbccLegacyCommand, "(", dbccParamList, ")");
-            gb.Prod(dbccStatement).Is("DBCC", dbccLegacyCommand, "WITH", dbccOptionList);
-            gb.Prod(dbccStatement).Is("DBCC", dbccLegacyCommand, "(", dbccParamList, ")", "WITH", dbccOptionList);
+            gb.Prod(dbccStatement).Is("DBCC", dbccLegacyCommand, gb.Optional("(", dbccParamList, ")"));
+            gb.Prod(dbccStatement).Is("DBCC", dbccLegacyCommand, gb.Optional("(", dbccParamList, ")"), "WITH", dbccOptionList);
             gb.Rule(dbccParamList).SeparatedBy(",", dbccParam);
             gb.Prod(dbccParam).Is(expression);
             gb.Rule(dbccOptionList).SeparatedBy(",", dbccOption);
-            gb.Prod(dbccOption).Is(dbccOptionName);
-            gb.Prod(dbccOption).Is(dbccOptionName, "=", dbccOptionValue);
+            gb.Prod(dbccOption).Is(dbccOptionName, gb.Optional("=", dbccOptionValue));
             gb.Rule(dbccOptionName)
                 .Keywords("NO_INFOMSGS", "ALL_ERRORMSGS", "MAXDOP", "TABLERESULTS");
 
@@ -225,19 +199,15 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("DROP", "FUNCTION", dropIfExistsClause, qualifiedName);
             gb.Prod(dropIfExistsClause).Is("IF", "EXISTS");
 
-            gb.Prod(dropTableStatement).Is("DROP", "TABLE", dropTableTargetList);
-            gb.Prod(dropTableStatement).Is("DROP", "TABLE", dropIfExistsClause, dropTableTargetList);
+            gb.Prod(dropTableStatement).Is("DROP", "TABLE", gb.Optional(dropIfExistsClause), dropTableTargetList);
             gb.Rule(dropTableTargetList).SeparatedBy(",", qualifiedName);
 
-            gb.Prod(dropViewStatement).Is("DROP", "VIEW", dropViewTargetList);
-            gb.Prod(dropViewStatement).Is("DROP", "VIEW", dropIfExistsClause, dropViewTargetList);
+            gb.Prod(dropViewStatement).Is("DROP", "VIEW", gb.Optional(dropIfExistsClause), dropViewTargetList);
             gb.Rule(dropViewTargetList).SeparatedBy(",", qualifiedName);
 
-            gb.Prod(dropIndexStatement).Is("DROP", "INDEX", dropIndexSpecList);
-            gb.Prod(dropIndexStatement).Is("DROP", "INDEX", dropIfExistsClause, dropIndexSpecList);
+            gb.Prod(dropIndexStatement).Is("DROP", "INDEX", gb.Optional(dropIfExistsClause), dropIndexSpecList);
             gb.Rule(dropIndexSpecList).SeparatedBy(",", dropIndexSpec);
-            gb.Prod(dropIndexSpec).Is(qualifiedName, "ON", qualifiedName);
-            gb.Prod(dropIndexSpec).Is(qualifiedName, "ON", qualifiedName, "WITH", "(", dropIndexOptionList, ")");
+            gb.Prod(dropIndexSpec).Is(qualifiedName, "ON", qualifiedName, gb.Optional("WITH", "(", dropIndexOptionList, ")"));
             gb.Prod(dropIndexSpec).Is(qualifiedName, ".", strictIdentifierTerm);
             gb.Rule(dropIndexOptionList).SeparatedBy(",", dropIndexOption);
             gb.Rule(dropIndexOption)
@@ -257,8 +227,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(dropStatisticsTargetList).SeparatedBy(",", dropStatisticsTarget);
             gb.Prod(dropStatisticsTarget).Is(qualifiedName, ".", strictIdentifierTerm);
 
-            gb.Prod(dropDatabaseStatement).Is("DROP", "DATABASE", strictIdentifierTerm);
-            gb.Prod(dropDatabaseStatement).Is("DROP", "DATABASE", dropIfExistsClause, strictIdentifierTerm);
+            gb.Prod(dropDatabaseStatement).Is("DROP", "DATABASE", gb.Optional(dropIfExistsClause), strictIdentifierTerm);
 
             MsSqlExtensionsGrammar.BuildTriggerGrammar(
                 gb,
@@ -275,15 +244,12 @@ namespace DSLKIT.GrammarExamples.MsSql
                 qualifiedName,
                 dropTriggerStatement,
                 dropIfExistsClause);
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", qualifiedName, "ON", "ALL", "SERVER");
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", dropIfExistsClause, qualifiedName, "ON", "ALL", "SERVER");
+            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", gb.Optional(dropIfExistsClause), qualifiedName, "ON", "ALL", "SERVER");
 
-            gb.Prod(createRoleStatement).Is("CREATE", "ROLE", strictIdentifierTerm);
-            gb.Prod(createRoleStatement).Is("CREATE", "ROLE", strictIdentifierTerm, "AUTHORIZATION", strictIdentifierTerm);
+            gb.Prod(createRoleStatement).Is("CREATE", "ROLE", gb.Optional(strictIdentifierTerm, "AUTHORIZATION"), strictIdentifierTerm);
 
             gb.Prod(createSchemaStatement).Is("CREATE", "SCHEMA", schemaNameClause);
-            gb.Prod(schemaNameClause).Is(strictIdentifierTerm);
-            gb.Prod(schemaNameClause).Is("AUTHORIZATION", strictIdentifierTerm);
+            gb.Prod(schemaNameClause).Is(gb.Optional("AUTHORIZATION"), strictIdentifierTerm);
             gb.Prod(schemaNameClause).Is(strictIdentifierTerm, "AUTHORIZATION", strictIdentifierTerm);
         }
 
@@ -342,8 +308,9 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Prod(truncateStatement).Is("TRUNCATE", "TABLE", qualifiedName);
 
-            gb.Prod(createTableAsSelectStatement).Is("CREATE", "TABLE", qualifiedName, "AS", queryExpression);
-            gb.Prod(createTableAsSelectStatement).Is("CREATE", "TABLE", qualifiedName, "WITH", "(", createTableOptionList, ")", "AS", queryExpression);
+            gb.Prod(createTableAsSelectStatement).Is(
+                "CREATE", "TABLE", qualifiedName, gb.Optional("WITH", "(", createTableOptionList, ")"), "AS",
+                queryExpression);
 
             gb.Rule(alterDatabaseTarget)
                 .CanBe(strictIdentifierTerm)
@@ -398,10 +365,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Opt(alterDatabaseTerminationOpt, alterDatabaseTerminationClause);
 
             gb.Prod(alterDatabaseSetOption).Is(alterDatabaseSetModeOption);
-            gb.Prod(alterDatabaseSetOption).Is(alterDatabaseSetOnOffOption, "ON", alterDatabaseTerminationOpt);
-            gb.Prod(alterDatabaseSetOption).Is(alterDatabaseSetOnOffOption, "OFF", alterDatabaseTerminationOpt);
-            gb.Prod(alterDatabaseSetOption).Is(alterDatabaseSetEqualsOnOffOption, "=", "ON");
-            gb.Prod(alterDatabaseSetOption).Is(alterDatabaseSetEqualsOnOffOption, "=", "OFF");
+            gb.Prod(alterDatabaseSetOption).Is(alterDatabaseSetOnOffOption, gb.Choice("ON", "OFF"), alterDatabaseTerminationOpt);
+            gb.Prod(alterDatabaseSetOption).Is(alterDatabaseSetEqualsOnOffOption, "=", gb.Choice("ON", "OFF"));
             gb.Prod(alterDatabaseSetOption).Is("COMPATIBILITY_LEVEL", "=", expression);
             gb.Prod(alterDatabaseSetOption).Is("RECOVERY", alterDatabaseRecoveryModel);
             gb.Prod(alterDatabaseSetOption).Is("PAGE_VERIFY", alterDatabasePageVerifyMode);
@@ -409,50 +374,43 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(alterDatabaseSetOption).Is("PARAMETERIZATION", alterDatabaseParameterizationMode);
             gb.Prod(alterDatabaseSetOption).Is("TARGET_RECOVERY_TIME", "=", expression, alterDatabaseTargetRecoveryUnit);
             gb.Prod(alterDatabaseSetOption).Is("DELAYED_DURABILITY", "=", alterDatabaseDelayedDurabilityMode);
-            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "CLEAR");
-            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "CLEAR", "ALL");
-            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "=", "ON");
-            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "=", "OFF");
-            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "(", indexOptionList, ")");
-            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "=", "ON", "(", indexOptionList, ")");
+            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "CLEAR", gb.Optional("ALL"));
+            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "=", gb.Choice("ON", "OFF"));
+            gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", gb.Optional("=", "ON"), "(", indexOptionList, ")");
             gb.Prod(alterDatabaseSetOption).Is("QUERY_STORE", "=", "OFF", "(", indexOptionList, ")");
-            gb.Prod(alterDatabaseSetOption).Is("AUTOMATIC_TUNING", "(", indexOptionList, ")");
-            gb.Prod(alterDatabaseSetOption).Is("FILESTREAM", "(", indexOptionList, ")");
+            gb.Prod(alterDatabaseSetOption).Is(gb.Choice("AUTOMATIC_TUNING", "FILESTREAM"), "(", indexOptionList, ")");
 
-            gb.Prod(createLoginStatement).Is("CREATE", "LOGIN", strictIdentifierTerm, "WITH", createLoginPasswordSpec);
-            gb.Prod(createLoginStatement).Is("CREATE", "LOGIN", strictIdentifierTerm, "WITH", createLoginPasswordSpec, ",", createLoginOptionList);
-            gb.Prod(createLoginStatement).Is("CREATE", "LOGIN", strictIdentifierTerm, "FROM", "WINDOWS");
-            gb.Prod(createLoginStatement).Is("CREATE", "LOGIN", strictIdentifierTerm, "FROM", "WINDOWS", "WITH", createLoginWindowsOptionList);
-            gb.Prod(createLoginStatement).Is("CREATE", "LOGIN", strictIdentifierTerm, "FROM", "EXTERNAL", "PROVIDER");
-            gb.Prod(createLoginStatement).Is("CREATE", "LOGIN", strictIdentifierTerm, "FROM", "EXTERNAL", "PROVIDER", "WITH", "OBJECT_ID", "=", stringLiteral);
+            gb.Prod(createLoginStatement).Is(
+                "CREATE", "LOGIN", strictIdentifierTerm, "WITH", createLoginPasswordSpec,
+                gb.Optional(",", createLoginOptionList));
+            gb.Prod(createLoginStatement).Is(
+                "CREATE", "LOGIN", strictIdentifierTerm, "FROM", "WINDOWS",
+                gb.Optional("WITH", createLoginWindowsOptionList));
+            gb.Prod(createLoginStatement).Is(
+                "CREATE", "LOGIN", strictIdentifierTerm, "FROM", "EXTERNAL", "PROVIDER",
+                gb.Optional("WITH", "OBJECT_ID", "=", stringLiteral));
             gb.Prod(createLoginStatement).Is("CREATE", "LOGIN", strictIdentifierTerm, "FROM", "CERTIFICATE", strictIdentifierTerm);
             gb.Prod(createLoginStatement).Is("CREATE", "LOGIN", strictIdentifierTerm, "FROM", "ASYMMETRIC", "KEY", strictIdentifierTerm);
-            gb.Prod(createLoginPasswordSpec).Is("PASSWORD", "=", expression);
-            gb.Prod(createLoginPasswordSpec).Is("PASSWORD", "=", expression, "HASHED");
-            gb.Prod(createLoginPasswordSpec).Is("PASSWORD", "=", expression, "MUST_CHANGE");
-            gb.Prod(createLoginPasswordSpec).Is("PASSWORD", "=", expression, "HASHED", "MUST_CHANGE");
+            gb.Prod(createLoginPasswordSpec).Is("PASSWORD", "=", expression, gb.Optional("HASHED"));
+            gb.Prod(createLoginPasswordSpec).Is("PASSWORD", "=", expression, gb.Optional("HASHED"), "MUST_CHANGE");
             gb.Rule(createLoginOptionList).SeparatedBy(",", createLoginOption);
             gb.Prod(createLoginOption).Is("SID", "=", expression);
-            gb.Prod(createLoginOption).Is("DEFAULT_DATABASE", "=", namedOptionValue);
-            gb.Prod(createLoginOption).Is("DEFAULT_LANGUAGE", "=", namedOptionValue);
-            gb.Prod(createLoginOption).Is("CHECK_EXPIRATION", "=", indexOnOffValue);
-            gb.Prod(createLoginOption).Is("CHECK_POLICY", "=", indexOnOffValue);
+            gb.Prod(createLoginOption).Is(gb.Choice("DEFAULT_DATABASE", "DEFAULT_LANGUAGE"), "=", namedOptionValue);
+            gb.Prod(createLoginOption).Is(gb.Choice("CHECK_EXPIRATION", "CHECK_POLICY"), "=", indexOnOffValue);
             gb.Prod(createLoginOption).Is("CREDENTIAL", "=", namedOptionValue);
             gb.Rule(createLoginWindowsOptionList).SeparatedBy(",", createLoginWindowsOption);
-            gb.Prod(createLoginWindowsOption).Is("DEFAULT_DATABASE", "=", namedOptionValue);
-            gb.Prod(createLoginWindowsOption).Is("DEFAULT_LANGUAGE", "=", namedOptionValue);
+            gb.Prod(createLoginWindowsOption).Is(gb.Choice("DEFAULT_DATABASE", "DEFAULT_LANGUAGE"), "=", namedOptionValue);
 
             gb.Prod(createUserStatement).Is("CREATE", "USER", strictIdentifierTerm, "FOR", "LOGIN", strictIdentifierTerm);
             gb.Prod(createUserStatement).Is("CREATE", "USER", strictIdentifierTerm, "WITHOUT", "LOGIN");
 
-            gb.Prod(createStatisticsStatement).Is("CREATE", "STATISTICS", strictIdentifierTerm, "ON", qualifiedName, "(", statisticsIdentifierList, ")");
-            gb.Prod(createStatisticsStatement).Is("CREATE", "STATISTICS", strictIdentifierTerm, "ON", qualifiedName, "(", statisticsIdentifierList, ")", "WITH", "(", indexOptionList, ")");
+            gb.Prod(createStatisticsStatement).Is(
+                "CREATE", "STATISTICS", strictIdentifierTerm, "ON", qualifiedName, "(", statisticsIdentifierList,
+                gb.Optional(")", "WITH", "(", indexOptionList), ")");
 
-            gb.Prod(dropTypeStatement).Is("DROP", "TYPE", qualifiedName);
-            gb.Prod(dropTypeStatement).Is("DROP", "TYPE", "IF", "EXISTS", qualifiedName);
+            gb.Prod(dropTypeStatement).Is("DROP", "TYPE", gb.Optional("IF", "EXISTS"), qualifiedName);
 
-            gb.Prod(dropColumnEncryptionKeyStatement).Is("DROP", "COLUMN", "ENCRYPTION", "KEY", strictIdentifierTerm);
-            gb.Prod(dropColumnEncryptionKeyStatement).Is("DROP", "COLUMN", "MASTER", "KEY", strictIdentifierTerm);
+            gb.Prod(dropColumnEncryptionKeyStatement).Is("DROP", "COLUMN", gb.Choice("ENCRYPTION", "MASTER"), "KEY", strictIdentifierTerm);
 
             gb.Rule(revertStatement).OneOf(
                 "REVERT",

@@ -107,17 +107,17 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Prod(createTableFileTableClause).Is("AS", "FILETABLE");
             gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")");
-            gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, createTableFileTableClause);
-            gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, createTableFileTableClause, createIndexFileStreamClause);
-            gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, createTableFileTableClause, createTableOptions);
-            gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, createTableFileTableClause, createIndexFileStreamClause, createTableOptions);
+            gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, createTableFileTableClause, gb.Optional(createIndexFileStreamClause));
+            gb.Prod(createTableStatement).Is(
+                "CREATE", "TABLE", qualifiedName, createTableFileTableClause, gb.Optional(createIndexFileStreamClause),
+                createTableOptions);
             gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", createTableTailClauseList);
             if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
-                gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", "AS", "EDGE");
-                gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", "AS", "NODE");
-                gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", createTableTailClauseList, "AS", "EDGE");
-                gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", createTableTailClauseList, "AS", "NODE");
+                gb.Prod(createTableStatement).Is("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", "AS", gb.Choice("EDGE", "NODE"));
+                gb.Prod(createTableStatement).Is(
+                    "CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", createTableTailClauseList, "AS",
+                    gb.Choice("EDGE", "NODE"));
             }
 
             gb.Prod(createTableTailClauseList).Is(
@@ -150,74 +150,60 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(createTableElement).Is(createTableConstraint);
             gb.Prod(createTableElement).Is(createTableTableIndex);
 
-            gb.Prod(createTableColumnDefinition).Is(schemaDdlIdentifierTerm, typeSpec);
-            gb.Prod(createTableColumnDefinition).Is(schemaDdlIdentifierTerm, typeSpec, createTableColumnOptionList);
+            gb.Prod(createTableColumnDefinition).Is(schemaDdlIdentifierTerm, typeSpec, gb.Optional(createTableColumnOptionList));
             gb.Rule(createTableColumnOptionList).Plus(createTableColumnOption);
-            gb.Prod(createTableColumnOption).Is("NULL");
-            gb.Prod(createTableColumnOption).Is("NOT", "NULL");
+            gb.Prod(createTableColumnOption).Is(gb.Optional("NOT"), "NULL");
             gb.Prod(createTableColumnOption).Is("PRIMARY", "KEY");
             gb.Rule(createTableColumnOption).Keywords("UNIQUE", "SPARSE", "PERSISTED", "ROWGUIDCOL", "COLUMN_SET");
             gb.Prod(createTableColumnOption).Is("FOR", "ALL_SPARSE_COLUMNS");
             gb.Prod(createTableColumnOption).Is("FILESTREAM");
             gb.Prod(createTableColumnOption).Is("DEFAULT", expression);
-            gb.Prod(createTableColumnOption).Is("IDENTITY");
-            gb.Prod(createTableColumnOption).Is("IDENTITY", "(", expression, ",", expression, ")");
+            gb.Prod(createTableColumnOption).Is("IDENTITY", gb.Optional("(", expression, ",", expression, ")"));
             gb.Prod(createTableColumnOption).Is("COLLATE", strictIdentifierTerm);
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "ROW", "START");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "ROW", "START", "HIDDEN");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "ROW", "END");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "ROW", "END", "HIDDEN");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "TRANSACTION_ID", "START");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "TRANSACTION_ID", "START", "HIDDEN");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "TRANSACTION_ID", "END");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "TRANSACTION_ID", "END", "HIDDEN");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "SEQUENCE_NUMBER", "START");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "SEQUENCE_NUMBER", "START", "HIDDEN");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "SEQUENCE_NUMBER", "END");
-            gb.Prod(createTableColumnOption).Is("GENERATED", "ALWAYS", "AS", "SEQUENCE_NUMBER", "END", "HIDDEN");
+            gb.Prod(createTableColumnOption).Is(
+                "GENERATED", "ALWAYS", "AS",
+                gb.Choice("ROW", "TRANSACTION_ID", "SEQUENCE_NUMBER"),
+                gb.Choice("START", "END"),
+                gb.Optional("HIDDEN"));
             gb.Prod(createTableColumnOption).Is("MASKED", "WITH", "(", maskingOptionList, ")");
             gb.Prod(createTableColumnOption).Is("ENCRYPTED", "WITH", "(", encryptionOptionList, ")");
             gb.Prod(createTableColumnOption).Is("NOT", "FOR", "REPLICATION");
             gb.Prod(createTableColumnOption).Is("CHECK", "(", searchCondition, ")");
-            gb.Prod(createTableColumnOption).Is("REFERENCES", qualifiedName);
-            gb.Prod(createTableColumnOption).Is("REFERENCES", qualifiedName, "(", schemaDdlIdentifierList, ")");
+            gb.Prod(createTableColumnOption).Is("REFERENCES", qualifiedName, gb.Optional("(", schemaDdlIdentifierList, ")"));
             gb.Prod(createTableColumnOption).Is("CONSTRAINT", schemaDdlIdentifierTerm, createTableColumnConstraintBody);
 
-            gb.Prod(createTableComputedColumn).Is(schemaDdlIdentifierTerm, "AS", expression);
-            gb.Prod(createTableComputedColumn).Is(schemaDdlIdentifierTerm, "AS", expression, createTableColumnOptionList);
+            gb.Prod(createTableComputedColumn).Is(schemaDdlIdentifierTerm, "AS", expression, gb.Optional(createTableColumnOptionList));
 
             gb.Prod(createTableColumnSet).Is(schemaDdlIdentifierTerm, typeSpec, "COLUMN_SET", "FOR", "ALL_SPARSE_COLUMNS");
 
-            gb.Prod(createTableConstraint).Is(createTableTableConstraintBody);
-            gb.Prod(createTableConstraint).Is("CONSTRAINT", schemaDdlIdentifierTerm, createTableTableConstraintBody);
+            gb.Prod(createTableConstraint).Is(gb.Optional("CONSTRAINT", schemaDdlIdentifierTerm), createTableTableConstraintBody);
 
-            gb.Prod(createTableColumnConstraintBody).Is("PRIMARY", "KEY");
-            gb.Prod(createTableColumnConstraintBody).Is("PRIMARY", "KEY", createTableColumnKeyClusterType);
-            gb.Prod(createTableColumnConstraintBody).Is("UNIQUE");
-            gb.Prod(createTableColumnConstraintBody).Is("UNIQUE", createTableColumnKeyClusterType);
+            gb.Prod(createTableColumnConstraintBody).Is("PRIMARY", "KEY", gb.Optional(createTableColumnKeyClusterType));
+            gb.Prod(createTableColumnConstraintBody).Is("UNIQUE", gb.Optional(createTableColumnKeyClusterType));
             gb.Prod(createTableColumnConstraintBody).Is("CHECK", "(", searchCondition, ")");
-            gb.Prod(createTableColumnConstraintBody).Is("FOREIGN", "KEY", "REFERENCES", qualifiedName);
-            gb.Prod(createTableColumnConstraintBody).Is("FOREIGN", "KEY", "REFERENCES", qualifiedName, "(", schemaDdlIdentifierList, ")");
-            gb.Prod(createTableColumnConstraintBody).Is("REFERENCES", qualifiedName);
-            gb.Prod(createTableColumnConstraintBody).Is("REFERENCES", qualifiedName, "(", schemaDdlIdentifierList, ")");
+            gb.Prod(createTableColumnConstraintBody).Is(
+                "FOREIGN", "KEY", "REFERENCES", qualifiedName, gb.Optional("(", schemaDdlIdentifierList, ")"));
+            gb.Prod(createTableColumnConstraintBody).Is("REFERENCES", qualifiedName, gb.Optional("(", schemaDdlIdentifierList, ")"));
             gb.Prod(createTableColumnConstraintBody).Is("DEFAULT", expression);
 
-            gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", "(", createTableKeyColumnList, ")");
-            gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", "NONCLUSTERED", "HASH", "(", createTableKeyColumnList, ")");
+            gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", gb.Optional("NONCLUSTERED", "HASH"), "(", createTableKeyColumnList, ")");
             gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", "NONCLUSTERED", "HASH", "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")");
-            gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", createTableConstraintClusterType, "(", createTableKeyColumnList, ")");
-            gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", createTableConstraintClusterType, "(", createTableKeyColumnList, ")", "ON", indexStorageTarget);
-            gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")");
-            gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", createTableConstraintClusterType, "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")");
+            gb.Prod(createTableTableConstraintBody).Is(
+                "PRIMARY", "KEY", createTableConstraintClusterType, "(", createTableKeyColumnList, ")",
+                gb.Optional("ON", indexStorageTarget));
+            gb.Prod(createTableTableConstraintBody).Is(
+                "PRIMARY", "KEY", gb.Optional(createTableConstraintClusterType), "(", createTableKeyColumnList, ")",
+                "WITH", "(", indexOptionList, ")");
             gb.Prod(createTableTableConstraintBody).Is("PRIMARY", "KEY", createTableConstraintClusterType, "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")", "ON", indexStorageTarget);
-            gb.Prod(createTableTableConstraintBody).Is("UNIQUE", "(", createTableKeyColumnList, ")");
-            gb.Prod(createTableTableConstraintBody).Is("UNIQUE", createTableConstraintClusterType, "(", createTableKeyColumnList, ")");
-            gb.Prod(createTableTableConstraintBody).Is("UNIQUE", "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")");
-            gb.Prod(createTableTableConstraintBody).Is("UNIQUE", createTableConstraintClusterType, "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")");
+            gb.Prod(createTableTableConstraintBody).Is("UNIQUE", gb.Optional(createTableConstraintClusterType), "(", createTableKeyColumnList, ")");
+            gb.Prod(createTableTableConstraintBody).Is(
+                "UNIQUE", gb.Optional(createTableConstraintClusterType), "(", createTableKeyColumnList, ")", "WITH",
+                "(", indexOptionList, ")");
             gb.Prod(createTableTableConstraintBody).Is("UNIQUE", createTableConstraintClusterType, "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")", "ON", indexStorageTarget);
             gb.Prod(createTableTableConstraintBody).Is("CHECK", "(", searchCondition, ")");
-            gb.Prod(createTableTableConstraintBody).Is("FOREIGN", "KEY", "(", schemaDdlIdentifierList, ")", "REFERENCES", qualifiedName);
-            gb.Prod(createTableTableConstraintBody).Is("FOREIGN", "KEY", "(", schemaDdlIdentifierList, ")", "REFERENCES", qualifiedName, "(", schemaDdlIdentifierList, ")");
+            gb.Prod(createTableTableConstraintBody).Is(
+                "FOREIGN", "KEY", "(", schemaDdlIdentifierList, ")", "REFERENCES", qualifiedName,
+                gb.Optional("(", schemaDdlIdentifierList, ")"));
             gb.Prod(createTableTableConstraintBody).Is("DEFAULT", expression, "FOR", schemaDdlIdentifierTerm);
             gb.Prod(createTableTableConstraintBody).Is("DEFAULT", "(", expression, ")", "FOR", schemaDdlIdentifierTerm);
 
@@ -238,26 +224,25 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("NONCLUSTERED");
 
             gb.Rule(createTableKeyColumnList).SeparatedBy(",", createTableKeyColumn);
-            gb.Prod(createTableKeyColumn).Is(schemaDdlIdentifierTerm);
-            gb.Prod(createTableKeyColumn).Is(schemaDdlIdentifierTerm, "ASC");
+            gb.Prod(createTableKeyColumn).Is(schemaDdlIdentifierTerm, gb.Optional("ASC"));
             gb.Prod(createTableKeyColumn).Is(schemaDdlIdentifierTerm, "DESC");
 
-            gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, "(", createTableKeyColumnList, ")");
-            gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, "NONCLUSTERED", "HASH", "(", createTableKeyColumnList, ")");
+            gb.Prod(createTableTableIndex).Is(
+                "INDEX", schemaDdlIdentifierTerm, gb.Optional("NONCLUSTERED", "HASH"), "(", createTableKeyColumnList,
+                ")");
             gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, createTableClusterType, "(", createTableKeyColumnList, ")");
-            gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, "(", createTableKeyColumnList, ")", createIndexWithClause);
-            gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, "NONCLUSTERED", "HASH", "(", createTableKeyColumnList, ")", createIndexWithClause);
+            gb.Prod(createTableTableIndex).Is(
+                "INDEX", schemaDdlIdentifierTerm, gb.Optional("NONCLUSTERED", "HASH"), "(", createTableKeyColumnList,
+                ")", createIndexWithClause);
             gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, createTableClusterType, "(", createTableKeyColumnList, ")", createIndexWithClause);
-            gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, "CLUSTERED", "COLUMNSTORE");
-            gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, "CLUSTERED", "COLUMNSTORE", createIndexWithClause);
+            gb.Prod(createTableTableIndex).Is("INDEX", schemaDdlIdentifierTerm, "CLUSTERED", "COLUMNSTORE", gb.Optional(createIndexWithClause));
 
             gb.Prod(createTablePeriodClause).Is("PERIOD", forSystemTimeStart, "SYSTEM_TIME", "(", schemaDdlIdentifierTerm, ",", schemaDdlIdentifierTerm, ")");
             gb.Prod(createTableOptions).Is("WITH", "(", createTableOptionList, ")");
             gb.Rule(createTableOptionList).SeparatedBy(",", createTableOption);
             gb.Prod(createTableOption).Is("MEMORY_OPTIMIZED", "=", indexOnOffValue);
             gb.Prod(createTableOption).Is("DURABILITY", "=", createTableDurabilityMode);
-            gb.Prod(createTableOption).Is("FILETABLE_DIRECTORY", "=", namedOptionValue);
-            gb.Prod(createTableOption).Is("FILETABLE_COLLATE_FILENAME", "=", namedOptionValue);
+            gb.Prod(createTableOption).Is(gb.Choice("FILETABLE_DIRECTORY", "FILETABLE_COLLATE_FILENAME"), "=", namedOptionValue);
             gb.Prod(createTableOption).Is("CLUSTERED", "COLUMNSTORE", "INDEX");
             gb.Rule(createTableDurabilityMode).Keywords("SCHEMA_AND_DATA", "SCHEMA_ONLY");
             gb.Prod(createTableOnClause).Is("ON", indexStorageTarget);
@@ -269,8 +254,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(alterTableAction).Is("DROP", alterTableDropItemList);
             gb.Prod(alterTableAction).Is("WITH", alterTableCheckMode, "ADD", createTableConstraint);
             gb.Prod(alterTableAction).Is(alterTableCheckMode, "CONSTRAINT", alterTableConstraintTarget);
-            gb.Prod(alterTableAction).Is("ENABLE", "TRIGGER", alterTableTriggerTarget);
-            gb.Prod(alterTableAction).Is("DISABLE", "TRIGGER", alterTableTriggerTarget);
+            gb.Prod(alterTableAction).Is(gb.Choice("ENABLE", "DISABLE"), "TRIGGER", alterTableTriggerTarget);
             gb.Prod(alterTableAction).Is("ADD", createTablePeriodClause);
             gb.Prod(alterTableAction).Is("DROP", "PERIOD", forSystemTimeStart, "SYSTEM_TIME");
             gb.Prod(alterTableAction).Is("SET", "(", indexOptionList, ")");
@@ -279,15 +263,12 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(alterTableAddItem).Is(createTableConstraint);
             gb.Prod(alterTableAddItem).Is(createTableTableIndex);
             gb.Prod(alterTableAddItem).Is(createTableComputedColumn);
-            gb.Prod(alterTableAlterColumnAction).Is(schemaDdlIdentifierTerm, typeSpec);
-            gb.Prod(alterTableAlterColumnAction).Is(schemaDdlIdentifierTerm, typeSpec, alterTableColumnOptionList);
-            gb.Prod(alterTableAlterColumnAction).Is(schemaDdlIdentifierTerm, "ADD", alterTableColumnOptionList);
-            gb.Prod(alterTableAlterColumnAction).Is(schemaDdlIdentifierTerm, "DROP", alterTableColumnOptionList);
+            gb.Prod(alterTableAlterColumnAction).Is(schemaDdlIdentifierTerm, typeSpec, gb.Optional(alterTableColumnOptionList));
+            gb.Prod(alterTableAlterColumnAction).Is(schemaDdlIdentifierTerm, gb.Choice("ADD", "DROP"), alterTableColumnOptionList);
             gb.Rule(alterTableColumnOptionList).Plus(alterTableColumnOption);
             gb.Prod(alterTableColumnOption).Is(createTableColumnOption);
             gb.Rule(alterTableDropItemList).SeparatedBy(",", alterTableDropItem);
-            gb.Prod(alterTableDropItem).Is("COLUMN", schemaDdlIdentifierTerm);
-            gb.Prod(alterTableDropItem).Is("CONSTRAINT", schemaDdlIdentifierTerm);
+            gb.Prod(alterTableDropItem).Is(gb.Choice("COLUMN", "CONSTRAINT"), schemaDdlIdentifierTerm);
             gb.Prod(alterTableDropItem).Is("CONSTRAINT", "ALL");
             gb.Rule(alterTableCheckMode).Keywords("CHECK", "NOCHECK");
             gb.Rule(alterTableConstraintTarget)
@@ -297,22 +278,18 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe(schemaDdlIdentifierTerm)
                 .OrKeywords("ALL");
 
-            gb.Prod(createKeyListIndexHead).Is("CREATE", "INDEX", schemaDdlIdentifierTerm);
-            gb.Prod(createKeyListIndexHead).Is("CREATE", "UNIQUE", "INDEX", schemaDdlIdentifierTerm);
-            gb.Prod(createKeyListIndexHead).Is("CREATE", "CLUSTERED", "INDEX", schemaDdlIdentifierTerm);
-            gb.Prod(createKeyListIndexHead).Is("CREATE", "NONCLUSTERED", "INDEX", schemaDdlIdentifierTerm);
-            gb.Prod(createKeyListIndexHead).Is("CREATE", "UNIQUE", "CLUSTERED", "INDEX", schemaDdlIdentifierTerm);
-            gb.Prod(createKeyListIndexHead).Is("CREATE", "UNIQUE", "NONCLUSTERED", "INDEX", schemaDdlIdentifierTerm);
+            gb.Prod(createKeyListIndexHead).Is("CREATE", gb.Optional("UNIQUE"), "INDEX", schemaDdlIdentifierTerm);
+            gb.Prod(createKeyListIndexHead).Is("CREATE", gb.Choice("CLUSTERED", "NONCLUSTERED"), "INDEX", schemaDdlIdentifierTerm);
+            gb.Prod(createKeyListIndexHead).Is("CREATE", "UNIQUE", gb.Choice("CLUSTERED", "NONCLUSTERED"), "INDEX", schemaDdlIdentifierTerm);
             gb.Prod(createKeyListIndexHead).Is("CREATE", "NONCLUSTERED", "COLUMNSTORE", "INDEX", schemaDdlIdentifierTerm);
             gb.Prod(createKeylessIndexHead).Is("CREATE", "CLUSTERED", "COLUMNSTORE", "INDEX", schemaDdlIdentifierTerm);
-            gb.Prod(createIndexStatement).Is(createKeyListIndexHead, "ON", qualifiedName, "(", createIndexKeyList, ")");
-            gb.Prod(createIndexStatement).Is(createKeyListIndexHead, "ON", qualifiedName, "(", createIndexKeyList, ")", createIndexTailClauseList);
-            gb.Prod(createIndexStatement).Is(createKeylessIndexHead, "ON", qualifiedName);
-            gb.Prod(createIndexStatement).Is(createKeylessIndexHead, "ON", qualifiedName, createIndexTailClauseList);
+            gb.Prod(createIndexStatement).Is(
+                createKeyListIndexHead, "ON", qualifiedName, "(", createIndexKeyList, ")",
+                gb.Optional(createIndexTailClauseList));
+            gb.Prod(createIndexStatement).Is(createKeylessIndexHead, "ON", qualifiedName, gb.Optional(createIndexTailClauseList));
 
             gb.Rule(createIndexKeyList).SeparatedBy(",", createIndexKeyItem);
-            gb.Prod(createIndexKeyItem).Is(schemaDdlIdentifierTerm);
-            gb.Prod(createIndexKeyItem).Is(schemaDdlIdentifierTerm, "ASC");
+            gb.Prod(createIndexKeyItem).Is(schemaDdlIdentifierTerm, gb.Optional("ASC"));
             gb.Prod(createIndexKeyItem).Is(schemaDdlIdentifierTerm, "DESC");
 
             gb.Prod(createIndexTailClauseList).Is(
@@ -345,8 +322,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(createIndexStorageClause).Is("ON", indexStorageTarget);
             gb.Prod(createIndexFileStreamClause).Is("FILESTREAM_ON", indexFileStreamTarget);
 
-            gb.Prod(indexStorageTarget).Is(qualifiedName);
-            gb.Prod(indexStorageTarget).Is(qualifiedName, "(", schemaDdlIdentifierTerm, ")");
+            gb.Prod(indexStorageTarget).Is(qualifiedName, gb.Optional("(", schemaDdlIdentifierTerm, ")"));
             gb.Prod(indexFileStreamTarget).Is(qualifiedName);
             gb.Prod(indexFileStreamTarget).Is("NULL");
             gb.Prod(indexFileStreamTarget).Is(qualifiedName, "(", schemaDdlIdentifierTerm, ")");
@@ -395,11 +371,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(maskingOptionList).Is("FUNCTION", "=", expression);
 
             gb.Prod(encryptionOptionList).Is("COLUMN_ENCRYPTION_KEY", "=", namedOptionValue);
-            gb.Prod(encryptionOptionList).Is(encryptionOptionList, ",", "ENCRYPTION_TYPE", "=", namedOptionValue);
-            gb.Prod(encryptionOptionList).Is(encryptionOptionList, ",", "ALGORITHM", "=", namedOptionValue);
-            gb.Prod(encryptionOptionList).Is(encryptionOptionList, ",", "COLUMN_ENCRYPTION_KEY", "=", namedOptionValue);
-            gb.Prod(encryptionOptionList).Is("ENCRYPTION_TYPE", "=", namedOptionValue);
-            gb.Prod(encryptionOptionList).Is("ALGORITHM", "=", namedOptionValue);
+            gb.Prod(encryptionOptionList).Is(
+                encryptionOptionList, ",", gb.Choice("ENCRYPTION_TYPE", "ALGORITHM", "COLUMN_ENCRYPTION_KEY"), "=",
+                namedOptionValue);
+            gb.Prod(encryptionOptionList).Is(gb.Choice("ENCRYPTION_TYPE", "ALGORITHM"), "=", namedOptionValue);
 
             gb.Rule(indexPartitionList).SeparatedBy(",", indexPartitionItem);
             gb.Prod(indexPartitionItem).Is(expression);
@@ -422,11 +397,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("ABORT");
 
             gb.Prod(alterIndexRebuildSpec).Is("WITH", "(", indexOptionList, ")");
-            gb.Prod(alterIndexRebuildSpec).Is("PARTITION", "=", alterIndexPartitionSelector);
-            gb.Prod(alterIndexRebuildSpec).Is("PARTITION", "=", alterIndexPartitionSelector, "WITH", "(", indexOptionList, ")");
+            gb.Prod(alterIndexRebuildSpec).Is("PARTITION", "=", alterIndexPartitionSelector, gb.Optional("WITH", "(", indexOptionList, ")"));
             gb.Prod(alterIndexReorganizeSpec).Is("PARTITION", "=", alterIndexPartitionSelector);
-            gb.Prod(alterIndexReorganizeSpec).Is("WITH", "(", indexOptionList, ")");
-            gb.Prod(alterIndexReorganizeSpec).Is("PARTITION", "=", alterIndexPartitionSelector, "WITH", "(", indexOptionList, ")");
+            gb.Prod(alterIndexReorganizeSpec).Is(gb.Optional("PARTITION", "=", alterIndexPartitionSelector), "WITH", "(", indexOptionList, ")");
             gb.Prod(alterIndexResumeSpec).Is("WITH", "(", indexOptionList, ")");
             gb.Prod(alterIndexPartitionSelector).Is(expression);
         }
@@ -470,8 +443,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             var createDatabaseCollateClauseOpt = gb.NT("CreateDatabaseCollateClauseOpt");
             var createDatabaseWithClauseOpt = gb.NT("CreateDatabaseWithClauseOpt");
 
-            gb.Prod(createDatabaseStatement).Is("CREATE", "DATABASE", strictIdentifierTerm);
-            gb.Prod(createDatabaseStatement).Is("CREATE", "DATABASE", strictIdentifierTerm, createDatabaseClauseList);
+            gb.Prod(createDatabaseStatement).Is("CREATE", "DATABASE", strictIdentifierTerm, gb.Optional(createDatabaseClauseList));
             gb.Prod(createDatabaseClauseList).Is(
                 createDatabaseContainmentClause,
                 createDatabaseOnClauseOpt,
@@ -487,22 +459,20 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Opt(createDatabaseCollateClauseOpt, createDatabaseCollateClause);
             gb.Opt(createDatabaseWithClauseOpt, createDatabaseWithClause);
 
-            gb.Prod(createDatabaseContainmentClause).Is("CONTAINMENT", "=", "NONE");
-            gb.Prod(createDatabaseContainmentClause).Is("CONTAINMENT", "=", "PARTIAL");
+            gb.Prod(createDatabaseContainmentClause).Is("CONTAINMENT", "=", gb.Choice("NONE", "PARTIAL"));
 
-            gb.Prod(createDatabaseOnClause).Is("ON", createDatabaseOnFilespecSequence);
-            gb.Prod(createDatabaseOnClause).Is("ON", "PRIMARY", createDatabaseOnFilespecSequence);
+            gb.Prod(createDatabaseOnClause).Is("ON", gb.Optional("PRIMARY"), createDatabaseOnFilespecSequence);
             gb.Prod(createDatabaseOnFilespecSequence).Is(createDatabaseFilespec);
-            gb.Prod(createDatabaseOnFilespecSequence).Is(createDatabaseFilespec, ",", createDatabaseOnFilespecSequence);
-            gb.Prod(createDatabaseOnFilespecSequence).Is(createDatabaseFilespec, ",", createDatabaseFilegroup);
+            gb.Prod(createDatabaseOnFilespecSequence).Is(
+                createDatabaseFilespec, ",", gb.Choice(createDatabaseOnFilespecSequence, createDatabaseFilegroup));
             gb.Prod(createDatabaseOnFilespecSequence).Is(createDatabaseFilespec, ",", "LOG", "ON", createDatabaseFilespecList);
 
             gb.Rule(createDatabaseFilespecList).SeparatedBy(",", createDatabaseFilespec);
 
-            gb.Prod(createDatabaseFilegroup).Is("FILEGROUP", strictIdentifierTerm, createDatabaseOnFilespecSequence);
-            gb.Prod(createDatabaseFilegroup).Is("FILEGROUP", strictIdentifierTerm, "DEFAULT", createDatabaseOnFilespecSequence);
-            gb.Prod(createDatabaseFilegroup).Is("FILEGROUP", strictIdentifierTerm, "CONTAINS", "FILESTREAM", createDatabaseOnFilespecSequence);
-            gb.Prod(createDatabaseFilegroup).Is("FILEGROUP", strictIdentifierTerm, "CONTAINS", "FILESTREAM", "DEFAULT", createDatabaseOnFilespecSequence);
+            gb.Prod(createDatabaseFilegroup).Is("FILEGROUP", strictIdentifierTerm, gb.Optional("DEFAULT"), createDatabaseOnFilespecSequence);
+            gb.Prod(createDatabaseFilegroup).Is(
+                "FILEGROUP", strictIdentifierTerm, "CONTAINS", "FILESTREAM", gb.Optional("DEFAULT"),
+                createDatabaseOnFilespecSequence);
             gb.Prod(createDatabaseFilegroup).Is("FILEGROUP", strictIdentifierTerm, "CONTAINS", "MEMORY_OPTIMIZED_DATA", createDatabaseOnFilespecSequence);
 
             gb.Prod(createDatabaseCollateClause).Is("COLLATE", strictIdentifierTerm);
@@ -511,15 +481,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(createDatabaseOptionList).SeparatedBy(",", createDatabaseOption);
 
             gb.Prod(createDatabaseOption).Is("FILESTREAM", "(", createDatabaseFilestreamOptionList, ")");
-            gb.Prod(createDatabaseOption).Is("DEFAULT_FULLTEXT_LANGUAGE", "=", createDatabaseOptionValue);
-            gb.Prod(createDatabaseOption).Is("DEFAULT_LANGUAGE", "=", createDatabaseOptionValue);
-            gb.Prod(createDatabaseOption).Is("NESTED_TRIGGERS", "=", createDatabaseOnOffValue);
-            gb.Prod(createDatabaseOption).Is("TRANSFORM_NOISE_WORDS", "=", createDatabaseOnOffValue);
+            gb.Prod(createDatabaseOption).Is(gb.Choice("DEFAULT_FULLTEXT_LANGUAGE", "DEFAULT_LANGUAGE"), "=", createDatabaseOptionValue);
+            gb.Prod(createDatabaseOption).Is(gb.Choice("NESTED_TRIGGERS", "TRANSFORM_NOISE_WORDS"), "=", createDatabaseOnOffValue);
             gb.Prod(createDatabaseOption).Is("TWO_DIGIT_YEAR_CUTOFF", "=", number);
-            gb.Prod(createDatabaseOption).Is("DB_CHAINING", createDatabaseOnOffValue);
-            gb.Prod(createDatabaseOption).Is("DB_CHAINING", "=", createDatabaseOnOffValue);
-            gb.Prod(createDatabaseOption).Is("TRUSTWORTHY", createDatabaseOnOffValue);
-            gb.Prod(createDatabaseOption).Is("TRUSTWORTHY", "=", createDatabaseOnOffValue);
+            gb.Prod(createDatabaseOption).Is("DB_CHAINING", gb.Optional("="), createDatabaseOnOffValue);
+            gb.Prod(createDatabaseOption).Is("TRUSTWORTHY", gb.Optional("="), createDatabaseOnOffValue);
             gb.Prod(createDatabaseOption).Is("LEDGER", "=", createDatabaseOnOffValue);
             gb.Prod(createDatabaseOption).Is(
                 "PERSISTENT_LOG_BUFFER",
@@ -573,17 +539,14 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(createDatabaseFilespecOption).Is("MAXSIZE", "=", createDatabaseMaxSizeSpec);
             gb.Prod(createDatabaseFilespecOption).Is("FILEGROWTH", "=", createDatabaseGrowthSpec);
 
-            gb.Prod(createDatabaseSizeSpec).Is(number);
-            gb.Prod(createDatabaseSizeSpec).Is(number, createDatabaseSizeUnit);
+            gb.Prod(createDatabaseSizeSpec).Is(number, gb.Optional(createDatabaseSizeUnit));
             gb.Prod(createDatabaseSizeSpec).Is(number, strictIdentifierTerm);
 
             gb.Prod(createDatabaseMaxSizeSpec).Is("UNLIMITED");
-            gb.Prod(createDatabaseMaxSizeSpec).Is(number);
-            gb.Prod(createDatabaseMaxSizeSpec).Is(number, createDatabaseSizeUnit);
+            gb.Prod(createDatabaseMaxSizeSpec).Is(number, gb.Optional(createDatabaseSizeUnit));
             gb.Prod(createDatabaseMaxSizeSpec).Is(number, strictIdentifierTerm);
 
-            gb.Prod(createDatabaseGrowthSpec).Is(number);
-            gb.Prod(createDatabaseGrowthSpec).Is(number, createDatabaseGrowthUnit);
+            gb.Prod(createDatabaseGrowthSpec).Is(number, gb.Optional(createDatabaseGrowthUnit));
             gb.Prod(createDatabaseGrowthSpec).Is(number, strictIdentifierTerm);
 
             gb.Rule(createDatabaseSizeUnit).Keywords("KB", "MB", "GB", "TB");

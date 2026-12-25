@@ -62,10 +62,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             var compoundAssignOp = gb.NT("CompoundAssignOp");
             var stringLiteral = context.StringLiteralTerminal;
 
-            gb.Prod(ifBranchStatement).Is(statement);
-            gb.Prod(ifBranchStatement).Is(statement, ";");
-            gb.Prod(ifStatement).Is("IF", searchCondition, ifBranchStatement);
-            gb.Prod(ifStatement).Is("IF", searchCondition, ifBranchStatement, "ELSE", ifBranchStatement);
+            gb.Prod(ifBranchStatement).Is(statement, gb.Optional(";"));
+            gb.Prod(ifStatement).Is("IF", searchCondition, gb.Optional(ifBranchStatement, "ELSE"), ifBranchStatement);
             gb.Prod(beginEndStatement).Is("BEGIN", statementListOpt, "END");
             gb.Prod(whileStatement).Is("WHILE", searchCondition, statement);
 
@@ -106,16 +104,12 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("STATISTICS", "TIME")
                 .Or("STATISTICS", "XML")
                 .Or("STATISTICS", "PROFILE");
-            gb.Prod(setStatement).Is("SET", variableReference, "=", expression);
-            gb.Prod(setStatement).Is("SET", variableReference, compoundAssignOp, expression);
-            gb.Prod(setStatement).Is("SET", setOptionName, "ON");
-            gb.Prod(setStatement).Is("SET", setOptionName, "OFF");
+            gb.Prod(setStatement).Is("SET", variableReference, gb.Choice("=", compoundAssignOp), expression);
+            gb.Prod(setStatement).Is("SET", setOptionName, gb.Choice("ON", "OFF"));
             gb.Prod(setStatement).Is("SET", setOptionName, "=", expression);
             gb.Prod(setStatement).Is("SET", setOptionName, expression);
-            gb.Prod(setStatement).Is("SET", setStatisticsOption, "ON");
-            gb.Prod(setStatement).Is("SET", setStatisticsOption, "OFF");
-            gb.Prod(setStatement).Is("SET", "IDENTITY_INSERT", qualifiedName, "ON");
-            gb.Prod(setStatement).Is("SET", "IDENTITY_INSERT", qualifiedName, "OFF");
+            gb.Prod(setStatement).Is("SET", setStatisticsOption, gb.Choice("ON", "OFF"));
+            gb.Prod(setStatement).Is("SET", "IDENTITY_INSERT", qualifiedName, gb.Choice("ON", "OFF"));
             gb.Prod(setStatement).Is("SET", "TRANSACTION", "ISOLATION", "LEVEL", setTransactionIsolationLevel);
 
             gb.Rule(setTransactionIsolationLevel)
@@ -149,8 +143,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("ROLLBACK", "TRAN", strictIdentifierTerm)
                 .Or("ROLLBACK", "TRANSACTION", strictIdentifierTerm);
 
-            gb.Prod(raiserrorStatement).Is("RAISERROR", "(", raiserrorArgList, ")");
-            gb.Prod(raiserrorStatement).Is("RAISERROR", "(", raiserrorArgList, ")", "WITH", raiserrorWithOptionList);
+            gb.Prod(raiserrorStatement).Is("RAISERROR", "(", raiserrorArgList, ")", gb.Optional("WITH", raiserrorWithOptionList));
             gb.Rule(raiserrorArgList).SeparatedBy(",", expression);
             gb.Rule(raiserrorWithOptionList).SeparatedBy(",", raiserrorWithOption);
             gb.Rule(raiserrorWithOption).Keywords("LOG", "NOWAIT", "SETERROR");
@@ -165,31 +158,21 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(labelOnlyStatement).Is(strictIdentifierTerm, ":");
             gb.Prod(labelStatement).Is(labelOnlyStatement);
 
-            gb.Prod(declareStatement).Is("DECLARE", declareItemList);
-            gb.Prod(declareStatement).Is("DECLARE", declareTableVariable);
+            gb.Prod(declareStatement).Is("DECLARE", gb.Choice(declareItemList, declareTableVariable));
             gb.Rule(declareItemList).SeparatedBy(",", declareItem);
-            gb.Prod(declareItem).Is(variableReference, typeSpec);
-            gb.Prod(declareItem).Is(variableReference, typeSpec, "=", expression);
-            gb.Prod(declareItem).Is(variableReference, typeSpec, "NOT", "NULL");
-            gb.Prod(declareItem).Is(variableReference, typeSpec, "NOT", "NULL", "=", expression);
-            gb.Prod(declareItem).Is(variableReference, typeSpec, "NULL");
-            gb.Prod(declareItem).Is(variableReference, typeSpec, "NULL", "=", expression);
-            gb.Prod(declareItem).Is(variableReference, "AS", typeSpec);
-            gb.Prod(declareItem).Is(variableReference, "AS", typeSpec, "=", expression);
-            gb.Prod(declareItem).Is(variableReference, "AS", typeSpec, "NOT", "NULL");
-            gb.Prod(declareItem).Is(variableReference, "AS", typeSpec, "NOT", "NULL", "=", expression);
-            gb.Prod(declareTableVariable).Is(variableReference, tableTypeDefinition);
-            gb.Prod(declareTableVariable).Is(variableReference, "AS", tableTypeDefinition);
-            gb.Prod(tableTypeDefinition).Is("TABLE", "(", createTableElementList, ")");
-            gb.Prod(tableTypeDefinition).Is("TABLE", "(", createTableElementList, ")", createTableOptions);
+            gb.Prod(declareItem).Is(variableReference, typeSpec, gb.Optional("=", expression));
+            gb.Prod(declareItem).Is(variableReference, typeSpec, "NOT", "NULL", gb.Optional("=", expression));
+            gb.Prod(declareItem).Is(variableReference, typeSpec, "NULL", gb.Optional("=", expression));
+            gb.Prod(declareItem).Is(variableReference, "AS", typeSpec, gb.Optional("=", expression));
+            gb.Prod(declareItem).Is(variableReference, "AS", typeSpec, "NOT", "NULL", gb.Optional("=", expression));
+            gb.Prod(declareTableVariable).Is(variableReference, gb.Optional("AS"), tableTypeDefinition);
+            gb.Prod(tableTypeDefinition).Is("TABLE", "(", createTableElementList, ")", gb.Optional(createTableOptions));
             gb.Rule(typeArgument)
                 .CanBe(expression);
-            gb.Prod(typeSpec).Is(qualifiedName);
-            gb.Prod(typeSpec).Is(qualifiedName, "(", typeArgument, ")");
+            gb.Prod(typeSpec).Is(qualifiedName, gb.Optional("(", typeArgument, ")"));
             gb.Prod(typeSpec).Is(qualifiedName, "(", typeArgument, ",", typeArgument, ")");
 
-            gb.Prod(procStatementList).Is(statement);
-            gb.Prod(procStatementList).Is(statementSeparatorList, statement);
+            gb.Prod(procStatementList).Is(gb.Optional(statementSeparatorList), statement);
             gb.Prod(procStatementList).Is(procStatementList, ";", statement);
             gb.Prod(procStatementList).Is(procStatementList, implicitStatementNoLeadingWith);
 

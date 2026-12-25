@@ -86,10 +86,8 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(forClause)
                 .CanBe("FOR", "BROWSE")
-                .Or("FOR", "JSON", forJsonMode)
-                .Or("FOR", "JSON", forJsonMode, ",", forJsonOptionList)
-                .Or("FOR", "XML", forXmlMode)
-                .Or("FOR", "XML", forXmlMode, ",", forXmlOptionList);
+                .Or("FOR", "JSON", forJsonMode, gb.Optional(",", forJsonOptionList))
+                .Or("FOR", "XML", forXmlMode, gb.Optional(",", forXmlOptionList));
 
             gb.Rule(forJsonMode).Keywords("AUTO", "PATH", "NONE");
 
@@ -99,23 +97,16 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(forXmlMode)
                 .CanBe("AUTO")
-                .Or("PATH")
-                .Or("PATH", "(", expression, ")")
-                .Or("RAW")
-                .Or("RAW", "(", expression, ")")
+                .Or(gb.Choice("PATH", "RAW"), gb.Optional("(", expression, ")"))
                 .Or("EXPLICIT");
 
             gb.Rule(forXmlOptionList).SeparatedBy(",", forXmlOption);
             gb.Rule(forXmlOption)
                 .CanBe("TYPE")
                 .Or("XMLDATA")
-                .Or("XMLSCHEMA")
-                .Or("XMLSCHEMA", "(", expression, ")")
-                .Or("ELEMENTS")
-                .Or("ELEMENTS", "XSINIL")
-                .Or("ELEMENTS", "ABSENT")
-                .Or("ROOT")
-                .Or("ROOT", "(", expression, ")")
+                .Or("XMLSCHEMA", gb.Optional("(", expression, ")"))
+                .Or("ELEMENTS", gb.Optional(gb.Choice("XSINIL", "ABSENT")))
+                .Or("ROOT", gb.Optional("(", expression, ")"))
                 .Or("BINARY", "BASE64")
                 .Or("WITHOUT_ARRAY_WRAPPER");
 
@@ -128,8 +119,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 EmptyTerm.Empty,
                 gb.Seq("FROM", tableSourceList),
                 selectCoreIntoClause);
-            gb.Prod(selectCoreIntoClause).Is("INTO", qualifiedName);
-            gb.Prod(selectCoreIntoClause).Is("INTO", qualifiedName, "FROM", tableSourceList);
+            gb.Prod(selectCoreIntoClause).Is("INTO", qualifiedName, gb.Optional("FROM", tableSourceList));
             gb.Prod(selectCore).Is("SELECT", selectCorePrefix, selectList, selectCoreTail);
 
             gb.Prod(querySpecificationWhereClause).Is("WHERE", searchCondition);
@@ -164,14 +154,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(selectItemList).SeparatedBy(",", selectItem);
             gb.Rule(queryAliasTerm).OneOf(strictIdentifierTerm);
             gb.Prod(selectItem).Is("*");
-            gb.Prod(selectItem).Is(expression, "AS", queryAliasTerm);
-            gb.Prod(selectItem).Is(expression, "AS", stringLiteral);
-            gb.Prod(selectItem).Is(expression, queryAliasTerm);
-            gb.Prod(selectItem).Is(expression, stringLiteral);
+            gb.Prod(selectItem).Is(expression, "AS", gb.Choice(queryAliasTerm, stringLiteral));
+            gb.Prod(selectItem).Is(expression, gb.Choice(queryAliasTerm, stringLiteral));
             gb.Prod(selectItem).Is(expression);
             gb.Prod(selectItem).Is(qualifiedName, ".", "*");
-            gb.Prod(selectItem).Is(variableReference, "=", expression);
-            gb.Prod(selectItem).Is(variableReference, compoundAssignOp, expression);
+            gb.Prod(selectItem).Is(variableReference, gb.Choice("=", compoundAssignOp), expression);
         }
     }
 }

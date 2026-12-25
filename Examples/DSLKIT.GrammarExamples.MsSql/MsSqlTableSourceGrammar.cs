@@ -52,19 +52,15 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(tableSourceList).SeparatedBy(",", tableSource);
             gb.Prod(tableSource).Is(tableFactor);
             gb.Prod(tableSource).Is(tableSource, joinPart);
-            gb.Prod(tableFactor).Is(qualifiedName);
-            gb.Prod(tableFactor).Is(qualifiedName, "AS", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(qualifiedName, gb.Optional("AS", tableSourceAliasTerm));
             gb.Prod(tableFactor).Is(qualifiedName, tableSourceAliasTerm);
             if (hasGraphExtensions)
             {
-                gb.Prod(tableFactor).Is(qualifiedName, forPathStart, "PATH");
-                gb.Prod(tableFactor).Is(qualifiedName, forPathStart, "PATH", tableSourceAliasTerm);
+                gb.Prod(tableFactor).Is(qualifiedName, forPathStart, "PATH", gb.Optional(tableSourceAliasTerm));
             }
-            gb.Prod(tableFactor).Is(qualifiedName, "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(tableFactor).Is(qualifiedName, "AS", tableSourceAliasTerm, "WITH", "(", tableHintLimitedList, ")");
+            gb.Prod(tableFactor).Is(qualifiedName, gb.Optional("AS", tableSourceAliasTerm), "WITH", "(", tableHintLimitedList, ")");
             gb.Prod(tableFactor).Is(qualifiedName, tableSourceAliasTerm, "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(tableFactor).Is(qualifiedName, temporalClause);
-            gb.Prod(tableFactor).Is(qualifiedName, temporalClause, "AS", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(qualifiedName, temporalClause, gb.Optional("AS", tableSourceAliasTerm));
             gb.Prod(tableFactor).Is(qualifiedName, temporalClause, tableSourceAliasTerm);
             gb.Rule(temporalClause).OneOf(
                 gb.Seq(forSystemTimeStart, "SYSTEM_TIME", "AS", "OF", additiveExpression),
@@ -72,16 +68,13 @@ namespace DSLKIT.GrammarExamples.MsSql
                 gb.Seq(forSystemTimeStart, "SYSTEM_TIME", "BETWEEN", additiveExpression, "AND", additiveExpression),
                 gb.Seq(forSystemTimeStart, "SYSTEM_TIME", "FROM", additiveExpression, "TO", additiveExpression),
                 gb.Seq(forSystemTimeStart, "SYSTEM_TIME", "CONTAINED", "IN", "(", additiveExpression, ",", additiveExpression, ")"));
-            gb.Prod(tableFactor).Is(variableReference);
-            gb.Prod(tableFactor).Is(variableReference, "AS", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(variableReference, gb.Optional("AS", tableSourceAliasTerm));
             gb.Prod(tableFactor).Is(variableReference, tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(functionCall);
-            gb.Prod(tableFactor).Is(functionCall, "AS", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(functionCall, gb.Optional("AS", tableSourceAliasTerm));
             gb.Prod(tableFactor).Is(functionCall, tableSourceAliasTerm);
             gb.Prod(tableFactor).Is(functionCall, "AS", tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
             gb.Prod(tableFactor).Is(functionCall, tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
-            gb.Prod(tableFactor).Is(openJsonCall);
-            gb.Prod(tableFactor).Is(openJsonCall, "AS", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(openJsonCall, gb.Optional("AS", tableSourceAliasTerm));
             gb.Prod(tableFactor).Is(openJsonCall, tableSourceAliasTerm);
             gb.Prod(tableFactor).Is("(", queryExpression, ")", "AS", tableSourceAliasTerm);
             gb.Prod(tableFactor).Is("(", queryExpression, ")", tableSourceAliasTerm);
@@ -91,11 +84,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(tableFactor).Is("(", queryExpression, ")", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", "AS", tableSourceAliasTerm);
             gb.Prod(tableFactor).Is("(", queryExpression, ")", "AS", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
             gb.Prod(tableFactor).Is("(", queryExpression, ")", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(qualifiedName, "PIVOT", "(", pivotClause, ")", "AS", tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(qualifiedName, "AS", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", "AS", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(
+                qualifiedName, gb.Optional("AS", tableSourceAliasTerm), "PIVOT", "(", pivotClause, ")", "AS",
+                tableSourceAliasTerm);
             gb.Prod(tableFactor).Is(qualifiedName, tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", "AS", tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(qualifiedName, "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(qualifiedName, "AS", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(qualifiedName, gb.Optional("AS", tableSourceAliasTerm), "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
             gb.Prod(tableFactor).Is(qualifiedName, tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
             gb.Prod(pivotClause).Is(functionCall, "FOR", tableSourceColumnIdentifierTerm, "IN", "(", pivotValueList, ")");
             gb.Rule(pivotValueList).SeparatedBy(",", expression);
@@ -103,11 +96,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(tableFactor).Is("(", queryExpression, ")", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", "AS", tableSourceAliasTerm);
             gb.Prod(tableFactor).Is("(", queryExpression, ")", "AS", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
             gb.Prod(tableFactor).Is("(", queryExpression, ")", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(qualifiedName, "UNPIVOT", "(", unpivotClause, ")", "AS", tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(qualifiedName, "AS", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", "AS", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(
+                qualifiedName, gb.Optional("AS", tableSourceAliasTerm), "UNPIVOT", "(", unpivotClause, ")", "AS",
+                tableSourceAliasTerm);
             gb.Prod(tableFactor).Is(qualifiedName, tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", "AS", tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(qualifiedName, "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
-            gb.Prod(tableFactor).Is(qualifiedName, "AS", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is(qualifiedName, gb.Optional("AS", tableSourceAliasTerm), "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
             gb.Prod(tableFactor).Is(qualifiedName, tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
             gb.Prod(unpivotClause).Is(tableSourceColumnIdentifierTerm, "FOR", tableSourceColumnIdentifierTerm, "IN", "(", unpivotColumnList, ")");
             gb.Rule(unpivotColumnList).SeparatedBy(",", tableSourceColumnIdentifierTerm);
@@ -115,25 +108,20 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(tableFactor).Is("(", "VALUES", rowValueList, ")", tableSourceAliasTerm);
             gb.Prod(tableFactor).Is("(", "VALUES", rowValueList, ")", "AS", tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
             gb.Prod(tableFactor).Is("(", "VALUES", rowValueList, ")", tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
-            gb.Prod(tableFactor).Is("(", tableSource, ")");
-            gb.Prod(tableFactor).Is("(", tableSource, ")", "AS", tableSourceAliasTerm);
+            gb.Prod(tableFactor).Is("(", tableSource, ")", gb.Optional("AS", tableSourceAliasTerm));
             gb.Prod(tableFactor).Is("(", tableSource, ")", tableSourceAliasTerm);
 
-            gb.Prod(openJsonCall).Is("OPENJSON", "(", functionArgumentList, ")");
-            gb.Prod(openJsonCall).Is("OPENJSON", "(", functionArgumentList, ")", openJsonWithClause);
+            gb.Prod(openJsonCall).Is("OPENJSON", "(", functionArgumentList, ")", gb.Optional(openJsonWithClause));
             gb.Prod(openJsonWithClause).Is("WITH", "(", openJsonColumnList, ")");
             gb.Rule(openJsonColumnList).SeparatedBy(",", openJsonColumnDef);
             gb.Prod(openJsonColumnDef).Is(tableSourceColumnIdentifierTerm, typeSpec);
             gb.Prod(openJsonPath).Is(stringLiteral);
             gb.Prod(openJsonPath).Is(unicodeStringLiteral);
             gb.Prod(openJsonColumnDef).Is(tableSourceColumnIdentifierTerm, typeSpec, openJsonPath);
-            gb.Prod(openJsonColumnDef).Is(tableSourceColumnIdentifierTerm, typeSpec, "AS", "JSON");
-            gb.Prod(openJsonColumnDef).Is(tableSourceColumnIdentifierTerm, typeSpec, openJsonPath, "AS", "JSON");
+            gb.Prod(openJsonColumnDef).Is(tableSourceColumnIdentifierTerm, typeSpec, gb.Optional(openJsonPath), "AS", "JSON");
 
-            gb.Prod(joinPart).Is("JOIN", tableFactor, "ON", searchCondition);
-            gb.Prod(joinPart).Is(joinType, "JOIN", tableFactor, "ON", searchCondition);
-            gb.Prod(joinPart).Is("CROSS", "JOIN", tableFactor);
-            gb.Prod(joinPart).Is("CROSS", "APPLY", tableFactor);
+            gb.Prod(joinPart).Is(gb.Optional(joinType), "JOIN", tableFactor, "ON", searchCondition);
+            gb.Prod(joinPart).Is("CROSS", gb.Choice("JOIN", "APPLY"), tableFactor);
             gb.Prod(joinPart).Is("OUTER", "APPLY", tableFactor);
 
             gb.Rule(joinType)

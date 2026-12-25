@@ -51,23 +51,18 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("EXEC", executeAsContext)
                 .Or("EXECUTE", executeAsContext);
 
-            gb.Prod(executeModuleCall).Is(executeModuleCallCore);
-            gb.Prod(executeModuleCall).Is(executeModuleCallCore, executeWithOptions);
-            gb.Prod(executeModuleCallCore).Is(executeModuleTarget);
-            gb.Prod(executeModuleCallCore).Is(executeReturnAssignment, executeModuleTarget);
-            gb.Prod(executeModuleCallCore).Is(executeModuleTarget, executeArgList);
-            gb.Prod(executeModuleCallCore).Is(executeReturnAssignment, executeModuleTarget, executeArgList);
+            gb.Prod(executeModuleCall).Is(executeModuleCallCore, gb.Optional(executeWithOptions));
+            gb.Prod(executeModuleCallCore).Is(gb.Optional(executeReturnAssignment), executeModuleTarget);
+            gb.Prod(executeModuleCallCore).Is(gb.Optional(executeReturnAssignment), executeModuleTarget, executeArgList);
             gb.Prod(executeReturnAssignment).Is(variableReference, "=");
             gb.Prod(executeModuleTarget).Is(qualifiedName);
             gb.Prod(executeModuleTarget).Is(variableReference);
 
             gb.Rule(executeArgList).SeparatedBy(",", executeArg);
-            gb.Prod(executeArg).Is(executeArgValue);
-            gb.Prod(executeArg).Is(executeArgNamePrefix, executeArgValue);
+            gb.Prod(executeArg).Is(gb.Optional(executeArgNamePrefix), executeArgValue);
             gb.Prod(executeArgNamePrefix).Is(variableReference, "=");
             gb.Prod(executeArgValue).Is(expression);
-            gb.Prod(executeArgValue).Is(variableReference, "OUTPUT");
-            gb.Prod(executeArgValue).Is(variableReference, "OUT");
+            gb.Prod(executeArgValue).Is(variableReference, gb.Choice("OUTPUT", "OUT"));
 
             gb.Prod(executeWithOptions).Is("WITH", executeOptionList);
             gb.Rule(executeOptionList).SeparatedBy(",", executeOption);
@@ -78,31 +73,23 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("RESULT", "SETS", "(", executeResultSetsDefList, ")");
             gb.Rule(executeResultSetsDefList).SeparatedBy(",", executeResultSetsDef);
             gb.Prod(executeResultSetsDef).Is("(", executeColumnDefList, ")");
-            gb.Prod(executeResultSetsDef).Is("AS", "OBJECT", qualifiedName);
-            gb.Prod(executeResultSetsDef).Is("AS", "TYPE", qualifiedName);
+            gb.Prod(executeResultSetsDef).Is("AS", gb.Choice("OBJECT", "TYPE"), qualifiedName);
             gb.Prod(executeResultSetsDef).Is("AS", "FOR", "XML");
             gb.Rule(executeColumnDefList).SeparatedBy(",", executeColumnDef);
-            gb.Prod(executeColumnDef).Is(executeIdentifierTerm, typeSpec);
-            gb.Prod(executeColumnDef).Is(executeIdentifierTerm, typeSpec, "COLLATE", strictIdentifierTerm);
-            gb.Prod(executeColumnDef).Is(executeIdentifierTerm, typeSpec, executeNullability);
-            gb.Prod(executeColumnDef).Is(executeIdentifierTerm, typeSpec, "COLLATE", strictIdentifierTerm, executeNullability);
+            gb.Prod(executeColumnDef).Is(executeIdentifierTerm, typeSpec, gb.Optional("COLLATE", strictIdentifierTerm));
+            gb.Prod(executeColumnDef).Is(executeIdentifierTerm, typeSpec, gb.Optional("COLLATE", strictIdentifierTerm), executeNullability);
             gb.Rule(executeNullability)
                 .CanBe("NULL")
                 .Or("NOT", "NULL");
 
-            gb.Prod(executeDynamicCall).Is("(", expression, ")");
-            gb.Prod(executeDynamicCall).Is("(", expression, ")", executeAsContext);
-            gb.Prod(executeDynamicCall).Is("(", expression, ")", executeAtClause);
-            gb.Prod(executeDynamicCall).Is("(", expression, ")", executeAsContext, executeAtClause);
-            gb.Prod(executeDynamicCall).Is("(", expression, executeLinkedArgList, ")");
-            gb.Prod(executeDynamicCall).Is("(", expression, executeLinkedArgList, ")", executeAsContext);
-            gb.Prod(executeDynamicCall).Is("(", expression, executeLinkedArgList, ")", executeAtClause);
-            gb.Prod(executeDynamicCall).Is("(", expression, executeLinkedArgList, ")", executeAsContext, executeAtClause);
+            gb.Prod(executeDynamicCall).Is("(", expression, ")", gb.Optional(executeAsContext));
+            gb.Prod(executeDynamicCall).Is("(", expression, ")", gb.Optional(executeAsContext), executeAtClause);
+            gb.Prod(executeDynamicCall).Is("(", expression, executeLinkedArgList, ")", gb.Optional(executeAsContext));
+            gb.Prod(executeDynamicCall).Is("(", expression, executeLinkedArgList, ")", gb.Optional(executeAsContext), executeAtClause);
             gb.Prod(executeLinkedArgList).Is(",", executeLinkedArg);
             gb.Prod(executeLinkedArgList).Is(executeLinkedArgList, ",", executeLinkedArg);
             gb.Prod(executeLinkedArg).Is(expression);
-            gb.Prod(executeLinkedArg).Is(variableReference, "OUTPUT");
-            gb.Prod(executeLinkedArg).Is(variableReference, "OUT");
+            gb.Prod(executeLinkedArg).Is(variableReference, gb.Choice("OUTPUT", "OUT"));
             gb.Rule(executeAsContext)
                 .CanBe("AS", "LOGIN", "=", stringLiteral)
                 .Or("AS", "USER", "=", stringLiteral)
@@ -110,8 +97,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("AS", "USER", "=", unicodeStringLiteral)
                 .Or("AS", "LOGIN", "=", strictIdentifierTerm)
                 .Or("AS", "USER", "=", strictIdentifierTerm);
-            gb.Prod(executeAtClause).Is("AT", executeIdentifierTerm);
-            gb.Prod(executeAtClause).Is("AT", "DATA_SOURCE", executeIdentifierTerm);
+            gb.Prod(executeAtClause).Is("AT", gb.Optional("DATA_SOURCE"), executeIdentifierTerm);
 
             gb.Prod(useStatement).Is("USE", strictIdentifierTerm);
         }

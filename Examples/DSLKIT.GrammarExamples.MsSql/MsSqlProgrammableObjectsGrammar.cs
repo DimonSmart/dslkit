@@ -101,12 +101,10 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(createProcKeyword).Keywords("PROC", "PROCEDURE");
 
-            gb.Prod(createProcHead).Is("CREATE", createProcKeyword);
-            gb.Prod(createProcHead).Is("CREATE", "OR", "ALTER", createProcKeyword);
+            gb.Prod(createProcHead).Is("CREATE", gb.Optional("OR", "ALTER"), createProcKeyword);
             gb.Prod(createProcHead).Is("ALTER", createProcKeyword);
 
-            gb.Prod(createProcName).Is(qualifiedName);
-            gb.Prod(createProcName).Is(qualifiedName, ";", number);
+            gb.Prod(createProcName).Is(qualifiedName, gb.Optional(";", number));
 
             gb.Opt(createProcSignatureParameterListOpt, createProcParameterList);
             gb.Opt(createProcSignatureWithClauseOpt, createProcWithClause);
@@ -115,10 +113,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 gb.Seq(createProcName, createProcSignatureParameterListOpt, createProcSignatureWithClauseOpt, createProcSignatureForReplicationOpt));
 
             gb.Rule(createProcParameterList).SeparatedBy(",", createProcParameter);
-            gb.Prod(createProcParameter).Is(variableReference, typeSpec);
-            gb.Prod(createProcParameter).Is(variableReference, typeSpec, createProcParameterOptionList);
-            gb.Prod(createProcParameter).Is(variableReference, "AS", typeSpec);
-            gb.Prod(createProcParameter).Is(variableReference, "AS", typeSpec, createProcParameterOptionList);
+            gb.Prod(createProcParameter).Is(variableReference, typeSpec, gb.Optional(createProcParameterOptionList));
+            gb.Prod(createProcParameter).Is(variableReference, "AS", typeSpec, gb.Optional(createProcParameterOptionList));
             gb.Rule(createProcParameterOptionList).Plus(createProcParameterOption);
             gb.Rule(createProcParameterOption)
                 .CanBe("VARYING")
@@ -148,11 +144,11 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Prod(createProcBody).Is("AS", createProcBodyBlock);
             gb.Prod(createProcBody).Is("AS", "EXTERNAL", "NAME", createProcExternalName);
-            gb.Prod(createProcBody).Is(createProcNativeWithClause, "AS", "BEGIN", "ATOMIC", "WITH", "(", createProcNativeAtomicOptionList, ")", statementList, "END");
-            gb.Prod(createProcBody).Is(createProcNativeWithClause, "AS", "BEGIN", "ATOMIC", "WITH", "(", createProcNativeAtomicOptionList, ")", statementList, statementSeparatorList, "END");
+            gb.Prod(createProcBody).Is(
+                createProcNativeWithClause, "AS", "BEGIN", "ATOMIC", "WITH", "(", createProcNativeAtomicOptionList, ")",
+                statementList, gb.Optional(statementSeparatorList), "END");
 
-            gb.Prod(createProcNativeWithClause).Is("WITH", "NATIVE_COMPILATION", ",", "SCHEMABINDING");
-            gb.Prod(createProcNativeWithClause).Is("WITH", "NATIVE_COMPILATION", ",", "SCHEMABINDING", ",", createProcExecuteAsClause);
+            gb.Prod(createProcNativeWithClause).Is("WITH", "NATIVE_COMPILATION", ",", "SCHEMABINDING", gb.Optional(",", createProcExecuteAsClause));
 
             gb.Rule(createProcNativeAtomicOptionList).SeparatedBy(",", createProcNativeAtomicOption);
             gb.Rule(nativeAtomicOnOffValue).Keywords("ON", "OFF");
@@ -162,19 +158,16 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Prod(createProcExternalName).Is(qualifiedName);
 
-            gb.Prod(createProcBodyBlock).Is(statementList);
-            gb.Prod(createProcBodyBlock).Is(statementList, statementSeparatorList);
-            gb.Prod(createProcBodyBlock).Is(statementSeparatorList, statementList);
-            gb.Prod(createProcBodyBlock).Is(statementSeparatorList, statementList, statementSeparatorList);
-            gb.Prod(createProcBodyBlock).Is("BEGIN", statementList, "END");
-            gb.Prod(createProcBodyBlock).Is("BEGIN", statementList, statementSeparatorList, "END");
-            gb.Prod(createProcBodyBlock).Is("BEGIN", "ATOMIC", "WITH", "(", createProcNativeAtomicOptionList, ")", statementList, "END");
-            gb.Prod(createProcBodyBlock).Is("BEGIN", "ATOMIC", "WITH", "(", createProcNativeAtomicOptionList, ")", statementList, statementSeparatorList, "END");
+            gb.Prod(createProcBodyBlock).Is(statementList, gb.Optional(statementSeparatorList));
+            gb.Prod(createProcBodyBlock).Is(statementSeparatorList, statementList, gb.Optional(statementSeparatorList));
+            gb.Prod(createProcBodyBlock).Is("BEGIN", statementList, gb.Optional(statementSeparatorList), "END");
+            gb.Prod(createProcBodyBlock).Is(
+                "BEGIN", "ATOMIC", "WITH", "(", createProcNativeAtomicOptionList, ")", statementList,
+                gb.Optional(statementSeparatorList), "END");
 
             gb.Prod(createProcStatement).Is(createProcHead, createProcSignature, createProcBody);
 
-            gb.Prod(createFunctionHead).Is("CREATE", "FUNCTION");
-            gb.Prod(createFunctionHead).Is("CREATE", "OR", "ALTER", "FUNCTION");
+            gb.Prod(createFunctionHead).Is("CREATE", gb.Optional("OR", "ALTER"), "FUNCTION");
             gb.Prod(createFunctionHead).Is("ALTER", "FUNCTION");
             gb.Prod(createFunctionName).Is(qualifiedName);
 
@@ -186,10 +179,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ")");
 
             gb.Rule(createFunctionParameterList).SeparatedBy(",", createFunctionParameter);
-            gb.Prod(createFunctionParameter).Is(variableReference, typeSpec);
-            gb.Prod(createFunctionParameter).Is(variableReference, "AS", typeSpec);
-            gb.Prod(createFunctionParameter).Is(variableReference, typeSpec, createFunctionParameterOptionList);
-            gb.Prod(createFunctionParameter).Is(variableReference, "AS", typeSpec, createFunctionParameterOptionList);
+            gb.Prod(createFunctionParameter).Is(variableReference, gb.Optional("AS"), typeSpec);
+            gb.Prod(createFunctionParameter).Is(variableReference, gb.Optional("AS"), typeSpec, createFunctionParameterOptionList);
             gb.Rule(createFunctionParameterOptionList).Plus(createFunctionParameterOption);
             gb.Rule(createFunctionParameterOption)
                 .CanBe("NULL")
@@ -287,8 +278,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
             {
-                gb.Prod(viewColumnComment).Is("COMMENT", stringLiteral);
-                gb.Prod(viewColumnComment).Is("COMMENT", unicodeStringLiteral);
+                gb.Prod(viewColumnComment).Is("COMMENT", gb.Choice(stringLiteral, unicodeStringLiteral));
                 gb.Opt(viewColumnCommentOpt, viewColumnComment);
                 gb.Prod(viewColumnDefinition).Is(strictIdentifierTerm, viewColumnCommentOpt);
                 gb.Rule(viewColumnDefinitionList).SeparatedBy(",", viewColumnDefinition);
@@ -306,20 +296,16 @@ namespace DSLKIT.GrammarExamples.MsSql
                 gb.Prod(createViewOptionClause).Is(createViewOption);
             }
 
-            gb.Prod(createViewQuery).Is(queryExpression);
-            gb.Prod(createViewQuery).Is(withClause, queryExpression);
+            gb.Prod(createViewQuery).Is(gb.Optional(withClause), queryExpression);
             gb.Prod(createViewBody).Is("AS", createViewQuery, createViewCheckOptionOpt);
             gb.Opt(createViewCheckOptionOpt, withCheckOptionStart, "CHECK", "OPTION");
-            gb.Prod(createViewStatement).Is(createViewHead, qualifiedName, createViewBody);
-            gb.Prod(createViewStatement).Is(createViewHead, qualifiedName, createViewColumnList, createViewBody);
-            gb.Prod(createViewStatement).Is(createViewHead, qualifiedName, createViewOptionClause, createViewBody);
-            gb.Prod(createViewStatement).Is(createViewHead, qualifiedName, createViewColumnList, createViewOptionClause, createViewBody);
+            gb.Prod(createViewStatement).Is(createViewHead, qualifiedName, gb.Optional(createViewColumnList), createViewBody);
+            gb.Prod(createViewStatement).Is(createViewHead, qualifiedName, gb.Optional(createViewColumnList), createViewOptionClause, createViewBody);
             gb.Rule(createViewOptionList).SeparatedBy(",", createViewOption);
             gb.Rule(createViewOption).Keywords("ENCRYPTION", "SCHEMABINDING", "VIEW_METADATA");
             if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
             {
-                gb.Prod(createViewOption).Is("COMMENT", "=", stringLiteral);
-                gb.Prod(createViewOption).Is("COMMENT", "=", unicodeStringLiteral);
+                gb.Prod(createViewOption).Is("COMMENT", "=", gb.Choice(stringLiteral, unicodeStringLiteral));
             }
         }
     }

@@ -75,10 +75,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 gb.Optional("FROM", tableSourceList),
                 gb.Optional("WHERE", searchCondition));
             gb.Rule(updateSetList).SeparatedBy(",", updateSetItem);
-            gb.Prod(updateSetItem).Is(qualifiedName, "=", expression);
-            gb.Prod(updateSetItem).Is(qualifiedName, compoundAssignOp, expression);
-            gb.Prod(updateSetItem).Is(variableReference, "=", expression);
-            gb.Prod(updateSetItem).Is(variableReference, compoundAssignOp, expression);
+            gb.Prod(updateSetItem).Is(qualifiedName, gb.Choice("=", compoundAssignOp), expression);
+            gb.Prod(updateSetItem).Is(variableReference, gb.Choice("=", compoundAssignOp), expression);
             gb.Prod(updateSetItem).Is(functionCall);
 
             gb.Rule(compoundAssignOp)
@@ -92,8 +90,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("^=");
 
             gb.Prod(insertStatement).Is("INSERT", insertTarget, "VALUES", rowValueList);
-            gb.Prod(insertStatement).Is("INSERT", insertTarget, executeStatement);
-            gb.Prod(insertStatement).Is("INSERT", insertTarget, queryExpression);
+            gb.Prod(insertStatement).Is("INSERT", insertTarget, gb.Choice(executeStatement, queryExpression));
             gb.Prod(insertStatement).Is("INSERT", insertTarget, dmlOutputClause, "VALUES", rowValueList);
             gb.Prod(insertStatement).Is("INSERT", insertTarget, dmlOutputClause, queryExpression);
             gb.Prod(insertTarget).Is("INTO", dmlQualifiedName);
@@ -119,13 +116,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(rowValue).Is("(", insertValueList, ")");
             gb.Rule(rowValueList).SeparatedBy(",", rowValue);
 
-            gb.Prod(deleteStatement).Is("DELETE", deleteTarget, deleteStatementTail);
-            gb.Prod(deleteStatement).Is("DELETE", "FROM", deleteTarget, deleteStatementTail);
-            gb.Prod(deleteStatement).Is("DELETE", deleteTopClause, deleteTarget, deleteStatementTail);
-            gb.Prod(deleteStatement).Is("DELETE", deleteTopClause, "FROM", deleteTarget, deleteStatementTail);
+            gb.Prod(deleteStatement).Is("DELETE", gb.Optional("FROM"), deleteTarget, deleteStatementTail);
+            gb.Prod(deleteStatement).Is("DELETE", deleteTopClause, gb.Optional("FROM"), deleteTarget, deleteStatementTail);
 
-            gb.Prod(deleteTopClause).Is("TOP", "(", expression, ")");
-            gb.Prod(deleteTopClause).Is("TOP", "(", expression, ")", "PERCENT");
+            gb.Prod(deleteTopClause).Is("TOP", "(", expression, ")", gb.Optional("PERCENT"));
 
             gb.Prod(deleteTarget).Is(deleteTargetSimple);
             gb.Prod(deleteTarget).Is(deleteTargetRowset);
@@ -137,15 +131,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(deleteTargetSimple).Is("TARGET");
             gb.Prod(deleteTargetSimple).Is(dmlQualifiedName);
             gb.Prod(deleteTargetSimple).Is(variableReference);
-            gb.Prod(deleteTargetSimple).Is("NAME", "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(deleteTargetSimple).Is("SOURCE", "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(deleteTargetSimple).Is("TARGET", "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(deleteTargetSimple).Is(dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")");
+            gb.Prod(deleteTargetSimple).Is(gb.Choice("NAME", "SOURCE", "TARGET", dmlQualifiedName), "WITH", "(", tableHintLimitedList, ")");
 
-            gb.Prod(deleteTargetRowset).Is(rowsetFunctionLimited);
-            gb.Prod(deleteTargetRowset).Is(rowsetFunctionLimited, "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(rowsetFunctionLimited).Is("OPENQUERY", "(", expressionList, ")");
-            gb.Prod(rowsetFunctionLimited).Is("OPENROWSET", "(", expressionList, ")");
+            gb.Prod(deleteTargetRowset).Is(rowsetFunctionLimited, gb.Optional("WITH", "(", tableHintLimitedList, ")"));
+            gb.Prod(rowsetFunctionLimited).Is(gb.Choice("OPENQUERY", "OPENROWSET"), "(", expressionList, ")");
 
             gb.Rule(tableHintLimitedList).SeparatedBy(",", tableHintLimited);
             gb.Rule(tableHintLimited)
@@ -184,8 +173,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(deleteStatementTailNoFrom).Is(deleteOptionOpt);
             gb.Opt(deleteOptionOpt, queryOptionClause);
 
-            gb.Prod(dmlOutputClause).Is("OUTPUT", selectItemList);
-            gb.Prod(dmlOutputClause).Is("OUTPUT", selectItemList, "INTO", dmlOutputTarget, dmlOutputIntoColumnListOpt);
+            gb.Prod(dmlOutputClause).Is("OUTPUT", selectItemList, gb.Optional("INTO", dmlOutputTarget, dmlOutputIntoColumnListOpt));
             gb.Prod(dmlOutputTarget).Is(dmlQualifiedName);
             gb.Prod(dmlOutputTarget).Is(variableReference);
             gb.Opt(dmlOutputIntoColumnListOpt, "(", dmlIdentifierList, ")");
@@ -201,27 +189,16 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Prod(queryOptionClause).Is("OPTION", "(", queryHintList, ")");
             gb.Rule(queryHintList).SeparatedBy(",", queryHint);
-            gb.Prod(queryHint).Is("MAXDOP", expression);
-            gb.Prod(queryHint).Is("MAXDOP", "=", expression);
-            gb.Prod(queryHint).Is("MAXRECURSION", expression);
-            gb.Prod(queryHint).Is("MAXRECURSION", "=", expression);
+            gb.Prod(queryHint).Is("MAXDOP", gb.Optional("="), expression);
+            gb.Prod(queryHint).Is("MAXRECURSION", gb.Optional("="), expression);
             gb.Prod(queryHint).Is("QUERYTRACEON", expression);
-            gb.Prod(queryHint).Is("MIN_GRANT_PERCENT", "=", expression);
-            gb.Prod(queryHint).Is("MAX_GRANT_PERCENT", "=", expression);
-            gb.Prod(queryHint).Is("LABEL", "=", expression);
+            gb.Prod(queryHint).Is(gb.Choice("MIN_GRANT_PERCENT", "MAX_GRANT_PERCENT", "LABEL"), "=", expression);
             gb.Prod(queryHint).Is("USE", "HINT", "(", expressionList, ")");
-            gb.Prod(queryHint).Is("HASH", "JOIN");
-            gb.Prod(queryHint).Is("MERGE", "JOIN");
-            gb.Prod(queryHint).Is("LOOP", "JOIN");
-            gb.Prod(queryHint).Is("HASH", "GROUP");
-            gb.Prod(queryHint).Is("ORDER", "GROUP");
-            gb.Prod(queryHint).Is("MERGE", "UNION");
-            gb.Prod(queryHint).Is("HASH", "UNION");
-            gb.Prod(queryHint).Is("CONCAT", "UNION");
+            gb.Prod(queryHint).Is(gb.Choice("HASH", "MERGE", "LOOP"), "JOIN");
+            gb.Prod(queryHint).Is(gb.Choice("HASH", "ORDER"), "GROUP");
+            gb.Prod(queryHint).Is(gb.Choice("MERGE", "HASH", "CONCAT"), "UNION");
             gb.Prod(queryHint).Is("FORCE", "ORDER");
-            gb.Prod(queryHint).Is("KEEP", "PLAN");
-            gb.Prod(queryHint).Is("KEEPFIXED", "PLAN");
-            gb.Prod(queryHint).Is("ROBUST", "PLAN");
+            gb.Prod(queryHint).Is(gb.Choice("KEEP", "KEEPFIXED", "ROBUST"), "PLAN");
             gb.Rule(queryHint)
                 .Keywords("RECOMPILE", "IGNORE_NONCLUSTERED_COLUMNSTORE_INDEX");
 

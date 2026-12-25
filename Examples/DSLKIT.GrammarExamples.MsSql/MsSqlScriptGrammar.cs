@@ -97,8 +97,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(cteDefinitionList).SeparatedBy(",", cteDefinition);
             gb.Rule(cteIdentifierTerm).OneOf(strictIdentifierTerm);
             gb.Rule(cteIdentifierList).SeparatedBy(",", cteIdentifierTerm);
-            gb.Prod(cteDefinition).Is(cteIdentifierTerm, "AS", "(", queryExpression, ")");
-            gb.Prod(cteDefinition).Is(cteIdentifierTerm, "(", cteIdentifierList, ")", "AS", "(", queryExpression, ")");
+            gb.Prod(cteDefinition).Is(cteIdentifierTerm, gb.Optional("(", cteIdentifierList, ")"), "AS", "(", queryExpression, ")");
 
             gb.Rule(strictQualifiedName).SeparatedBy(".", strictIdentifierTerm);
             gb.Prod(strictQualifiedName).Is(strictQualifiedName, ".", ".", strictIdentifierTerm);

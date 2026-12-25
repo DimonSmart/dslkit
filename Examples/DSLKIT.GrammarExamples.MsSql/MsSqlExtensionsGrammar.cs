@@ -22,12 +22,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             INonTerminal dropTriggerStatement,
             INonTerminal dropIfExistsClause)
         {
-            gb.Prod(createTriggerHead).Is("CREATE", "TRIGGER");
-            gb.Prod(createTriggerHead).Is("CREATE", "OR", "ALTER", "TRIGGER");
+            gb.Prod(createTriggerHead).Is("CREATE", gb.Optional("OR", "ALTER"), "TRIGGER");
             gb.Prod(createTriggerHead).Is("ALTER", "TRIGGER");
 
-            gb.Prod(createTriggerFireClause).Is("FOR", createTriggerEventList);
-            gb.Prod(createTriggerFireClause).Is("AFTER", createTriggerEventList);
+            gb.Prod(createTriggerFireClause).Is(gb.Choice("FOR", "AFTER"), createTriggerEventList);
             gb.Prod(createTriggerFireClause).Is("INSTEAD", "OF", createTriggerEventList);
 
             gb.Rule(createTriggerEventList).SeparatedBy(",", createTriggerEvent);
@@ -40,19 +38,19 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe(createProcExecuteAsClause)
                 .OrKeywords("ENCRYPTION", "SCHEMABINDING", "NATIVE_COMPILATION");
 
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", qualifiedName, createTriggerFireClause, "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", qualifiedName, "WITH", createTriggerWithOptionList, createTriggerFireClause, "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", qualifiedName, createTriggerFireClause, "NOT", "FOR", "REPLICATION", "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", qualifiedName, "WITH", createTriggerWithOptionList, createTriggerFireClause, "NOT", "FOR", "REPLICATION", "AS", createProcBodyBlock);
+            gb.Prod(createTriggerStatement).Is(
+                createTriggerHead, qualifiedName, "ON", qualifiedName, gb.Optional("WITH", createTriggerWithOptionList),
+                createTriggerFireClause, "AS", createProcBodyBlock);
+            gb.Prod(createTriggerStatement).Is(
+                createTriggerHead, qualifiedName, "ON", qualifiedName, gb.Optional("WITH", createTriggerWithOptionList),
+                createTriggerFireClause, "NOT", "FOR", "REPLICATION", "AS", createProcBodyBlock);
             gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", "ALL", "SERVER", createTriggerFireClause, "AS", createProcBodyBlock);
             gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", "DATABASE", createTriggerFireClause, "AS", createProcBodyBlock);
             gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", "ALL", "SERVER", "WITH", createTriggerWithOptionList, createTriggerFireClause, "AS", createProcBodyBlock);
             gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", "DATABASE", "WITH", createTriggerWithOptionList, createTriggerFireClause, "AS", createProcBodyBlock);
 
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", qualifiedName);
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", dropIfExistsClause, qualifiedName);
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", qualifiedName, "ON", "DATABASE");
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", dropIfExistsClause, qualifiedName, "ON", "DATABASE");
+            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", gb.Optional(dropIfExistsClause), qualifiedName);
+            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", gb.Optional(dropIfExistsClause), qualifiedName, "ON", "DATABASE");
         }
 
         public static void BuildGraphGrammar(
@@ -75,11 +73,9 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Prod(matchGraphPattern).Is("SHORTEST_PATH", "(", matchGraphShortestPath, ")");
             gb.Prod(matchGraphPattern).Is(matchGraphPattern, "AND", matchGraphPath);
             gb.Prod(matchGraphPattern).Is(matchGraphPattern, "AND", "SHORTEST_PATH", "(", matchGraphShortestPath, ")");
-            gb.Prod(matchGraphShortestPath).Is(matchGraphShortestPathBody);
-            gb.Prod(matchGraphShortestPath).Is(matchGraphShortestPathBody, "+");
+            gb.Prod(matchGraphShortestPath).Is(matchGraphShortestPathBody, gb.Optional("+"));
             gb.Prod(matchGraphShortestPath).Is(matchGraphShortestPathBody, "{", number, ",", number, "}");
-            gb.Prod(matchGraphPath).Is(graphIdentifierTerm);
-            gb.Prod(matchGraphPath).Is(graphIdentifierTerm, matchGraphStepChain);
+            gb.Prod(matchGraphPath).Is(graphIdentifierTerm, gb.Optional(matchGraphStepChain));
             gb.Prod(matchGraphShortestPathBody).Is(graphIdentifierTerm, "(", matchGraphStepChain, ")");
             gb.Rule(matchGraphStep)
                 .CanBe("-", "(", graphIdentifierTerm, ")", "-", ">", graphIdentifierTerm)
@@ -114,11 +110,9 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(mergeAliasTerm)
                 .CanBe(strictIdentifierTerm)
                 .OrKeywords("NAME", "SOURCE", "TARGET");
-            gb.Prod(mergeTargetTable).Is(qualifiedName);
-            gb.Prod(mergeTargetTable).Is(qualifiedName, "AS", mergeAliasTerm);
+            gb.Prod(mergeTargetTable).Is(qualifiedName, gb.Optional("AS", mergeAliasTerm));
             gb.Prod(mergeTargetTable).Is(qualifiedName, mergeAliasTerm);
-            gb.Prod(mergeTargetTable).Is(qualifiedName, "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(mergeTargetTable).Is(qualifiedName, "WITH", "(", tableHintLimitedList, ")", "AS", mergeAliasTerm);
+            gb.Prod(mergeTargetTable).Is(qualifiedName, "WITH", "(", tableHintLimitedList, ")", gb.Optional("AS", mergeAliasTerm));
             gb.Prod(mergeTargetTable).Is(qualifiedName, "WITH", "(", tableHintLimitedList, ")", mergeAliasTerm);
             gb.Prod(mergeSourceTable).Is(tableSource);
             gb.Opt(mergeOutputClauseOpt, dmlOutputClause);
@@ -162,10 +156,12 @@ namespace DSLKIT.GrammarExamples.MsSql
             INonTerminal functionCall,
             INonTerminal qualifiedName)
         {
-            gb.Prod(createSecurityPolicyStatement).Is("CREATE", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList);
-            gb.Prod(createSecurityPolicyStatement).Is("CREATE", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList, "WITH", "(", securityPolicyOptionList, ")");
-            gb.Prod(alterSecurityPolicyStatement).Is("ALTER", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList);
-            gb.Prod(alterSecurityPolicyStatement).Is("ALTER", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList, "WITH", "(", securityPolicyOptionList, ")");
+            gb.Prod(createSecurityPolicyStatement).Is(
+                "CREATE", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList,
+                gb.Optional("WITH", "(", securityPolicyOptionList, ")"));
+            gb.Prod(alterSecurityPolicyStatement).Is(
+                "ALTER", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList,
+                gb.Optional("WITH", "(", securityPolicyOptionList, ")"));
             gb.Rule(securityPolicyClauseList).SeparatedBy(",", securityPolicyClause);
             gb.Rule(securityPolicyClause)
                 .CanBe("ADD", "FILTER", "PREDICATE", functionCall, "ON", qualifiedName)
@@ -174,8 +170,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("DROP", "BLOCK", "PREDICATE", "ON", qualifiedName);
             gb.Rule(securityPolicyOptionName).Keywords("STATE", "SCHEMABINDING");
             gb.Rule(securityPolicyOptionList).SeparatedBy(",", securityPolicyOption);
-            gb.Prod(securityPolicyOption).Is(securityPolicyOptionName, "=", "ON");
-            gb.Prod(securityPolicyOption).Is(securityPolicyOptionName, "=", "OFF");
+            gb.Prod(securityPolicyOption).Is(securityPolicyOptionName, "=", gb.Choice("ON", "OFF"));
         }
 
         public static void BuildExternalObjectGrammar(
@@ -197,8 +192,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .OrKeywords("NAME");
             gb.Rule(externalObjectQualifiedName).SeparatedBy(".", externalObjectIdentifierTerm);
             gb.Prod(externalObjectQualifiedName).Is(externalObjectQualifiedName, ".", ".", externalObjectIdentifierTerm);
-            gb.Prod(createExternalTableStatement).Is("CREATE", "EXTERNAL", "TABLE", qualifiedName, "(", createTableElementList, ")");
-            gb.Prod(createExternalTableStatement).Is("CREATE", "EXTERNAL", "TABLE", qualifiedName, "(", createTableElementList, ")", "WITH", "(", externalTableOptionList, ")");
+            gb.Prod(createExternalTableStatement).Is(
+                "CREATE", "EXTERNAL", "TABLE", qualifiedName, "(", createTableElementList,
+                gb.Optional(")", "WITH", "(", externalTableOptionList), ")");
             DefineNamedOptionList(
                 gb,
                 externalTableOptionList,
@@ -281,8 +277,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .OrKeywords("NAME", "MODEL", "DATA");
             gb.Prod(functionCall).Is("PREDICT", "(", predictArgList, ")");
             gb.Rule(predictArgList).SeparatedBy(",", predictArg);
-            gb.Prod(predictArg).Is(predictIdentifierTerm, "=", expression);
-            gb.Prod(predictArg).Is(predictIdentifierTerm, "=", expression, "AS", predictIdentifierTerm);
+            gb.Prod(predictArg).Is(predictIdentifierTerm, "=", expression, gb.Optional("AS", predictIdentifierTerm));
         }
 
         private static void DefineNamedOptionList(
