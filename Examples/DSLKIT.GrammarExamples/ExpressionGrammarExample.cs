@@ -50,6 +50,7 @@ namespace DSLKIT.GrammarExamples
 
             var program = gb.NT("Program").Ast<ProgramNode>();
             var statements = gb.NT("Statements").Ast<StatementListNode>();
+            var nonEmptyStatements = gb.NT("NonEmptyStatements").Ast<StatementListNode>();
             var statement = gb.NT("Statement");
             var assignmentStmt = gb.NT("AssignmentStmt").Ast<AssignmentNode>();
 
@@ -64,7 +65,8 @@ namespace DSLKIT.GrammarExamples
 
             gb.Prod("Program").Is(statements);
 
-            gb.Star(statements, statement, ";");
+            gb.Opt(statements, nonEmptyStatements);
+            gb.SeparatedBy(nonEmptyStatements, statement, ";");
 
             gb.Prod("Statement").Is(assignmentStmt);
             gb.Prod("Statement").Is(expr);
@@ -205,12 +207,13 @@ namespace DSLKIT.GrammarExamples
 
             private static IReadOnlyList<DemoAstNode> BuildStatements(IReadOnlyList<IAstNode> children)
             {
+                if (children.Count == 0)
+                    return [];
+
                 if (children.Count == 1)
                 {
-                    if (children[0] is AstTokenNode token && token.TerminalName == "Empty")
-                    {
-                        return [];
-                    }
+                    if (children[0] is StatementListNode list)
+                        return list.Statements;
 
                     if (children[0] is DemoAstNode statement)
                     {

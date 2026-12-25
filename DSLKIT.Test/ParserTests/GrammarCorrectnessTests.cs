@@ -100,6 +100,34 @@ public class GrammarCorrectnessTests
         Assert.Equal("Root", result.ParseTree.Term.Name);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RepetitionRejectsIndirectlyNullableItem(bool named)
+    {
+        var gb = new GrammarBuilder();
+        var item = gb.NT("Item");
+        var inner = gb.NT("Inner");
+        var list = gb.NT("List");
+        if (named)
+            gb.Star(list, item);
+        else
+            gb.Prod(list).Is(gb.Many(item));
+        gb.Prod(item).Is(inner);
+        gb.Opt(inner, "x");
+        Assert.Throws<System.InvalidOperationException>(() => gb.BuildGrammar("List"));
+    }
+
+    [Fact]
+    public void RepetitionRejectsNullableSeparator()
+    {
+        var gb = new GrammarBuilder();
+        var separator = gb.NT("Separator");
+        gb.Rule("List").CanBe(gb.SeparatedBy(separator, "x"));
+        gb.Opt(separator, ",");
+        Assert.Throws<System.InvalidOperationException>(() => gb.BuildGrammar("List"));
+    }
+
     private static bool Parses(Grammar grammar, string source) => Parse(grammar, source).IsSuccess;
 
     private static ParseResult Parse(Grammar grammar, string source)

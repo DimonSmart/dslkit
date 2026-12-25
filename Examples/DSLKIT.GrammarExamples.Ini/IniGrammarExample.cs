@@ -92,9 +92,7 @@ namespace DSLKIT.GrammarExamples.Ini
             var value = gb.NT("Value");
 
             gb.Prod("Document").Is(lineList);
-            gb.Prod("LineList").Is(EmptyTerm.Empty);
-            gb.Prod("LineList").Is(line);
-            gb.Prod("LineList").Is(lineList, line);
+            gb.Star(lineList, line);
 
             gb.Prod("Line").Is(newLine);
             gb.Prod("Line").Is(sectionLine);

@@ -42,6 +42,8 @@ namespace DSLKIT.Terminals
         private readonly HashSet<string> _generatedRepetitionNames =
             new HashSet<string>(StringComparer.Ordinal);
 
+        private readonly HashSet<RepetitionRulePattern> _repetitions = [];
+
         private int _nextRepetitionId;
 
         private IEofTerminal _eof = EofTerminal.Instance;
@@ -177,6 +179,7 @@ namespace DSLKIT.Terminals
 
         public Grammar BuildGrammar(string? rootProductionName = null)
         {
+            ValidateRepetitions();
             var root = GetRootNonTerminal(rootProductionName);
             // The augmented start rule is compiler-owned and never appears in the parse tree.
             var startName = "__dslkit_start";
@@ -419,7 +422,7 @@ namespace DSLKIT.Terminals
 
         /// <summary>
         /// Defines a "zero or more" delimited list production, similar to Irony's MakeStarRule.
-        /// Example: List -> Empty | Item | List Delimiter Item
+        /// Example: List -> Empty | NonEmptyList; NonEmptyList -> Item | NonEmptyList Delimiter Item
         /// </summary>
         public GrammarBuilder Star(string listNonTerminalName, INonTerminal repeatedNonTerminal, ITerminal delimiter)
         {
@@ -429,7 +432,7 @@ namespace DSLKIT.Terminals
 
         /// <summary>
         /// Defines a "zero or more" delimited list production, similar to Irony's MakeStarRule.
-        /// Example: List -> Empty | Item | List Delimiter Item
+        /// Example: List -> Empty | NonEmptyList; NonEmptyList -> Item | NonEmptyList Delimiter Item
         /// </summary>
         public GrammarBuilder Star(string listNonTerminalName, ITerminal repeatedTerminal, ITerminal delimiter)
         {
@@ -439,7 +442,7 @@ namespace DSLKIT.Terminals
 
         /// <summary>
         /// Defines a "zero or more" delimited list production, similar to Irony's MakeStarRule.
-        /// Example: List -> Empty | Item | List Delimiter Item
+        /// Example: List -> Empty | NonEmptyList; NonEmptyList -> Item | NonEmptyList Delimiter Item
         /// </summary>
         public GrammarBuilder Star(string listNonTerminalName, INonTerminal repeatedNonTerminal, string delimiter)
         {
@@ -449,7 +452,7 @@ namespace DSLKIT.Terminals
 
         /// <summary>
         /// Defines a "zero or more" delimited list production, similar to Irony's MakeStarRule.
-        /// Example: List -> Empty | Item | List Delimiter Item
+        /// Example: List -> Empty | NonEmptyList; NonEmptyList -> Item | NonEmptyList Delimiter Item
         /// </summary>
         public GrammarBuilder Star(string listNonTerminalName, ITerminal repeatedTerminal, string delimiter)
         {
@@ -477,7 +480,7 @@ namespace DSLKIT.Terminals
 
         /// <summary>
         /// Defines a "zero or more" delimited list production, similar to Irony's MakeStarRule.
-        /// Example: List -> Empty | Item | List Delimiter Item
+        /// Example: List -> Empty | NonEmptyList; NonEmptyList -> Item | NonEmptyList Delimiter Item
         /// </summary>
         public GrammarBuilder Star(INonTerminal listNonTerminal, INonTerminal repeatedNonTerminal, ITerminal delimiter)
         {
@@ -486,7 +489,7 @@ namespace DSLKIT.Terminals
 
         /// <summary>
         /// Defines a "zero or more" delimited list production, similar to Irony's MakeStarRule.
-        /// Example: List -> Empty | Item | List Delimiter Item
+        /// Example: List -> Empty | NonEmptyList; NonEmptyList -> Item | NonEmptyList Delimiter Item
         /// </summary>
         public GrammarBuilder Star(INonTerminal listNonTerminal, ITerminal repeatedTerminal, ITerminal delimiter)
         {
@@ -495,7 +498,7 @@ namespace DSLKIT.Terminals
 
         /// <summary>
         /// Defines a "zero or more" delimited list production, similar to Irony's MakeStarRule.
-        /// Example: List -> Empty | Item | List Delimiter Item
+        /// Example: List -> Empty | NonEmptyList; NonEmptyList -> Item | NonEmptyList Delimiter Item
         /// </summary>
         public GrammarBuilder Star(INonTerminal listNonTerminal, INonTerminal repeatedNonTerminal, string delimiter)
         {
@@ -504,7 +507,7 @@ namespace DSLKIT.Terminals
 
         /// <summary>
         /// Defines a "zero or more" delimited list production, similar to Irony's MakeStarRule.
-        /// Example: List -> Empty | Item | List Delimiter Item
+        /// Example: List -> Empty | NonEmptyList; NonEmptyList -> Item | NonEmptyList Delimiter Item
         /// </summary>
         public GrammarBuilder Star(INonTerminal listNonTerminal, ITerminal repeatedTerminal, string delimiter)
         {
@@ -529,8 +532,7 @@ namespace DSLKIT.Terminals
                 throw new ArgumentNullException(nameof(repeatedTerm));
             }
 
-            Prod(listNonTerminal.Name).Is(repeatedTerm);
-            Prod(listNonTerminal.Name).Is(listNonTerminal, repeatedTerm);
+            DefineRepetition(listNonTerminal, new RepetitionRulePattern(1, [repeatedTerm]));
             return this;
         }
 
@@ -557,8 +559,7 @@ namespace DSLKIT.Terminals
                 throw new ArgumentNullException(nameof(delimiter));
             }
 
-            Prod(listNonTerminal.Name).Is(repeatedTerm);
-            Prod(listNonTerminal.Name).Is(listNonTerminal, delimiter, repeatedTerm);
+            DefineRepetition(listNonTerminal, new RepetitionRulePattern(1, [repeatedTerm], delimiter));
             return this;
         }
 
@@ -734,23 +735,7 @@ namespace DSLKIT.Terminals
             _inlineRepetitions.Add(pattern, repeated);
             _generatedRepetitionNames.Add(name);
 
-            if (pattern.MinimumOccurrences == 0)
-            {
-                Prod(name).Is(Empty);
-            }
-            else
-            {
-                Prod(name).Is(pattern.Terms);
-            }
-
-            if (pattern.Delimiter == null)
-            {
-                Prod(name).Is(repeated, new RulePattern(pattern.Terms));
-            }
-            else
-            {
-                Prod(name).Is(repeated, pattern.Delimiter, new RulePattern(pattern.Terms));
-            }
+            DefineRepetition(repeated, pattern);
 
             return repeated;
         }
@@ -767,42 +752,69 @@ namespace DSLKIT.Terminals
 
         private GrammarBuilder AddStarWithoutDelimiter(INonTerminal listNonTerminal, ITerm repeatedTerm)
         {
-            if (listNonTerminal == null)
-            {
-                throw new ArgumentNullException(nameof(listNonTerminal));
-            }
-
-            if (repeatedTerm == null)
-            {
-                throw new ArgumentNullException(nameof(repeatedTerm));
-            }
-
-            AddProduction(listNonTerminal.Name).Define(Empty);
-            AddProduction(listNonTerminal.Name).Define(listNonTerminal, repeatedTerm);
+            DefineRepetition(listNonTerminal, new RepetitionRulePattern(0, [repeatedTerm]));
             return this;
         }
 
         private GrammarBuilder AddStarWithDelimiter(INonTerminal listNonTerminal, ITerm repeatedTerm, ITerminal delimiter)
         {
-            if (listNonTerminal == null)
-            {
-                throw new ArgumentNullException(nameof(listNonTerminal));
-            }
-
-            if (repeatedTerm == null)
-            {
-                throw new ArgumentNullException(nameof(repeatedTerm));
-            }
-
-            if (delimiter == null)
-            {
-                throw new ArgumentNullException(nameof(delimiter));
-            }
-
-            AddProduction(listNonTerminal.Name).Define(Empty);
-            AddProduction(listNonTerminal.Name).Define(repeatedTerm);
-            AddProduction(listNonTerminal.Name).Define(listNonTerminal, delimiter, repeatedTerm);
+            DefineRepetition(listNonTerminal, new RepetitionRulePattern(0, [repeatedTerm], delimiter));
             return this;
+        }
+
+        private void DefineRepetition(INonTerminal list, RepetitionRulePattern pattern)
+        {
+            _repetitions.Add(pattern);
+            if (pattern.MinimumOccurrences == 0)
+            {
+                Prod(list).Is(Empty);
+                if (pattern.Delimiter != null)
+                {
+                    // A nullable list cannot be the prefix of a delimited item.
+                    var nonEmptyList = MaterializeRepetition(new RepetitionRulePattern(1, pattern.Terms, pattern.Delimiter));
+                    Prod(list).Is(nonEmptyList);
+                    return;
+                }
+            }
+            else
+            {
+                Prod(list).Is(pattern.Terms);
+            }
+
+            if (pattern.Delimiter == null)
+                Prod(list).Is(list, new RulePattern(pattern.Terms));
+            else
+                Prod(list).Is(list, pattern.Delimiter, new RulePattern(pattern.Terms));
+        }
+
+        private void ValidateRepetitions()
+        {
+            if (_repetitions.Count == 0)
+                return;
+
+            var nullable = new HashSet<string>(StringComparer.Ordinal);
+            bool updated;
+            do
+            {
+                updated = false;
+                foreach (var production in _productions)
+                {
+                    if (production.ProductionDefinition.All(term =>
+                            term is IEmptyTerm || term is INonTerminal nonTerminal && nullable.Contains(nonTerminal.DictionaryKey)))
+                        updated |= nullable.Add(production.LeftNonTerminal.DictionaryKey);
+                }
+            } while (updated);
+
+            bool IsNullable(object term) =>
+                term is INonTerminal nonTerminal && nullable.Contains(nonTerminal.DictionaryKey);
+
+            foreach (var pattern in _repetitions)
+            {
+                if (RepetitionRulePattern.CanMatchEmpty(pattern.Terms, IsNullable))
+                    throw new InvalidOperationException("Repeated sequence can derive an empty production.");
+                if (pattern.Delimiter != null && RepetitionRulePattern.CanMatchEmptyTerm(pattern.Delimiter, IsNullable))
+                    throw new InvalidOperationException("Repetition separator can derive an empty production.");
+            }
         }
 
         internal ITerminal CreateKeywordTerminal(string keyword)

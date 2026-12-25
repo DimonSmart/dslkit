@@ -42,22 +42,22 @@ namespace DSLKIT.Terminals
 
         public object? Delimiter { get; }
 
-        private static bool CanMatchEmpty(object[] terms)
+        internal static bool CanMatchEmpty(object[] terms, Func<object, bool>? isNullable = null)
         {
-            return terms.All(CanMatchEmptyTerm);
+            return terms.All(term => CanMatchEmptyTerm(term, isNullable));
         }
 
-        private static bool CanMatchEmptyTerm(object term)
+        internal static bool CanMatchEmptyTerm(object term, Func<object, bool>? isNullable = null)
         {
             return term switch
             {
                 EmptyTerm _ => true,
-                RulePattern sequence => CanMatchEmpty(sequence.Terms),
+                RulePattern sequence => CanMatchEmpty(sequence.Terms, isNullable),
                 OptionalRulePattern _ => true,
-                ChoiceRulePattern choice => choice.Alternatives.Any(CanMatchEmptyTerm),
+                ChoiceRulePattern choice => choice.Alternatives.Any(alternative => CanMatchEmptyTerm(alternative, isNullable)),
                 RepetitionRulePattern repetition => repetition.MinimumOccurrences == 0 ||
-                    CanMatchEmpty(repetition.Terms),
-                _ => false
+                    CanMatchEmpty(repetition.Terms, isNullable),
+                _ => isNullable?.Invoke(term) ?? false
             };
         }
     }
