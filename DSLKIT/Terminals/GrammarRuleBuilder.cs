@@ -30,7 +30,7 @@ public sealed class GrammarRuleBuilder : INonTerminal
 
     public GrammarRuleBuilder Or(params object[] terms) => CanBe(terms);
 
-    public GrammarRuleBuilder OneOf(params object[] alternatives)
+    public GrammarRuleBuilder OneOf(params object[][] alternatives)
     {
         ArgumentNullException.ThrowIfNull(alternatives);
         if (alternatives.Length == 0 || Array.Exists(alternatives, alternative => alternative == null))
@@ -38,7 +38,7 @@ public sealed class GrammarRuleBuilder : INonTerminal
 
         var productions = new List<Production>();
         foreach (var alternative in alternatives)
-            productions.AddRange(_grammarBuilder.Define(Symbol, [alternative]));
+            productions.AddRange(_grammarBuilder.Define(Symbol, alternative));
         _lastAlternatives = productions;
         return this;
     }

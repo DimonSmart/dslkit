@@ -26,7 +26,7 @@ namespace DSLKIT.Test.ParserTests
                 .Or("DELETE");
             setQuantifier
                 .CanBe("ALL")
-                .OneOf("DISTINCT");
+                .CanBe("DISTINCT");
 
             var grammar = grammarBuilder.BuildGrammar("Start");
 

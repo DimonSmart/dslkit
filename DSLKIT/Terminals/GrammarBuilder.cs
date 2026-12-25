@@ -53,6 +53,7 @@ namespace DSLKIT.Terminals
         private bool _keywordWholeWord;
         private bool _keywordIgnoreCase;
         private bool _strictConflicts;
+        private Type? _enumSymbolType;
 
         internal INonTerminal GetOrAddNonTerminal(string nonTerminalName)
         {
@@ -77,6 +78,26 @@ namespace DSLKIT.Terminals
 
             _nonTerminals[nonTerminal.DictionaryKey] = nonTerminal;
             return nonTerminal;
+        }
+
+        internal string GetEnumSymbolName(Enum symbol)
+        {
+            ArgumentNullException.ThrowIfNull(symbol);
+            var type = symbol.GetType();
+            var name = Enum.GetName(type, symbol)
+                ?? throw new ArgumentException($"'{symbol}' is not a named value of {type.Name}.", nameof(symbol));
+            if (_enumSymbolType == null)
+            {
+                if (Enum.GetValues(type).Cast<object>().Distinct().Count() != Enum.GetNames(type).Length)
+                    throw new ArgumentException($"Grammar symbol enum '{type.Name}' contains aliases.", nameof(symbol));
+                _enumSymbolType = type;
+            }
+            else if (_enumSymbolType != type)
+            {
+                throw new ArgumentException($"Grammar already uses the '{_enumSymbolType.Name}' symbol catalog.", nameof(symbol));
+            }
+
+            return name;
         }
 
         public GrammarBuilder AddTerminal(ITerminal terminal)
@@ -181,6 +202,8 @@ namespace DSLKIT.Terminals
             return this;
         }
 
+        public Grammar BuildGrammar(Enum root) => BuildGrammar(GetEnumSymbolName(root));
+
         public Grammar BuildGrammar(INonTerminal root)
         {
             ArgumentNullException.ThrowIfNull(root);
@@ -282,6 +305,8 @@ namespace DSLKIT.Terminals
 
             return new GrammarRuleBuilder(this, GetOrAddNonTerminal(ruleName));
         }
+
+        public GrammarRuleBuilder Rule(Enum symbol) => Rule(GetEnumSymbolName(symbol));
 
         public GrammarRuleBuilder Rule(INonTerminal symbol)
         {
@@ -488,8 +513,12 @@ namespace DSLKIT.Terminals
                 }
             } while (updated);
 
-            bool IsNullable(object term) =>
-                term is INonTerminal nonTerminal && nullable.Contains(nonTerminal.DictionaryKey);
+            bool IsNullable(object term) => term switch
+            {
+                INonTerminal nonTerminal => nullable.Contains(nonTerminal.DictionaryKey),
+                Enum symbol => nullable.Contains(GetEnumSymbolName(symbol)),
+                _ => false
+            };
 
             foreach (var pattern in _repetitions)
             {

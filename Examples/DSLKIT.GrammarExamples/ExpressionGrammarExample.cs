@@ -68,7 +68,7 @@ namespace DSLKIT.GrammarExamples
             statements.CanBe(Optional(nonEmptyStatements));
             nonEmptyStatements.Repeat(SeparatedBy(";", statement));
 
-            statement.OneOf(assignmentStmt, expr);
+            statement.CanBe(Choice(assignmentStmt, expr));
             assignmentStmt.CanBe(idLiteral, "=", expr);
             expr.CanBe(addExpr);
 
@@ -82,7 +82,7 @@ namespace DSLKIT.GrammarExamples
                 .Or(Choice("sin", "cos", "tg", "ctg", "round", "trunc"), "(", expr, ")").As<UnaryNode>()
                 .Or(primary);
 
-            primary.OneOf(numberLiteral, idLiteral)
+            primary.CanBe(Choice(numberLiteral, idLiteral))
                 .Or("(", expr, ")").As(context => context.AstChild<IAstNode>(1));
 
             numberLiteral.CanBe(number);

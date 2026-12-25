@@ -1,4 +1,4 @@
-using static DSLKIT.GrammarExamples.MsSql.SqlRules;
+using static DSLKIT.GrammarExamples.MsSql.SqlRule;
 using static DSLKIT.Terminals.GrammarPatterns;
 using System.Collections.Generic;
 
@@ -32,15 +32,14 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(QuerySpecificationQualifyOpt).CanBe("QUALIFY", SearchCondition);
             gb.Rule(CollateExpression).CanBe(CollateExpression, "::", TypeSpec);
 
-            gb.Rule(QuerySpecification).OneOf(
-                Seq(SelectCore, QuerySpecificationQualifyOpt),
-                Seq(SelectCore, QuerySpecificationWhereClause, QuerySpecificationQualifyOpt),
-                Seq(SelectCore, QuerySpecificationGroupByClause, QuerySpecificationQualifyOpt),
-                Seq(
-                    SelectCore,
+            gb.Rule(QuerySpecification).CanBe(
+                SelectCore,
+                Choice(
+                    Seq(),
                     QuerySpecificationWhereClause,
                     QuerySpecificationGroupByClause,
-                    QuerySpecificationQualifyOpt));
+                    Seq(QuerySpecificationWhereClause, QuerySpecificationGroupByClause)),
+                QuerySpecificationQualifyOpt);
         }
     }
 }

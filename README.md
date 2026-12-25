@@ -55,8 +55,12 @@ table.CanBe("t");
 var grammar = gb.BuildGrammar(select);
 ```
 
-- `CanBe(...).Or(...)` declares alternative sequences; `OneOf(...)` is shorthand
-  for a set of alternatives. Use `Seq(...)` for a multi-term alternative.
+- `CanBe(...).Or(...)` declares alternative sequences. `OneOf([a, b], [c], [])`
+  accepts C# collection expressions for alternative sequences; `[]` means epsilon.
+  Use `Seq(...)` for multi-term patterns inside a sequence or choice.
+- `KeywordChoice("ASC DESC")` is a choice of whitespace-separated keywords;
+  `Parens(...)` encloses a sequence in ordinary parentheses. Both lower into
+  ordinary productions without extra parse-tree nodes.
 - `Choice(...)` and `Optional(...)` expand directly into productions, preserving
   the authored parse-tree structure. Prefer reusable named rules for large
   independent combinations to avoid exponential expansion.
@@ -70,9 +74,9 @@ var grammar = gb.BuildGrammar(select);
 - `BuildGrammar(rule)` accepts any authored rule, including recursive rules and
   rules with an empty alternative. The augmented start rule is internal.
 
-For larger grammars, reusable immutable `NonTerminal` symbols allow modules to
+For larger grammars, a strongly typed enum catalog allows modules to
 refer to rules without repeated string names. See the SQL example's
-`SqlRules` catalog:
+`SqlRule` catalog:
 
 ```csharp
 gb.Rule(OrderItem).CanBe(Expression, Optional(Choice("ASC", "DESC")));

@@ -94,7 +94,7 @@ namespace DSLKIT.GrammarExamples.Ini
 
             document.CanBe(lineList, Optional(line));
             lineList.Repeat(Many(Optional(line), newLine));
-            line.OneOf(sectionLine, propertyLine);
+            line.CanBe(Choice(sectionLine, propertyLine));
 
             sectionLine.CanBe(sectionHeader);
             sectionHeader.CanBe("[", word, "]");
@@ -104,7 +104,7 @@ namespace DSLKIT.GrammarExamples.Ini
                 // Recovery for the common typo "key value" instead of "key=value".
                 .Or(word, value);
 
-            value.OneOf(number, quotedString, word);
+            value.CanBe(Choice(number, quotedString, word));
 
             return gb.BuildGrammar(document);
         }

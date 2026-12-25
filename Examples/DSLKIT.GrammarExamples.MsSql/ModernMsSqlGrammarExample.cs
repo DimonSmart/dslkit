@@ -1,4 +1,4 @@
-using static DSLKIT.GrammarExamples.MsSql.SqlRules;
+using static DSLKIT.GrammarExamples.MsSql.SqlRule;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;

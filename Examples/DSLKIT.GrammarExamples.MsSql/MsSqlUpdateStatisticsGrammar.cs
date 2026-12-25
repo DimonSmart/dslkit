@@ -1,4 +1,4 @@
-using static DSLKIT.GrammarExamples.MsSql.SqlRules;
+using static DSLKIT.GrammarExamples.MsSql.SqlRule;
 using static DSLKIT.Terminals.GrammarPatterns;
 
 namespace DSLKIT.GrammarExamples.MsSql
@@ -10,23 +10,21 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             var gb = context.Gb;
 
-            gb.Rule(UpdateStatisticsStatement)
-                .CanBe("UPDATE", "STATISTICS", QualifiedName)
-                .Or("UPDATE", "STATISTICS", QualifiedName, StrictIdentifierTerm)
-                .Or("UPDATE", "STATISTICS", QualifiedName, "WITH", UpdateStatisticsOptionList)
-                .Or("UPDATE", "STATISTICS", QualifiedName, StrictIdentifierTerm, "WITH", UpdateStatisticsOptionList);
+            gb.Rule(UpdateStatisticsStatement).CanBe(
+                "UPDATE", "STATISTICS", QualifiedName,
+                Choice(
+                    Seq(),
+                    StrictIdentifierTerm,
+                    Seq("WITH", UpdateStatisticsOptionList),
+                    Seq(StrictIdentifierTerm, "WITH", UpdateStatisticsOptionList)));
             gb.Rule(UpdateStatisticsOptionList).Repeat(SeparatedBy(",", UpdateStatisticsOption));
-            gb.Rule(UpdateStatisticsSimpleOption).OneOf("FULLSCAN", "NORECOMPUTE", "RESAMPLE");
-            gb.Rule(UpdateStatisticsOnOffOptionName).OneOf("AUTO_DROP", "INCREMENTAL", "PERSIST_SAMPLE_PERCENT");
+            gb.Rule(UpdateStatisticsSimpleOption).CanBe(Choice("FULLSCAN", "NORECOMPUTE", "RESAMPLE"));
+            gb.Rule(UpdateStatisticsOnOffOptionName).CanBe(Choice("AUTO_DROP", "INCREMENTAL", "PERSIST_SAMPLE_PERCENT"));
             gb.Rule(UpdateStatisticsOption).OneOf(
-                UpdateStatisticsSimpleOption,
-                Seq("SAMPLE", Expression, "PERCENT"),
-                Seq("SAMPLE", Expression, "ROWS"),
-                Seq("STATS_STREAM", "=", Expression),
-                Seq("MAXDOP", "=", Expression),
-                Seq(UpdateStatisticsOnOffOptionName, "=", IndexOnOffValue),
-                Seq("ROWCOUNT", "=", Expression),
-                Seq("PAGECOUNT", "=", Expression));
+                [UpdateStatisticsSimpleOption], ["SAMPLE", Expression, "PERCENT"], ["SAMPLE", Expression, "ROWS"],
+                ["STATS_STREAM", "=", Expression], ["MAXDOP", "=", Expression],
+                [UpdateStatisticsOnOffOptionName, "=", IndexOnOffValue], ["ROWCOUNT", "=", Expression],
+                ["PAGECOUNT", "=", Expression]);
         }
     }
 }

@@ -170,7 +170,7 @@ public class GrammarCorrectnessTests
         var root = gb.Rule("Root");
         var a = gb.Rule("A");
         var b = gb.Rule("B");
-        root.OneOf(a, b);
+        root.CanBe(Choice(a, b));
         a.CanBe("x");
         b.CanBe("x");
 
@@ -198,6 +198,45 @@ public class GrammarCorrectnessTests
             token = null;
             return false;
         }
+    }
+
+    private enum RuleName { Root, Item, Separator }
+    private enum OtherRule { Root }
+    private enum AliasedRule { Root, Alias = Root }
+
+    [Fact]
+    public void EnumSymbolsResolveToTheSameNamedRules()
+    {
+        var gb = new GrammarBuilder();
+        gb.Rule(RuleName.Root).CanBe(RuleName.Item, Optional("!"));
+        gb.Rule(RuleName.Item).CanBe("x");
+
+        var grammar = gb.BuildGrammar(RuleName.Root);
+
+        Assert.Equal("Root", grammar.Root.Name);
+        Assert.True(Parses(grammar, "x!"));
+        Assert.Equal(2, grammar.NonTerminals.Count);
+    }
+
+    [Fact]
+    public void EnumCatalogRejectsInvalidOrMixedSymbols()
+    {
+        var gb = new GrammarBuilder();
+        gb.Rule(RuleName.Root).CanBe("x");
+        Assert.Throws<System.ArgumentException>(() => gb.Rule((RuleName)999));
+        Assert.Throws<System.ArgumentException>(() => gb.Rule(OtherRule.Root));
+        Assert.Throws<System.ArgumentException>(() => new GrammarBuilder().Rule(AliasedRule.Root));
+    }
+
+    [Fact]
+    public void EnumSymbolsCannotBypassNullableRepetitionValidation()
+    {
+        var gb = new GrammarBuilder();
+        gb.Rule(RuleName.Root).Repeat(SeparatedBy(RuleName.Separator, RuleName.Item));
+        gb.Rule(RuleName.Item).CanBe("x");
+        gb.Rule(RuleName.Separator).CanBe(Optional(","));
+
+        Assert.Throws<System.InvalidOperationException>(() => gb.BuildGrammar(RuleName.Root));
     }
 
     private static bool Parses(Grammar grammar, string source) => Parse(grammar, source).IsSuccess;

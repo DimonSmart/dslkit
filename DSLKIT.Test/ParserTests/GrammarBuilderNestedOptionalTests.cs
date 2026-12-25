@@ -51,7 +51,7 @@ namespace DSLKIT.Test.ParserTests
         public void Optional_InsideOneOf_ShouldApplyOnlyToItsAlternative()
         {
             var gb = new GrammarBuilder();
-            gb.Rule("Start").OneOf(Seq("a", Optional("b")), "c");
+            gb.Rule("Start").OneOf(["a", Optional("b")], ["c"]);
 
             var alternatives = gb.BuildGrammar("Start").Productions.Select(production =>
                 string.Join(" ", production.ProductionDefinition.Select(term => term.Name)));

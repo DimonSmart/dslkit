@@ -1,4 +1,4 @@
-using static DSLKIT.GrammarExamples.MsSql.SqlRules;
+using static DSLKIT.GrammarExamples.MsSql.SqlRule;
 using static DSLKIT.Terminals.GrammarPatterns;
 using DSLKIT.SpecialTerms;
 
@@ -17,109 +17,74 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(ImplicitQueryUnionExpression)
                 .CanBe(ImplicitQueryIntersectExpression)
                 .Or(ImplicitQueryUnionExpression, SetOperator, QueryIntersectExpression);
-            gb.Rule(ImplicitQueryIntersectExpression)
-                .CanBe(QuerySpecification)
-                .Or(ImplicitQueryIntersectExpression, "INTERSECT", QueryPrimary);
+            gb.Rule(ImplicitQueryIntersectExpression).OneOf(
+                [QuerySpecification], [ImplicitQueryIntersectExpression, "INTERSECT", QueryPrimary]);
             gb.Rule(QueryExpression).CanBe(QueryUnionExpression, QueryExpressionTail);
-            gb.Rule(QueryUnionExpression)
-                .CanBe(QueryIntersectExpression)
-                .Or(QueryUnionExpression, SetOperator, QueryIntersectExpression);
-            gb.Rule(QueryIntersectExpression)
-                .CanBe(QueryPrimary)
-                .Or(QueryIntersectExpression, "INTERSECT", QueryPrimary);
+            gb.Rule(QueryUnionExpression).CanBe(Optional(QueryUnionExpression, SetOperator), QueryIntersectExpression);
+            gb.Rule(QueryIntersectExpression).OneOf([QueryPrimary], [QueryIntersectExpression, "INTERSECT", QueryPrimary]);
 
-            gb.Rule(SetOperator)
-                .CanBe("UNION")
-                .Or("UNION", "ALL")
-                .OneOf("EXCEPT");
+            gb.Rule(SetOperator).OneOf(["UNION"], ["UNION", "ALL"], ["EXCEPT"]);
 
             gb.Rule(QueryExpressionTail).CanBe(QueryExpressionOrderByAndOffsetOpt, QueryExpressionForOpt, QueryExpressionOptionOpt);
-            gb.Rule(QueryExpressionOrderByAndOffsetOpt)
-                .CanBe(Optional(OrderByClause))
-                .Or(OrderByClause, OffsetFetchClause);
+            gb.Rule(QueryExpressionOrderByAndOffsetOpt).OneOf([Optional(OrderByClause)], [OrderByClause, OffsetFetchClause]);
             gb.Rule(QueryExpressionForOpt).CanBe(Optional(ForClause));
             gb.Rule(QueryExpressionOptionOpt).CanBe(Optional(OptionClause));
             gb.Rule(QueryPrimary)
                 .CanBe(QuerySpecification)
-                .Or("(", QueryExpression, ")");
+                .Or(Parens(QueryExpression));
 
-            gb.Rule(ForClause)
-                .CanBe("FOR", "BROWSE")
-                .Or("FOR", "JSON", ForJsonMode, Optional(",", ForJsonOptionList))
-                .Or("FOR", "XML", ForXmlMode, Optional(",", ForXmlOptionList));
+            gb.Rule(ForClause).OneOf(
+                ["FOR", "BROWSE"], ["FOR", "JSON", ForJsonMode, Optional(",", ForJsonOptionList)],
+                ["FOR", "XML", ForXmlMode, Optional(",", ForXmlOptionList)]);
 
-            gb.Rule(ForJsonMode).OneOf("AUTO", "PATH", "NONE");
+            gb.Rule(ForJsonMode).CanBe(Choice("AUTO", "PATH", "NONE"));
 
             gb.Rule(ForJsonOptionList).Repeat(SeparatedBy(",", ForJsonOption));
-            gb.Rule(ForJsonOption).OneOf("WITHOUT_ARRAY_WRAPPER", "INCLUDE_NULL_VALUES", "ROOT");
-            gb.Rule(ForJsonOption).CanBe("ROOT", "(", Expression, ")");
+            gb.Rule(ForJsonOption).CanBe(Choice("WITHOUT_ARRAY_WRAPPER", "INCLUDE_NULL_VALUES", "ROOT"));
+            gb.Rule(ForJsonOption).CanBe("ROOT", Parens(Expression));
 
-            gb.Rule(ForXmlMode)
-                .CanBe("AUTO")
-                .Or(Choice("PATH", "RAW"), Optional("(", Expression, ")"))
-                .Or("EXPLICIT");
+            gb.Rule(ForXmlMode).OneOf(["AUTO"], [Choice("PATH", "RAW"), Optional(Parens(Expression))], ["EXPLICIT"]);
 
             gb.Rule(ForXmlOptionList).Repeat(SeparatedBy(",", ForXmlOption));
-            gb.Rule(ForXmlOption)
-                .CanBe("TYPE")
-                .Or("XMLDATA")
-                .Or("XMLSCHEMA", Optional("(", Expression, ")"))
-                .Or("ELEMENTS", Optional(Choice("XSINIL", "ABSENT")))
-                .Or("ROOT", Optional("(", Expression, ")"))
-                .Or("BINARY", "BASE64")
-                .Or("WITHOUT_ARRAY_WRAPPER");
+            gb.Rule(ForXmlOption).OneOf(
+                ["TYPE"], ["XMLDATA"], ["XMLSCHEMA", Optional(Parens(Expression))],
+                ["ELEMENTS", Optional(Choice("XSINIL", "ABSENT"))], ["ROOT", Optional(Parens(Expression))],
+                ["BINARY", "BASE64"], ["WITHOUT_ARRAY_WRAPPER"]);
 
-            gb.Rule(SelectCorePrefix).OneOf(
-                EmptyTerm.Empty,
-                SetQuantifier,
-                TopClause,
-                Seq(SetQuantifier, TopClause));
-            gb.Rule(SelectCoreTail).OneOf(
-                EmptyTerm.Empty,
-                Seq("FROM", TableSourceList),
-                SelectCoreIntoClause);
+            gb.Rule(SelectCorePrefix).OneOf([], [SetQuantifier], [TopClause], [SetQuantifier, TopClause]);
+            gb.Rule(SelectCoreTail).OneOf([], ["FROM", TableSourceList], [SelectCoreIntoClause]);
             gb.Rule(SelectCoreIntoClause).CanBe("INTO", QualifiedName, Optional("FROM", TableSourceList));
             gb.Rule(SelectCore).CanBe("SELECT", SelectCorePrefix, SelectList, SelectCoreTail);
 
             gb.Rule(QuerySpecificationWhereClause).CanBe("WHERE", SearchCondition);
             gb.Rule(QuerySpecificationHavingOpt).CanBe(Optional("HAVING", SearchCondition));
-            gb.Rule(QuerySpecificationGroupByWithOpt).OneOf(
-                EmptyTerm.Empty,
-                Seq("WITH", "ROLLUP"),
-                Seq("WITH", "CUBE"));
+            gb.Rule(QuerySpecificationGroupByWithOpt).OneOf([], ["WITH", "ROLLUP"], ["WITH", "CUBE"]);
             gb.Rule(QuerySpecificationGroupByExpressionList).CanBe(ExpressionList, QuerySpecificationGroupByWithOpt);
-            gb.Rule(QuerySpecificationGroupByGroupingSets).CanBe("GROUPING", "SETS", "(", GroupingSetList, ")");
-            gb.Rule(QuerySpecificationGroupByClause).OneOf(
-                Seq("GROUP", "BY", QuerySpecificationGroupByExpressionList, QuerySpecificationHavingOpt),
-                Seq("GROUP", "BY", QuerySpecificationGroupByGroupingSets, QuerySpecificationHavingOpt));
+            gb.Rule(QuerySpecificationGroupByGroupingSets).CanBe("GROUPING", "SETS", Parens(GroupingSetList));
+            gb.Rule(QuerySpecificationGroupByClause).CanBe(
+                "GROUP", "BY",
+                Choice(QuerySpecificationGroupByExpressionList, QuerySpecificationGroupByGroupingSets),
+                QuerySpecificationHavingOpt);
             gb.Rule(QuerySpecification).OneOf(
-                SelectCore,
-                Seq(SelectCore, QuerySpecificationWhereClause),
-                Seq(SelectCore, QuerySpecificationGroupByClause),
-                Seq(SelectCore, QuerySpecificationWhereClause, QuerySpecificationGroupByClause));
+                [SelectCore], [SelectCore, QuerySpecificationWhereClause],
+                [SelectCore, QuerySpecificationGroupByClause],
+                [SelectCore, QuerySpecificationWhereClause, QuerySpecificationGroupByClause]);
 
-            gb.Rule(SetQuantifier).OneOf("ALL", "DISTINCT");
+            gb.Rule(SetQuantifier).CanBe(Choice("ALL", "DISTINCT"));
 
-            gb.Rule(TopClauseTail).OneOf(
-                EmptyTerm.Empty,
-                "PERCENT",
-                Seq("WITH", "TIES"),
-                Seq("PERCENT", "WITH", "TIES"));
+            gb.Rule(TopClauseTail).OneOf([], ["PERCENT"], ["WITH", "TIES"], ["PERCENT", "WITH", "TIES"]);
             gb.Rule(TopClause).CanBe("TOP", TopValue, TopClauseTail);
             gb.Rule(TopValue)
                 .CanBe(number)
-                .Or("(", Expression, ")");
+                .Or(Parens(Expression));
 
             gb.Rule(SelectList).CanBe(SelectItemList);
             gb.Rule(SelectItemList).Repeat(SeparatedBy(",", SelectItem));
-            gb.Rule(QueryAliasTerm).OneOf(StrictIdentifierTerm);
-            gb.Rule(SelectItem)
-                .CanBe("*")
-                .Or(Expression, "AS", Choice(QueryAliasTerm, stringLiteral))
-                .Or(Expression, Choice(QueryAliasTerm, stringLiteral))
-                .Or(Expression)
-                .Or(QualifiedName, ".", "*")
-                .Or(VariableReference, Choice("=", CompoundAssignOp), Expression);
+            gb.Rule(QueryAliasTerm).CanBe(StrictIdentifierTerm);
+            gb.Rule(SelectItem).OneOf(
+                ["*"], [Expression, "AS", Choice(QueryAliasTerm, stringLiteral)],
+                [Expression, Choice(QueryAliasTerm, stringLiteral)], [Expression], [QualifiedName, ".", "*"],
+                [VariableReference, Choice("=", CompoundAssignOp), Expression]);
         }
     }
 }

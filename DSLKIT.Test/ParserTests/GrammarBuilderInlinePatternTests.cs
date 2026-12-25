@@ -38,9 +38,7 @@ namespace DSLKIT.Test.ParserTests
         public void Choice_NestedInSequenceAndOneOf_ShouldExpandRecursively()
         {
             var gb = new GrammarBuilder();
-            gb.Rule("Start").OneOf(
-                Seq("a", Choice("b", Seq("c", Optional("d")))),
-                "e");
+            gb.Rule("Start").OneOf(["a", Choice("b", Seq("c", Optional("d")))], ["e"]);
 
             var definitions = gb.BuildGrammar().Productions
                 .Select(production => string.Join(" ", production.ProductionDefinition.Select(term => term.Name)));
@@ -133,6 +131,53 @@ namespace DSLKIT.Test.ParserTests
             var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
             var root = gb.Rule("Root").CanBe("list", SeparatedBy(",", "x", minimumOccurrences: 0));
             Parses(gb.BuildGrammar(root), source).Should().Be(expected);
+        }
+
+        [Fact]
+        public void KeywordChoice_PreservesWordOrderAndIndividualTerminals()
+        {
+            var gb = new GrammarBuilder().WithKeywordPolicy(wholeWord: true, ignoreCase: true);
+            var root = gb.Rule("Root").CanBe(KeywordChoice("FIRST  SECOND\nTHIRD"));
+            var grammar = gb.BuildGrammar(root);
+
+            grammar.Productions.Select(p => p.ProductionDefinition.Single().Name)
+                .Should().Equal("FIRST", "SECOND", "THIRD");
+            Parses(grammar, "second").Should().BeTrue();
+        }
+
+        [Fact]
+        public void KeywordChoice_RejectsEmptyLists()
+        {
+            Action empty = () => KeywordChoice("  \n ");
+            empty.Should().Throw<ArgumentException>();
+        }
+
+        [Fact]
+        public void OneOf_AcceptsCollectionExpressionsAndEmptyAlternative()
+        {
+            var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
+            var root = gb.Rule("Root").OneOf([], ["a", "b"], ["c"]);
+            var grammar = gb.BuildGrammar(root);
+
+            grammar.Productions.Select(p => string.Join(" ", p.ProductionDefinition.Select(t => t.Name)))
+                .Should().Equal("Empty", "a b", "c");
+            Parses(grammar, "").Should().BeTrue();
+            Parses(grammar, "a b").Should().BeTrue();
+            Parses(grammar, "a").Should().BeFalse();
+        }
+
+        [Fact]
+        public void Parens_ExpandsToOrdinaryTerminalsWithoutExtraRules()
+        {
+            var gb = new GrammarBuilder();
+            var root = gb.Rule("Root").CanBe(Parens(Optional("x")));
+            var grammar = gb.BuildGrammar(root);
+
+            grammar.Productions.Select(p => string.Join(" ", p.ProductionDefinition.Select(t => t.Name)))
+                .Should().Equal("( )", "( x )");
+            grammar.NonTerminals.Should().ContainSingle();
+            Parses(grammar, "()").Should().BeTrue();
+            Parses(grammar, "(x)").Should().BeTrue();
         }
 
         [Fact]
