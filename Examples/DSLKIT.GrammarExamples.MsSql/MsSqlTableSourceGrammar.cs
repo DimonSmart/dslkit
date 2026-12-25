@@ -1,3 +1,4 @@
+using static DSLKIT.GrammarExamples.MsSql.SqlRules;
 using static DSLKIT.Terminals.GrammarPatterns;
 namespace DSLKIT.GrammarExamples.MsSql
 {
@@ -6,126 +7,105 @@ namespace DSLKIT.GrammarExamples.MsSql
         public static void Build(MsSqlGrammarContext context)
         {
             var gb = context.Gb;
-            var additiveExpression = gb.Rule("AdditiveExpression");
-            var expression = gb.Rule("Expression");
-            var functionArgumentList = gb.Rule("FunctionArgumentList");
-            var functionCall = gb.Rule("FunctionCall");
-            var insertColumnList = gb.Rule("InsertColumnList");
-            var joinPart = gb.Rule("JoinPart");
-            var joinType = gb.Rule("JoinType");
-            var openJsonCall = gb.Rule("OpenJsonCall");
-            var openJsonColumnDef = gb.Rule("OpenJsonColumnDef");
-            var openJsonColumnList = gb.Rule("OpenJsonColumnList");
-            var openJsonPath = gb.Rule("OpenJsonPath");
-            var openJsonWithClause = gb.Rule("OpenJsonWithClause");
-            var pivotClause = gb.Rule("PivotClause");
-            var pivotValueList = gb.Rule("PivotValueList");
-            var qualifiedName = gb.Rule("QualifiedName");
-            var queryExpression = gb.Rule("QueryExpression");
-            var rowValueList = gb.Rule("RowValueList");
-            var searchCondition = gb.Rule("SearchCondition");
-            var tableFactor = gb.Rule("TableFactor");
-            var tableHintLimitedList = gb.Rule("TableHintLimitedList");
-            var tableSource = gb.Rule("TableSource");
-            var tableSourceList = gb.Rule("TableSourceList");
-            var temporalClause = gb.Rule("TemporalClause");
-            var typeSpec = gb.Rule("TypeSpec");
-            var unicodeStringLiteral = gb.Rule("UnicodeStringLiteral");
-            var unpivotClause = gb.Rule("UnpivotClause");
-            var unpivotColumnList = gb.Rule("UnpivotColumnList");
-            var variableReference = gb.Rule("VariableReference");
+
             var forPathStart = context.ForPathStartTerminal;
             var forSystemTimeStart = context.ForSystemTimeStartTerminal;
             var hasGraphExtensions = context.HasFeature(MsSqlDialectFeatures.GraphExtensions);
             var stringLiteral = context.StringLiteralTerminal;
-            var tableSourceColumnIdentifierTerm = gb.Rule("TableSourceColumnIdentifierTerm");
-            var tableSourceAliasTerm = gb.Rule("TableSourceAliasTerm");
-            var tableSourceColumnAliasList = gb.Rule("TableSourceColumnAliasList");
 
-            tableSourceColumnIdentifierTerm
-                .CanBe(gb.Rule("StrictIdentifierTerm"))
+            gb.Rule(TableSourceColumnIdentifierTerm)
+                .CanBe(gb.Rule(StrictIdentifierTerm))
                 .OneOf("NAME");
-            tableSourceAliasTerm
-                .CanBe(tableSourceColumnIdentifierTerm)
+            gb.Rule(TableSourceAliasTerm)
+                .CanBe(TableSourceColumnIdentifierTerm)
                 .OneOf("SOURCE", "TARGET");
-            tableSourceColumnAliasList.Repeat(SeparatedBy(",", tableSourceColumnIdentifierTerm));
+            gb.Rule(TableSourceColumnAliasList).Repeat(SeparatedBy(",", TableSourceColumnIdentifierTerm));
 
-            tableSourceList.Repeat(SeparatedBy(",", tableSource));
-            tableSource.CanBe(tableFactor);
-            tableSource.CanBe(tableSource, joinPart);
-            tableFactor.CanBe(qualifiedName, Optional("AS", tableSourceAliasTerm));
-            tableFactor.CanBe(qualifiedName, tableSourceAliasTerm);
+            gb.Rule(TableSourceList).Repeat(SeparatedBy(",", TableSource));
+            gb.Rule(TableSource)
+                .CanBe(TableFactor)
+                .Or(TableSource, JoinPart);
+            gb.Rule(TableFactor)
+                .CanBe(QualifiedName, Optional("AS", TableSourceAliasTerm))
+                .Or(QualifiedName, TableSourceAliasTerm);
             if (hasGraphExtensions)
             {
-                tableFactor.CanBe(qualifiedName, forPathStart, "PATH", Optional(tableSourceAliasTerm));
+                gb.Rule(TableFactor).CanBe(QualifiedName, forPathStart, "PATH", Optional(TableSourceAliasTerm));
             }
-            tableFactor.CanBe(qualifiedName, Optional("AS", tableSourceAliasTerm), "WITH", "(", tableHintLimitedList, ")");
-            tableFactor.CanBe(qualifiedName, tableSourceAliasTerm, "WITH", "(", tableHintLimitedList, ")");
-            tableFactor.CanBe(qualifiedName, temporalClause, Optional("AS", tableSourceAliasTerm));
-            tableFactor.CanBe(qualifiedName, temporalClause, tableSourceAliasTerm);
-            temporalClause.OneOf(
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "AS", "OF", additiveExpression),
+            gb.Rule(TableFactor)
+                .CanBe(QualifiedName, Optional("AS", TableSourceAliasTerm), "WITH", "(", TableHintLimitedList, ")")
+                .Or(QualifiedName, TableSourceAliasTerm, "WITH", "(", TableHintLimitedList, ")")
+                .Or(QualifiedName, TemporalClause, Optional("AS", TableSourceAliasTerm))
+                .Or(QualifiedName, TemporalClause, TableSourceAliasTerm);
+            gb.Rule(TemporalClause).OneOf(
+                Seq(forSystemTimeStart, "SYSTEM_TIME", "AS", "OF", AdditiveExpression),
                 Seq(forSystemTimeStart, "SYSTEM_TIME", "ALL"),
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "BETWEEN", additiveExpression, "AND", additiveExpression),
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "FROM", additiveExpression, "TO", additiveExpression),
-                Seq(forSystemTimeStart, "SYSTEM_TIME", "CONTAINED", "IN", "(", additiveExpression, ",", additiveExpression, ")"));
-            tableFactor.CanBe(variableReference, Optional("AS", tableSourceAliasTerm));
-            tableFactor.CanBe(variableReference, tableSourceAliasTerm);
-            tableFactor.CanBe(functionCall, Optional("AS", tableSourceAliasTerm));
-            tableFactor.CanBe(functionCall, tableSourceAliasTerm);
-            tableFactor.CanBe(functionCall, "AS", tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
-            tableFactor.CanBe(functionCall, tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
-            tableFactor.CanBe(openJsonCall, Optional("AS", tableSourceAliasTerm));
-            tableFactor.CanBe(openJsonCall, tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", "AS", tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", "AS", tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
-            tableFactor.CanBe("(", queryExpression, ")", tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
-            tableFactor.CanBe("(", queryExpression, ")", "AS", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", "AS", tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", "AS", tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", "AS", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
-            tableFactor.CanBe(
-                qualifiedName, Optional("AS", tableSourceAliasTerm), "PIVOT", "(", pivotClause, ")", "AS",
-                tableSourceAliasTerm);
-            tableFactor.CanBe(qualifiedName, tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", "AS", tableSourceAliasTerm);
-            tableFactor.CanBe(qualifiedName, Optional("AS", tableSourceAliasTerm), "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
-            tableFactor.CanBe(qualifiedName, tableSourceAliasTerm, "PIVOT", "(", pivotClause, ")", tableSourceAliasTerm);
-            pivotClause.CanBe(functionCall, "FOR", tableSourceColumnIdentifierTerm, "IN", "(", pivotValueList, ")");
-            pivotValueList.Repeat(SeparatedBy(",", expression));
-            tableFactor.CanBe("(", queryExpression, ")", "AS", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", "AS", tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", "AS", tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", "AS", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
-            tableFactor.CanBe("(", queryExpression, ")", tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
-            tableFactor.CanBe(
-                qualifiedName, Optional("AS", tableSourceAliasTerm), "UNPIVOT", "(", unpivotClause, ")", "AS",
-                tableSourceAliasTerm);
-            tableFactor.CanBe(qualifiedName, tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", "AS", tableSourceAliasTerm);
-            tableFactor.CanBe(qualifiedName, Optional("AS", tableSourceAliasTerm), "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
-            tableFactor.CanBe(qualifiedName, tableSourceAliasTerm, "UNPIVOT", "(", unpivotClause, ")", tableSourceAliasTerm);
-            unpivotClause.CanBe(tableSourceColumnIdentifierTerm, "FOR", tableSourceColumnIdentifierTerm, "IN", "(", unpivotColumnList, ")");
-            unpivotColumnList.Repeat(SeparatedBy(",", tableSourceColumnIdentifierTerm));
-            tableFactor.CanBe("(", "VALUES", rowValueList, ")", "AS", tableSourceAliasTerm);
-            tableFactor.CanBe("(", "VALUES", rowValueList, ")", tableSourceAliasTerm);
-            tableFactor.CanBe("(", "VALUES", rowValueList, ")", "AS", tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
-            tableFactor.CanBe("(", "VALUES", rowValueList, ")", tableSourceAliasTerm, "(", tableSourceColumnAliasList, ")");
-            tableFactor.CanBe("(", tableSource, ")", Optional("AS", tableSourceAliasTerm));
-            tableFactor.CanBe("(", tableSource, ")", tableSourceAliasTerm);
+                Seq(forSystemTimeStart, "SYSTEM_TIME", "BETWEEN", AdditiveExpression, "AND", AdditiveExpression),
+                Seq(forSystemTimeStart, "SYSTEM_TIME", "FROM", AdditiveExpression, "TO", AdditiveExpression),
+                Seq(forSystemTimeStart, "SYSTEM_TIME", "CONTAINED", "IN", "(", AdditiveExpression, ",", AdditiveExpression, ")"));
+            gb.Rule(TableFactor)
+                .CanBe(VariableReference, Optional("AS", TableSourceAliasTerm))
+                .Or(VariableReference, TableSourceAliasTerm)
+                .Or(FunctionCall, Optional("AS", TableSourceAliasTerm))
+                .Or(FunctionCall, TableSourceAliasTerm)
+                .Or(FunctionCall, "AS", TableSourceAliasTerm, "(", TableSourceColumnAliasList, ")")
+                .Or(FunctionCall, TableSourceAliasTerm, "(", TableSourceColumnAliasList, ")")
+                .Or(OpenJsonCall, Optional("AS", TableSourceAliasTerm))
+                .Or(OpenJsonCall, TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", "AS", TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", "AS", TableSourceAliasTerm, "(", TableSourceColumnAliasList, ")")
+                .Or("(", QueryExpression, ")", TableSourceAliasTerm, "(", TableSourceColumnAliasList, ")")
+                .Or("(", QueryExpression, ")", "AS", TableSourceAliasTerm, "PIVOT", "(", PivotClause, ")", "AS", TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", TableSourceAliasTerm, "PIVOT", "(", PivotClause, ")", "AS", TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", "AS", TableSourceAliasTerm, "PIVOT", "(", PivotClause, ")", TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", TableSourceAliasTerm, "PIVOT", "(", PivotClause, ")", TableSourceAliasTerm)
+                .Or(
+                    QualifiedName, Optional("AS", TableSourceAliasTerm), "PIVOT", "(", PivotClause, ")", "AS",
+                    TableSourceAliasTerm)
+                .Or(QualifiedName, TableSourceAliasTerm, "PIVOT", "(", PivotClause, ")", "AS", TableSourceAliasTerm)
+                .Or(QualifiedName, Optional("AS", TableSourceAliasTerm), "PIVOT", "(", PivotClause, ")", TableSourceAliasTerm)
+                .Or(QualifiedName, TableSourceAliasTerm, "PIVOT", "(", PivotClause, ")", TableSourceAliasTerm);
+            gb.Rule(PivotClause).CanBe(FunctionCall, "FOR", TableSourceColumnIdentifierTerm, "IN", "(", PivotValueList, ")");
+            gb.Rule(PivotValueList).Repeat(SeparatedBy(",", Expression));
+            gb.Rule(TableFactor)
+                .CanBe("(", QueryExpression, ")", "AS", TableSourceAliasTerm, "UNPIVOT", "(", UnpivotClause, ")", "AS", TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", TableSourceAliasTerm, "UNPIVOT", "(", UnpivotClause, ")", "AS", TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", "AS", TableSourceAliasTerm, "UNPIVOT", "(", UnpivotClause, ")", TableSourceAliasTerm)
+                .Or("(", QueryExpression, ")", TableSourceAliasTerm, "UNPIVOT", "(", UnpivotClause, ")", TableSourceAliasTerm)
+                .Or(
+                    QualifiedName, Optional("AS", TableSourceAliasTerm), "UNPIVOT", "(", UnpivotClause, ")", "AS",
+                    TableSourceAliasTerm)
+                .Or(QualifiedName, TableSourceAliasTerm, "UNPIVOT", "(", UnpivotClause, ")", "AS", TableSourceAliasTerm)
+                .Or(QualifiedName, Optional("AS", TableSourceAliasTerm), "UNPIVOT", "(", UnpivotClause, ")", TableSourceAliasTerm)
+                .Or(QualifiedName, TableSourceAliasTerm, "UNPIVOT", "(", UnpivotClause, ")", TableSourceAliasTerm);
+            gb.Rule(UnpivotClause).CanBe(TableSourceColumnIdentifierTerm, "FOR", TableSourceColumnIdentifierTerm, "IN", "(", UnpivotColumnList, ")");
+            gb.Rule(UnpivotColumnList).Repeat(SeparatedBy(",", TableSourceColumnIdentifierTerm));
+            gb.Rule(TableFactor)
+                .CanBe("(", "VALUES", RowValueList, ")", "AS", TableSourceAliasTerm)
+                .Or("(", "VALUES", RowValueList, ")", TableSourceAliasTerm)
+                .Or("(", "VALUES", RowValueList, ")", "AS", TableSourceAliasTerm, "(", TableSourceColumnAliasList, ")")
+                .Or("(", "VALUES", RowValueList, ")", TableSourceAliasTerm, "(", TableSourceColumnAliasList, ")")
+                .Or("(", TableSource, ")", Optional("AS", TableSourceAliasTerm))
+                .Or("(", TableSource, ")", TableSourceAliasTerm);
 
-            openJsonCall.CanBe("OPENJSON", "(", functionArgumentList, ")", Optional(openJsonWithClause));
-            openJsonWithClause.CanBe("WITH", "(", openJsonColumnList, ")");
-            openJsonColumnList.Repeat(SeparatedBy(",", openJsonColumnDef));
-            openJsonColumnDef.CanBe(tableSourceColumnIdentifierTerm, typeSpec);
-            openJsonPath.CanBe(stringLiteral);
-            openJsonPath.CanBe(unicodeStringLiteral);
-            openJsonColumnDef.CanBe(tableSourceColumnIdentifierTerm, typeSpec, openJsonPath);
-            openJsonColumnDef.CanBe(tableSourceColumnIdentifierTerm, typeSpec, Optional(openJsonPath), "AS", "JSON");
+            gb.Rule(OpenJsonCall).CanBe("OPENJSON", "(", FunctionArgumentList, ")", Optional(OpenJsonWithClause));
+            gb.Rule(OpenJsonWithClause).CanBe("WITH", "(", OpenJsonColumnList, ")");
+            gb.Rule(OpenJsonColumnList).Repeat(SeparatedBy(",", OpenJsonColumnDef));
+            gb.Rule(OpenJsonColumnDef).CanBe(TableSourceColumnIdentifierTerm, TypeSpec);
+            gb.Rule(OpenJsonPath)
+                .CanBe(stringLiteral)
+                .Or(UnicodeStringLiteral);
+            gb.Rule(OpenJsonColumnDef)
+                .CanBe(TableSourceColumnIdentifierTerm, TypeSpec, OpenJsonPath)
+                .Or(TableSourceColumnIdentifierTerm, TypeSpec, Optional(OpenJsonPath), "AS", "JSON");
 
-            joinPart.CanBe(Optional(joinType), "JOIN", tableFactor, "ON", searchCondition);
-            joinPart.CanBe("CROSS", Choice("JOIN", "APPLY"), tableFactor);
-            joinPart.CanBe("OUTER", "APPLY", tableFactor);
+            gb.Rule(JoinPart)
+                .CanBe(Optional(JoinType), "JOIN", TableFactor, "ON", SearchCondition)
+                .Or("CROSS", Choice("JOIN", "APPLY"), TableFactor)
+                .Or("OUTER", "APPLY", TableFactor);
 
-            joinType
+            gb.Rule(JoinType)
                 .CanBe("INNER")
                 .Or("INNER", "HASH")
                 .Or("INNER", "LOOP")

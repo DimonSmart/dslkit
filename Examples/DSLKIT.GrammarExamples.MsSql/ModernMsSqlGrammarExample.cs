@@ -1,3 +1,4 @@
+using static DSLKIT.GrammarExamples.MsSql.SqlRules;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -348,10 +349,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             }
 
             // Resolve known LALR(1) ambiguities explicitly.
-            gb.OnShiftReduce("IfStatement", "ELSE", Resolve.Shift); // dangling ELSE binds to nearest IF
-            gb.OnShiftReduce("QueryUnionExpression", "UNION", Resolve.Reduce);
-            gb.OnShiftReduce("QueryUnionExpression", "EXCEPT", Resolve.Reduce);
-            gb.OnShiftReduce("QueryIntersectExpression", "INTERSECT", Resolve.Reduce);
+            gb.OnShiftReduce(nameof(IfStatement), "ELSE", Resolve.Shift); // dangling ELSE binds to nearest IF
+            gb.OnShiftReduce(nameof(QueryUnionExpression), "UNION", Resolve.Reduce);
+            gb.OnShiftReduce(nameof(QueryUnionExpression), "EXCEPT", Resolve.Reduce);
+            gb.OnShiftReduce(nameof(QueryIntersectExpression), "INTERSECT", Resolve.Reduce);
             var grammarContext = new MsSqlGrammarContext(
                 gb,
                 dialectFeatures,
@@ -366,91 +367,63 @@ namespace DSLKIT.GrammarExamples.MsSql
                 forSystemTimeStart,
                 forPathStart,
                 graphColumnRef);
-            var dialectModuleContext = new SqlDialectGrammarModuleContext(
-                grammarContext,
-                new SqlDialectGrammarExtensionPoints(
-                    gb.Rule("WithClause"),
-                    gb.Rule("CreateViewHead"),
-                    gb.Rule("BulkInsertStatement"),
-                    gb.Rule("BulkInsertOptionList"),
-                    gb.Rule("MatchGraphPath"),
-                    gb.Rule("MatchGraphStep"),
-                    gb.Rule("MatchGraphStepChain"),
-                    gb.Rule("MatchGraphShortestPath"),
-                    gb.Rule("MatchGraphShortestPathBody"),
-                    gb.Rule("CreateTableAsSelectStatement"),
-                    gb.Rule("PredictArgList"),
-                    gb.Rule("PredictArg"),
-                    gb.Rule("CreateSecurityPolicyStatement"),
-                    gb.Rule("AlterSecurityPolicyStatement"),
-                    gb.Rule("SecurityPolicyClauseList"),
-                    gb.Rule("SecurityPolicyClause"),
-                    gb.Rule("SecurityPolicyOptionList"),
-                    gb.Rule("SecurityPolicyOption"),
-                    gb.Rule("SecurityPolicyOptionName"),
-                    gb.Rule("CreateExternalTableStatement"),
-                    gb.Rule("ExternalTableOptionList"),
-                    gb.Rule("CreateExternalDataSourceStatement"),
-                    gb.Rule("ExternalDataSourceOptionList"),
-                    gb.Rule("MergeStatement"),
-                    gb.Rule("CreateTableElementList")));
             var statementRegistry = new MsSqlStatementRegistry();
-            statementRegistry.Add(gb.Rule("QueryStatementNoLeadingWith"), gb.Rule("ImplicitQueryStatementNoLeadingWith"));
-            statementRegistry.Add(gb.Rule("UpdateStatement"));
-            statementRegistry.Add(gb.Rule("InsertStatement"));
-            statementRegistry.Add(gb.Rule("DeleteStatement"));
-            statementRegistry.Add(gb.Rule("IfStatement"));
-            statementRegistry.Add(gb.Rule("BeginEndStatement"));
-            statementRegistry.Add(gb.Rule("WhileStatement"));
-            statementRegistry.Add(gb.Rule("SetStatement"));
-            statementRegistry.Add(gb.Rule("PrintStatement"));
-            statementRegistry.Add(gb.Rule("DeclareStatement"));
-            statementRegistry.Add(gb.Rule("ReturnStatement"), allowedInFunctionPrelude: false);
-            statementRegistry.Add(gb.Rule("TransactionStatement"));
-            statementRegistry.Add(gb.Rule("RaiserrorStatement"));
-            statementRegistry.Add(gb.Rule("ThrowStatement"));
-            statementRegistry.Add(gb.Rule("LoopControlStatement"));
-            statementRegistry.Add(gb.Rule("GotoStatement"));
-            statementRegistry.Add(gb.Rule("LabelStatement"), gb.Rule("LabelOnlyStatement"));
-            statementRegistry.Add(gb.Rule("ExecuteStatement"));
-            statementRegistry.Add(gb.Rule("UseStatement"));
-            statementRegistry.Add(gb.Rule("CreateProcStatement"));
-            statementRegistry.Add(gb.Rule("CreateFunctionStatement"));
-            statementRegistry.Add(gb.Rule("GrantStatement"));
-            statementRegistry.Add(gb.Rule("DbccStatement"));
-            statementRegistry.Add(gb.Rule("DropProcStatement"));
-            statementRegistry.Add(gb.Rule("DropTableStatement"));
-            statementRegistry.Add(gb.Rule("DropViewStatement"));
-            statementRegistry.Add(gb.Rule("DropIndexStatement"));
-            statementRegistry.Add(gb.Rule("DropStatisticsStatement"));
-            statementRegistry.Add(gb.Rule("DropDatabaseStatement"));
-            statementRegistry.Add(gb.Rule("CreateRoleStatement"));
-            statementRegistry.Add(gb.Rule("CreateSchemaStatement"));
-            statementRegistry.Add(gb.Rule("CreateViewStatement"));
-            statementRegistry.Add(gb.Rule("CreateTableStatement"));
-            statementRegistry.Add(gb.Rule("AlterTableStatement"));
-            statementRegistry.Add(gb.Rule("CreateIndexStatement"));
-            statementRegistry.Add(gb.Rule("AlterIndexStatement"));
-            statementRegistry.Add(gb.Rule("CreateDatabaseStatement"));
-            statementRegistry.Add(gb.Rule("CreateTriggerStatement"));
-            statementRegistry.Add(gb.Rule("DropTriggerStatement"));
-            statementRegistry.Add(gb.Rule("TryCatchStatement"));
-            statementRegistry.Add(gb.Rule("TruncateStatement"));
-            statementRegistry.Add(gb.Rule("AlterDatabaseStatement"));
-            statementRegistry.Add(gb.Rule("DeclareCursorStatement"));
-            statementRegistry.Add(gb.Rule("CursorOperationStatement"));
-            statementRegistry.Add(gb.Rule("WaitforStatement"));
-            statementRegistry.Add(gb.Rule("CreateLoginStatement"));
-            statementRegistry.Add(gb.Rule("CheckpointStatement"));
-            statementRegistry.Add(gb.Rule("CreateUserStatement"));
-            statementRegistry.Add(gb.Rule("CreateStatisticsStatement"));
-            statementRegistry.Add(gb.Rule("UpdateStatisticsStatement"));
-            statementRegistry.Add(gb.Rule("DropTypeStatement"));
-            statementRegistry.Add(gb.Rule("DropColumnEncryptionKeyStatement"));
-            statementRegistry.Add(gb.Rule("RevertStatement"));
-            statementRegistry.Add(gb.Rule("DropEventSessionStatement"));
-            statementRegistry.Add(gb.Rule("CreateTypeStatement"));
-            SqlDialectGrammarModules.Resolve(dialectFeatures).RegisterStatements(statementRegistry, dialectModuleContext);
+            statementRegistry.Add(QueryStatementNoLeadingWith, ImplicitQueryStatementNoLeadingWith);
+            statementRegistry.Add(UpdateStatement);
+            statementRegistry.Add(InsertStatement);
+            statementRegistry.Add(DeleteStatement);
+            statementRegistry.Add(IfStatement);
+            statementRegistry.Add(BeginEndStatement);
+            statementRegistry.Add(WhileStatement);
+            statementRegistry.Add(SetStatement);
+            statementRegistry.Add(PrintStatement);
+            statementRegistry.Add(DeclareStatement);
+            statementRegistry.Add(ReturnStatement, allowedInFunctionPrelude: false);
+            statementRegistry.Add(TransactionStatement);
+            statementRegistry.Add(RaiserrorStatement);
+            statementRegistry.Add(ThrowStatement);
+            statementRegistry.Add(LoopControlStatement);
+            statementRegistry.Add(GotoStatement);
+            statementRegistry.Add(LabelStatement, LabelOnlyStatement);
+            statementRegistry.Add(ExecuteStatement);
+            statementRegistry.Add(UseStatement);
+            statementRegistry.Add(CreateProcStatement);
+            statementRegistry.Add(CreateFunctionStatement);
+            statementRegistry.Add(GrantStatement);
+            statementRegistry.Add(DbccStatement);
+            statementRegistry.Add(DropProcStatement);
+            statementRegistry.Add(DropTableStatement);
+            statementRegistry.Add(DropViewStatement);
+            statementRegistry.Add(DropIndexStatement);
+            statementRegistry.Add(DropStatisticsStatement);
+            statementRegistry.Add(DropDatabaseStatement);
+            statementRegistry.Add(CreateRoleStatement);
+            statementRegistry.Add(CreateSchemaStatement);
+            statementRegistry.Add(CreateViewStatement);
+            statementRegistry.Add(CreateTableStatement);
+            statementRegistry.Add(AlterTableStatement);
+            statementRegistry.Add(CreateIndexStatement);
+            statementRegistry.Add(AlterIndexStatement);
+            statementRegistry.Add(CreateDatabaseStatement);
+            statementRegistry.Add(CreateTriggerStatement);
+            statementRegistry.Add(DropTriggerStatement);
+            statementRegistry.Add(TryCatchStatement);
+            statementRegistry.Add(TruncateStatement);
+            statementRegistry.Add(AlterDatabaseStatement);
+            statementRegistry.Add(DeclareCursorStatement);
+            statementRegistry.Add(CursorOperationStatement);
+            statementRegistry.Add(WaitforStatement);
+            statementRegistry.Add(CreateLoginStatement);
+            statementRegistry.Add(CheckpointStatement);
+            statementRegistry.Add(CreateUserStatement);
+            statementRegistry.Add(CreateStatisticsStatement);
+            statementRegistry.Add(UpdateStatisticsStatement);
+            statementRegistry.Add(DropTypeStatement);
+            statementRegistry.Add(DropColumnEncryptionKeyStatement);
+            statementRegistry.Add(RevertStatement);
+            statementRegistry.Add(DropEventSessionStatement);
+            statementRegistry.Add(CreateTypeStatement);
+            SqlDialectGrammarModules.Resolve(dialectFeatures).RegisterStatements(statementRegistry, grammarContext);
 
             var statementNoLeadingWithAlternatives = statementRegistry.CreateTopLevelAlternatives();
             var implicitStatementNoLeadingWithAlternatives = statementRegistry.CreateImplicitAlternatives();
@@ -458,7 +431,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             var createFunctionImplicitPreludeStatementNoLeadingWithAlternatives = statementRegistry.CreateFunctionImplicitPreludeAlternatives();
             var leadingWithStatementAlternatives = SqlDialectGrammarModules
                 .Resolve(dialectFeatures)
-                .CreateLeadingWithStatementAlternatives(dialectModuleContext);
+                .CreateLeadingWithStatementAlternatives();
 
             MsSqlScriptGrammar.Build(grammarContext, leadingWithStatementAlternatives, statementNoLeadingWithAlternatives, implicitStatementNoLeadingWithAlternatives);
             MsSqlDmlGrammar.Build(grammarContext);
@@ -479,9 +452,9 @@ namespace DSLKIT.GrammarExamples.MsSql
             MsSqlSecurityAndAdminGrammar.BuildPostQuery(grammarContext);
             MsSqlUpdateStatisticsGrammar.Build(grammarContext);
             MsSqlExtensionsGrammar.BuildMergeGrammar(gb);
-            SqlDialectGrammarModules.Resolve(dialectFeatures).Apply(dialectModuleContext);
+            SqlDialectGrammarModules.Resolve(dialectFeatures).Apply(grammarContext);
 
-            return gb.BuildGrammar("Script");
+            return gb.BuildGrammar(Script);
         }
 
         private static GrammarResources GetGrammarResources(MsSqlDialectFeatures dialectFeatures)

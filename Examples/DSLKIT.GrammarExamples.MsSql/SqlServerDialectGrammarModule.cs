@@ -1,3 +1,4 @@
+using static DSLKIT.GrammarExamples.MsSql.SqlRules;
 using static DSLKIT.Terminals.GrammarPatterns;
 using System.Collections.Generic;
 
@@ -17,105 +18,58 @@ namespace DSLKIT.GrammarExamples.MsSql
                 MsSqlDialectFeatures.GraphExtensions);
         }
 
-        public override IReadOnlyCollection<object> CreateLeadingWithStatementAlternatives(SqlDialectGrammarModuleContext context)
+        public override IReadOnlyCollection<object> CreateLeadingWithStatementAlternatives()
         {
-            var extensionPoints = context.ExtensionPoints;
-            var gb = context.GrammarContext.Gb;
-            return [Seq(extensionPoints.WithClause, extensionPoints.MergeStatement)];
+            return [Seq(WithClause, MergeStatement)];
         }
 
-        public override void RegisterStatements(MsSqlStatementRegistry statementRegistry, SqlDialectGrammarModuleContext context)
+        public override void RegisterStatements(MsSqlStatementRegistry statementRegistry, MsSqlGrammarContext context)
         {
-            var grammarContext = context.GrammarContext;
-            var extensionPoints = context.ExtensionPoints;
+            statementRegistry.Add(BulkInsertStatement);
+            statementRegistry.Add(CreateSecurityPolicyStatement);
+            statementRegistry.Add(AlterSecurityPolicyStatement);
+            statementRegistry.Add(MergeStatement);
 
-            statementRegistry.Add(extensionPoints.BulkInsertStatement);
-            statementRegistry.Add(extensionPoints.CreateSecurityPolicyStatement);
-            statementRegistry.Add(extensionPoints.AlterSecurityPolicyStatement);
-            statementRegistry.Add(extensionPoints.MergeStatement);
-
-            if (grammarContext.HasFeature(MsSqlDialectFeatures.SynapseExtensions))
+            if (context.HasFeature(MsSqlDialectFeatures.SynapseExtensions))
             {
-                statementRegistry.Add(extensionPoints.CreateTableAsSelectStatement);
+                statementRegistry.Add(CreateTableAsSelectStatement);
             }
 
-            if (grammarContext.HasFeature(MsSqlDialectFeatures.ExternalObjects))
+            if (context.HasFeature(MsSqlDialectFeatures.ExternalObjects))
             {
-                statementRegistry.Add(extensionPoints.CreateExternalTableStatement);
-                statementRegistry.Add(extensionPoints.CreateExternalDataSourceStatement);
+                statementRegistry.Add(CreateExternalTableStatement);
+                statementRegistry.Add(CreateExternalDataSourceStatement);
             }
         }
 
-        public override void Apply(SqlDialectGrammarModuleContext context)
+        public override void Apply(MsSqlGrammarContext context)
         {
-            var grammarContext = context.GrammarContext;
-            var gb = grammarContext.Gb;
-            var extensionPoints = context.ExtensionPoints;
+            var gb = context.Gb;
 
-            gb.Rule(extensionPoints.CreateViewHead).CanBe("CREATE", "VIEW");
-            gb.Rule(extensionPoints.CreateViewHead).CanBe("CREATE", "OR", "ALTER", "VIEW");
-            gb.Rule(extensionPoints.CreateViewHead).CanBe("ALTER", "VIEW");
+            gb.Rule(CreateViewHead).CanBe("CREATE", "VIEW");
+            gb.Rule(CreateViewHead).CanBe("CREATE", "OR", "ALTER", "VIEW");
+            gb.Rule(CreateViewHead).CanBe("ALTER", "VIEW");
 
-            gb.Rule("FunctionCall").CanBe("::", gb.Rule("QualifiedName"), "(", ")");
-            gb.Rule("FunctionCall").CanBe("::", gb.Rule("QualifiedName"), "(", gb.Rule("FunctionArgumentList"), ")");
+            gb.Rule(FunctionCall).CanBe("::", QualifiedName, "(", ")");
+            gb.Rule(FunctionCall).CanBe("::", QualifiedName, "(", FunctionArgumentList, ")");
 
-            MsSqlExtensionsGrammar.BuildBulkInsertGrammar(
-                gb,
-                extensionPoints.BulkInsertOptionList,
-                gb.Rule("QualifiedName"),
-                gb.Rule("Expression"),
-                gb.Rule("NamedOptionValue"),
-                gb.Rule("CreateTableKeyColumnList"));
+            MsSqlExtensionsGrammar.BuildBulkInsertGrammar(gb);
 
-            if (grammarContext.HasFeature(MsSqlDialectFeatures.GraphExtensions))
+            if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
-                MsSqlExtensionsGrammar.BuildGraphGrammar(
-                    gb,
-                    gb.Rule("MatchGraphPattern"),
-                    extensionPoints.MatchGraphPath,
-                    extensionPoints.MatchGraphStep,
-                    extensionPoints.MatchGraphStepChain,
-                    extensionPoints.MatchGraphShortestPath,
-                    extensionPoints.MatchGraphShortestPathBody,
-                    gb.Rule("StrictIdentifierTerm"),
-                    grammarContext.NumberTerminal);
+                MsSqlExtensionsGrammar.BuildGraphGrammar(gb, context.NumberTerminal);
             }
 
-            if (grammarContext.HasFeature(MsSqlDialectFeatures.SynapseExtensions))
+            if (context.HasFeature(MsSqlDialectFeatures.SynapseExtensions))
             {
-                MsSqlExtensionsGrammar.BuildSynapseGrammar(
-                    gb,
-                    gb.Rule("FunctionCall"),
-                    extensionPoints.PredictArgList,
-                    extensionPoints.PredictArg,
-                    gb.Rule("StrictIdentifierTerm"),
-                    gb.Rule("Expression"));
+                MsSqlExtensionsGrammar.BuildSynapseGrammar(gb);
             }
 
-            MsSqlExtensionsGrammar.BuildSecurityPolicyGrammar(
-                gb,
-                extensionPoints.CreateSecurityPolicyStatement,
-                extensionPoints.AlterSecurityPolicyStatement,
-                extensionPoints.SecurityPolicyClauseList,
-                extensionPoints.SecurityPolicyClause,
-                extensionPoints.SecurityPolicyOptionList,
-                extensionPoints.SecurityPolicyOption,
-                extensionPoints.SecurityPolicyOptionName,
-                gb.Rule("FunctionCall"),
-                gb.Rule("QualifiedName"));
+            MsSqlExtensionsGrammar.BuildSecurityPolicyGrammar(gb);
 
-            if (grammarContext.HasFeature(MsSqlDialectFeatures.ExternalObjects))
+            if (context.HasFeature(MsSqlDialectFeatures.ExternalObjects))
             {
-                MsSqlExtensionsGrammar.BuildExternalObjectGrammar(
-                    gb,
-                    extensionPoints.CreateExternalTableStatement,
-                    extensionPoints.ExternalTableOptionList,
-                    extensionPoints.CreateExternalDataSourceStatement,
-                    extensionPoints.ExternalDataSourceOptionList,
-                    gb.Rule("QualifiedName"),
-                    gb.Rule("StrictIdentifierTerm"),
-                    extensionPoints.CreateTableElementList,
-                    gb.Rule("NamedOptionValue"));
+                MsSqlExtensionsGrammar.BuildExternalObjectGrammar(gb);
             }
         }
     }

@@ -11,11 +11,11 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         public abstract MsSqlDialectFeatures NormalizeFeatures(MsSqlDialectFeatures dialectFeatures);
 
-        public abstract IReadOnlyCollection<object> CreateLeadingWithStatementAlternatives(SqlDialectGrammarModuleContext context);
+        public abstract IReadOnlyCollection<object> CreateLeadingWithStatementAlternatives();
 
-        public abstract void RegisterStatements(MsSqlStatementRegistry statementRegistry, SqlDialectGrammarModuleContext context);
+        public abstract void RegisterStatements(MsSqlStatementRegistry statementRegistry, MsSqlGrammarContext context);
 
-        public abstract void Apply(SqlDialectGrammarModuleContext context);
+        public abstract void Apply(MsSqlGrammarContext context);
     }
 
     internal static class SqlDialectGrammarModules

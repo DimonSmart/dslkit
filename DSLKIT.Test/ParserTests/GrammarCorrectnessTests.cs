@@ -1,6 +1,7 @@
 using static DSLKIT.Terminals.GrammarPatterns;
 using System.Linq;
 using DSLKIT.Lexer;
+using DSLKIT.NonTerminals;
 using DSLKIT.Parser;
 using DSLKIT.SpecialTerms;
 using DSLKIT.Terminals;
@@ -127,6 +128,21 @@ public class GrammarCorrectnessTests
         gb.Rule("List").CanBe(SeparatedBy(separator, "x"));
         separator.CanBe(Optional(","));
         Assert.Throws<System.InvalidOperationException>(() => gb.BuildGrammar("List"));
+    }
+
+    [Fact]
+    public void SharedSymbolsDoNotShareGrammarDefinitions()
+    {
+        var root = new NonTerminal("Root");
+        var first = new GrammarBuilder();
+        var second = new GrammarBuilder();
+        first.Rule(root).CanBe("x");
+        second.Rule(root).CanBe("y");
+
+        Assert.True(Parses(first.BuildGrammar(root), "x"));
+        Assert.True(Parses(second.BuildGrammar(root), "y"));
+        Assert.Single(first.BuildGrammar(root).Productions);
+        Assert.Single(second.BuildGrammar(root).Productions);
     }
 
     private static bool Parses(Grammar grammar, string source) => Parse(grammar, source).IsSuccess;

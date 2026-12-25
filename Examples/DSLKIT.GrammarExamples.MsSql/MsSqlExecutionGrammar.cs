@@ -1,3 +1,4 @@
+using static DSLKIT.GrammarExamples.MsSql.SqlRules;
 using static DSLKIT.Terminals.GrammarPatterns;
 
 namespace DSLKIT.GrammarExamples.MsSql
@@ -8,99 +9,78 @@ namespace DSLKIT.GrammarExamples.MsSql
             MsSqlGrammarContext context)
         {
             var gb = context.Gb;
-            var executeStatement = gb.Rule("ExecuteStatement");
-            var executeModuleCall = gb.Rule("ExecuteModuleCall");
-            var executeModuleCallCore = gb.Rule("ExecuteModuleCallCore");
-            var executeWithOptions = gb.Rule("ExecuteWithOptions");
-            var executeDynamicCall = gb.Rule("ExecuteDynamicCall");
-            var executeAsContext = gb.Rule("ExecuteAsContext");
-            var executeAtClause = gb.Rule("ExecuteAtClause");
-            var executeReturnAssignment = gb.Rule("ExecuteReturnAssignment");
-            var executeModuleTarget = gb.Rule("ExecuteModuleTarget");
-            var executeArgList = gb.Rule("ExecuteArgList");
-            var executeArg = gb.Rule("ExecuteArg");
-            var executeArgNamePrefix = gb.Rule("ExecuteArgNamePrefix");
-            var executeArgValue = gb.Rule("ExecuteArgValue");
-            var executeOptionList = gb.Rule("ExecuteOptionList");
-            var executeOption = gb.Rule("ExecuteOption");
-            var executeResultSetsDefList = gb.Rule("ExecuteResultSetsDefList");
-            var executeResultSetsDef = gb.Rule("ExecuteResultSetsDef");
-            var executeColumnDefList = gb.Rule("ExecuteColumnDefList");
-            var executeColumnDef = gb.Rule("ExecuteColumnDef");
-            var executeNullability = gb.Rule("ExecuteNullability");
-            var executeLinkedArgList = gb.Rule("ExecuteLinkedArgList");
-            var executeLinkedArg = gb.Rule("ExecuteLinkedArg");
-            var useStatement = gb.Rule("UseStatement");
-            var expression = gb.Rule("Expression");
-            var qualifiedName = gb.Rule("QualifiedName");
-            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
-            var typeSpec = gb.Rule("TypeSpec");
-            var unicodeStringLiteral = gb.Rule("UnicodeStringLiteral");
-            var variableReference = gb.Rule("VariableReference");
-            var stringLiteral = context.StringLiteralTerminal;
-            var executeIdentifierTerm = gb.Rule("ExecuteIdentifierTerm");
 
-            executeIdentifierTerm
-                .CanBe(strictIdentifierTerm)
+            var stringLiteral = context.StringLiteralTerminal;
+
+            gb.Rule(ExecuteIdentifierTerm)
+                .CanBe(StrictIdentifierTerm)
                 .OneOf("NAME");
 
-            executeStatement
-                .CanBe("EXEC", executeModuleCall)
-                .Or("EXECUTE", executeModuleCall)
-                .Or("EXEC", executeDynamicCall)
-                .Or("EXECUTE", executeDynamicCall)
-                .Or("EXEC", executeAsContext)
-                .Or("EXECUTE", executeAsContext);
+            gb.Rule(ExecuteStatement)
+                .CanBe("EXEC", ExecuteModuleCall)
+                .Or("EXECUTE", ExecuteModuleCall)
+                .Or("EXEC", ExecuteDynamicCall)
+                .Or("EXECUTE", ExecuteDynamicCall)
+                .Or("EXEC", ExecuteAsContext)
+                .Or("EXECUTE", ExecuteAsContext);
 
-            executeModuleCall.CanBe(executeModuleCallCore, Optional(executeWithOptions));
-            executeModuleCallCore.CanBe(Optional(executeReturnAssignment), executeModuleTarget);
-            executeModuleCallCore.CanBe(Optional(executeReturnAssignment), executeModuleTarget, executeArgList);
-            executeReturnAssignment.CanBe(variableReference, "=");
-            executeModuleTarget.CanBe(qualifiedName);
-            executeModuleTarget.CanBe(variableReference);
+            gb.Rule(ExecuteModuleCall).CanBe(ExecuteModuleCallCore, Optional(ExecuteWithOptions));
+            gb.Rule(ExecuteModuleCallCore)
+                .CanBe(Optional(ExecuteReturnAssignment), ExecuteModuleTarget)
+                .Or(Optional(ExecuteReturnAssignment), ExecuteModuleTarget, ExecuteArgList);
+            gb.Rule(ExecuteReturnAssignment).CanBe(VariableReference, "=");
+            gb.Rule(ExecuteModuleTarget)
+                .CanBe(QualifiedName)
+                .Or(VariableReference);
 
-            executeArgList.Repeat(SeparatedBy(",", executeArg));
-            executeArg.CanBe(Optional(executeArgNamePrefix), executeArgValue);
-            executeArgNamePrefix.CanBe(variableReference, "=");
-            executeArgValue.CanBe(expression);
-            executeArgValue.CanBe(variableReference, Choice("OUTPUT", "OUT"));
+            gb.Rule(ExecuteArgList).Repeat(SeparatedBy(",", ExecuteArg));
+            gb.Rule(ExecuteArg).CanBe(Optional(ExecuteArgNamePrefix), ExecuteArgValue);
+            gb.Rule(ExecuteArgNamePrefix).CanBe(VariableReference, "=");
+            gb.Rule(ExecuteArgValue)
+                .CanBe(Expression)
+                .Or(VariableReference, Choice("OUTPUT", "OUT"));
 
-            executeWithOptions.CanBe("WITH", executeOptionList);
-            executeOptionList.Repeat(SeparatedBy(",", executeOption));
-            executeOption
+            gb.Rule(ExecuteWithOptions).CanBe("WITH", ExecuteOptionList);
+            gb.Rule(ExecuteOptionList).Repeat(SeparatedBy(",", ExecuteOption));
+            gb.Rule(ExecuteOption)
                 .CanBe("RECOMPILE")
                 .Or("RESULT", "SETS", "UNDEFINED")
                 .Or("RESULT", "SETS", "NONE")
-                .Or("RESULT", "SETS", "(", executeResultSetsDefList, ")");
-            executeResultSetsDefList.Repeat(SeparatedBy(",", executeResultSetsDef));
-            executeResultSetsDef.CanBe("(", executeColumnDefList, ")");
-            executeResultSetsDef.CanBe("AS", Choice("OBJECT", "TYPE"), qualifiedName);
-            executeResultSetsDef.CanBe("AS", "FOR", "XML");
-            executeColumnDefList.Repeat(SeparatedBy(",", executeColumnDef));
-            executeColumnDef.CanBe(executeIdentifierTerm, typeSpec, Optional("COLLATE", strictIdentifierTerm));
-            executeColumnDef.CanBe(executeIdentifierTerm, typeSpec, Optional("COLLATE", strictIdentifierTerm), executeNullability);
-            executeNullability
+                .Or("RESULT", "SETS", "(", ExecuteResultSetsDefList, ")");
+            gb.Rule(ExecuteResultSetsDefList).Repeat(SeparatedBy(",", ExecuteResultSetsDef));
+            gb.Rule(ExecuteResultSetsDef)
+                .CanBe("(", ExecuteColumnDefList, ")")
+                .Or("AS", Choice("OBJECT", "TYPE"), QualifiedName)
+                .Or("AS", "FOR", "XML");
+            gb.Rule(ExecuteColumnDefList).Repeat(SeparatedBy(",", ExecuteColumnDef));
+            gb.Rule(ExecuteColumnDef)
+                .CanBe(ExecuteIdentifierTerm, TypeSpec, Optional("COLLATE", StrictIdentifierTerm))
+                .Or(ExecuteIdentifierTerm, TypeSpec, Optional("COLLATE", StrictIdentifierTerm), ExecuteNullability);
+            gb.Rule(ExecuteNullability)
                 .CanBe("NULL")
                 .Or("NOT", "NULL");
 
-            executeDynamicCall.CanBe("(", expression, ")", Optional(executeAsContext));
-            executeDynamicCall.CanBe("(", expression, ")", Optional(executeAsContext), executeAtClause);
-            executeDynamicCall.CanBe("(", expression, executeLinkedArgList, ")", Optional(executeAsContext));
-            executeDynamicCall.CanBe("(", expression, executeLinkedArgList, ")", Optional(executeAsContext), executeAtClause);
-            executeLinkedArgList.CanBe(",", executeLinkedArg);
-            executeLinkedArgList.CanBe(executeLinkedArgList, ",", executeLinkedArg);
-            executeLinkedArg.CanBe(expression);
-            executeLinkedArg.CanBe(variableReference, Choice("OUTPUT", "OUT"));
-            executeAsContext
+            gb.Rule(ExecuteDynamicCall)
+                .CanBe("(", Expression, ")", Optional(ExecuteAsContext))
+                .Or("(", Expression, ")", Optional(ExecuteAsContext), ExecuteAtClause)
+                .Or("(", Expression, ExecuteLinkedArgList, ")", Optional(ExecuteAsContext))
+                .Or("(", Expression, ExecuteLinkedArgList, ")", Optional(ExecuteAsContext), ExecuteAtClause);
+            gb.Rule(ExecuteLinkedArgList)
+                .CanBe(",", ExecuteLinkedArg)
+                .Or(ExecuteLinkedArgList, ",", ExecuteLinkedArg);
+            gb.Rule(ExecuteLinkedArg)
+                .CanBe(Expression)
+                .Or(VariableReference, Choice("OUTPUT", "OUT"));
+            gb.Rule(ExecuteAsContext)
                 .CanBe("AS", "LOGIN", "=", stringLiteral)
                 .Or("AS", "USER", "=", stringLiteral)
-                .Or("AS", "LOGIN", "=", unicodeStringLiteral)
-                .Or("AS", "USER", "=", unicodeStringLiteral)
-                .Or("AS", "LOGIN", "=", strictIdentifierTerm)
-                .Or("AS", "USER", "=", strictIdentifierTerm);
-            executeAtClause.CanBe("AT", Optional("DATA_SOURCE"), executeIdentifierTerm);
+                .Or("AS", "LOGIN", "=", UnicodeStringLiteral)
+                .Or("AS", "USER", "=", UnicodeStringLiteral)
+                .Or("AS", "LOGIN", "=", StrictIdentifierTerm)
+                .Or("AS", "USER", "=", StrictIdentifierTerm);
+            gb.Rule(ExecuteAtClause).CanBe("AT", Optional("DATA_SOURCE"), ExecuteIdentifierTerm);
 
-            useStatement.CanBe("USE", strictIdentifierTerm);
+            gb.Rule(UseStatement).CanBe("USE", StrictIdentifierTerm);
         }
     }
 }

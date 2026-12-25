@@ -70,6 +70,15 @@ var grammar = gb.BuildGrammar(select);
 - `BuildGrammar(rule)` accepts any authored rule, including recursive rules and
   rules with an empty alternative. The augmented start rule is internal.
 
+For larger grammars, reusable immutable `NonTerminal` symbols allow modules to
+refer to rules without repeated string names. See the SQL example's
+`SqlRules` catalog:
+
+```csharp
+gb.Rule(OrderItem).CanBe(Expression, Optional(Choice("ASC", "DESC")));
+gb.Rule(OrderItemList).Repeat(SeparatedBy(",", OrderItem));
+```
+
 ## Build And Test
 
 ```powershell

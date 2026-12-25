@@ -1,3 +1,4 @@
+using static DSLKIT.GrammarExamples.MsSql.SqlRules;
 using static DSLKIT.Terminals.GrammarPatterns;
 namespace DSLKIT.GrammarExamples.MsSql
 {
@@ -8,333 +9,263 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             var gb = context.Gb;
 
-            var expression = gb.Rule("Expression");
-            var contextualIdentifierTerm = gb.Rule("ContextualIdentifierTerm");
-            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
-            var strictQualifiedName = gb.Rule("StrictQualifiedName");
-            var qualifiedName = gb.Rule("QualifiedName");
-            var searchCondition = gb.Rule("SearchCondition");
-            var typeSpec = gb.Rule("TypeSpec");
-            var namedOptionValue = gb.Rule("NamedOptionValue");
-            var createTableKeyColumnList = gb.Rule("CreateTableKeyColumnList");
-            var indexOptionList = gb.Rule("IndexOptionList");
-            var indexOnOffValue = gb.Rule("IndexOnOffValue");
             var forSystemTimeStart = context.ForSystemTimeStartTerminal;
 
-            var createTableFileTableClause = gb.Rule("CreateTableFileTableClause");
-            var createTableStatement = gb.Rule("CreateTableStatement");
-            var createIndexFileStreamClause = gb.Rule("CreateIndexFileStreamClause");
-            var createTableOptions = gb.Rule("CreateTableOptions");
-            var createTableElementList = gb.Rule("CreateTableElementList");
-            var createTableTailClauseList = gb.Rule("CreateTableTailClauseList");
-            var createTableTailClause = gb.Rule("CreateTableTailClause");
-            var createTablePeriodClause = gb.Rule("CreateTablePeriodClause");
-            var createTableOnClause = gb.Rule("CreateTableOnClause");
-            var createTableTextImageClause = gb.Rule("CreateTableTextImageClause");
-            var createTableElement = gb.Rule("CreateTableElement");
-            var createTableColumnDefinition = gb.Rule("CreateTableColumnDefinition");
-            var createTableComputedColumn = gb.Rule("CreateTableComputedColumn");
-            var createTableColumnSet = gb.Rule("CreateTableColumnSet");
-            var createTableConstraint = gb.Rule("CreateTableConstraint");
-            var createTableTableIndex = gb.Rule("CreateTableTableIndex");
-            var createTableColumnOptionList = gb.Rule("CreateTableColumnOptionList");
-            var createTableColumnOption = gb.Rule("CreateTableColumnOption");
-            var maskingOptionList = gb.Rule("MaskingOptionList");
-            var encryptionOptionList = gb.Rule("EncryptionOptionList");
-            var createTableColumnConstraintBody = gb.Rule("CreateTableColumnConstraintBody");
-            var createTableTableConstraintBody = gb.Rule("CreateTableTableConstraintBody");
-            var createTableColumnKeyClusterType = gb.Rule("CreateTableColumnKeyClusterType");
-            var createTableConstraintClusterType = gb.Rule("CreateTableConstraintClusterType");
-            var createTableClusterType = gb.Rule("CreateTableClusterType");
-            var createTableKeyColumn = gb.Rule("CreateTableKeyColumn");
-            var createIndexWithClause = gb.Rule("CreateIndexWithClause");
-            var createTableOptionList = gb.Rule("CreateTableOptionList");
-            var createTableOption = gb.Rule("CreateTableOption");
-            var createTableDurabilityMode = gb.Rule("CreateTableDurabilityMode");
-            var alterTableStatement = gb.Rule("AlterTableStatement");
-            var alterTableAction = gb.Rule("AlterTableAction");
-            var alterTableAddItemList = gb.Rule("AlterTableAddItemList");
-            var alterTableAddItem = gb.Rule("AlterTableAddItem");
-            var alterTableAlterColumnAction = gb.Rule("AlterTableAlterColumnAction");
-            var alterTableColumnOptionList = gb.Rule("AlterTableColumnOptionList");
-            var alterTableColumnOption = gb.Rule("AlterTableColumnOption");
-            var alterTableDropItemList = gb.Rule("AlterTableDropItemList");
-            var alterTableDropItem = gb.Rule("AlterTableDropItem");
-            var alterTableCheckMode = gb.Rule("AlterTableCheckMode");
-            var alterTableConstraintTarget = gb.Rule("AlterTableConstraintTarget");
-            var alterTableTriggerTarget = gb.Rule("AlterTableTriggerTarget");
-            var createKeyListIndexHead = gb.Rule("CreateKeyListIndexHead");
-            var createKeylessIndexHead = gb.Rule("CreateKeylessIndexHead");
-            var createIndexStatement = gb.Rule("CreateIndexStatement");
-            var createIndexKeyList = gb.Rule("CreateIndexKeyList");
-            var createIndexKeyItem = gb.Rule("CreateIndexKeyItem");
-            var createIndexTailClauseList = gb.Rule("CreateIndexTailClauseList");
-            var createIndexTailClause = gb.Rule("CreateIndexTailClause");
-            var createIndexIncludeClause = gb.Rule("CreateIndexIncludeClause");
-            var createIndexIncludeList = gb.Rule("CreateIndexIncludeList");
-            var createIndexWhereClause = gb.Rule("CreateIndexWhereClause");
-            var createIndexStorageClause = gb.Rule("CreateIndexStorageClause");
-            var indexStorageTarget = gb.Rule("IndexStorageTarget");
-            var indexFileStreamTarget = gb.Rule("IndexFileStreamTarget");
-            var indexOption = gb.Rule("IndexOption");
-            var indexOptionName = gb.Rule("IndexOptionName");
-            var indexOptionValue = gb.Rule("IndexOptionValue");
-            var indexPartitionList = gb.Rule("IndexPartitionList");
-            var indexPartitionItem = gb.Rule("IndexPartitionItem");
-            var alterIndexStatement = gb.Rule("AlterIndexStatement");
-            var alterIndexTarget = gb.Rule("AlterIndexTarget");
-            var alterIndexAction = gb.Rule("AlterIndexAction");
-            var alterIndexRebuildSpec = gb.Rule("AlterIndexRebuildSpec");
-            var alterIndexReorganizeSpec = gb.Rule("AlterIndexReorganizeSpec");
-            var alterIndexResumeSpec = gb.Rule("AlterIndexResumeSpec");
-            var alterIndexPartitionSelector = gb.Rule("AlterIndexPartitionSelector");
-            var createTablePeriodClauseOpt = gb.Rule("CreateTablePeriodClauseOpt");
-            var createTableOptionsOpt = gb.Rule("CreateTableOptionsOpt");
-            var createTableOnClauseOpt = gb.Rule("CreateTableOnClauseOpt");
-            var createTableTextImageClauseOpt = gb.Rule("CreateTableTextImageClauseOpt");
-            var createTableFileStreamClauseOpt = gb.Rule("CreateTableFileStreamClauseOpt");
-            var createIndexIncludeClauseOpt = gb.Rule("CreateIndexIncludeClauseOpt");
-            var createIndexWhereClauseOpt = gb.Rule("CreateIndexWhereClauseOpt");
-            var createIndexWithClauseOpt = gb.Rule("CreateIndexWithClauseOpt");
-            var createIndexStorageClauseOpt = gb.Rule("CreateIndexStorageClauseOpt");
-            var createIndexFileStreamClauseOpt = gb.Rule("CreateIndexFileStreamClauseOpt");
-            var schemaDdlIdentifierTerm = gb.Rule("SchemaDdlIdentifierTerm");
-            var schemaDdlIdentifierList = gb.Rule("SchemaDdlIdentifierList");
-
-            schemaDdlIdentifierTerm
-                .CanBe(strictIdentifierTerm)
+            gb.Rule(SchemaDdlIdentifierTerm)
+                .CanBe(StrictIdentifierTerm)
                 .OneOf("NAME");
-            schemaDdlIdentifierList.Repeat(SeparatedBy(",", schemaDdlIdentifierTerm));
+            gb.Rule(SchemaDdlIdentifierList).Repeat(SeparatedBy(",", SchemaDdlIdentifierTerm));
 
-            createTableFileTableClause.CanBe("AS", "FILETABLE");
-            createTableStatement.CanBe("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")");
-            createTableStatement.CanBe("CREATE", "TABLE", qualifiedName, createTableFileTableClause, Optional(createIndexFileStreamClause));
-            createTableStatement.CanBe(
-                "CREATE", "TABLE", qualifiedName, createTableFileTableClause, Optional(createIndexFileStreamClause),
-                createTableOptions);
-            createTableStatement.CanBe("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", createTableTailClauseList);
+            gb.Rule(CreateTableFileTableClause).CanBe("AS", "FILETABLE");
+            gb.Rule(CreateTableStatement)
+                .CanBe("CREATE", "TABLE", QualifiedName, "(", CreateTableElementList, ")")
+                .Or("CREATE", "TABLE", QualifiedName, CreateTableFileTableClause, Optional(CreateIndexFileStreamClause))
+                .Or(
+                    "CREATE", "TABLE", QualifiedName, CreateTableFileTableClause, Optional(CreateIndexFileStreamClause),
+                    CreateTableOptions)
+                .Or("CREATE", "TABLE", QualifiedName, "(", CreateTableElementList, ")", CreateTableTailClauseList);
             if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
-                createTableStatement.CanBe("CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", "AS", Choice("EDGE", "NODE"));
-                createTableStatement.CanBe(
-                    "CREATE", "TABLE", qualifiedName, "(", createTableElementList, ")", createTableTailClauseList, "AS",
-                    Choice("EDGE", "NODE"));
+                gb.Rule(CreateTableStatement)
+                    .CanBe("CREATE", "TABLE", QualifiedName, "(", CreateTableElementList, ")", "AS", Choice("EDGE", "NODE"))
+                    .Or(
+                        "CREATE", "TABLE", QualifiedName, "(", CreateTableElementList, ")", CreateTableTailClauseList, "AS",
+                        Choice("EDGE", "NODE"));
             }
 
-            createTableTailClauseList.CanBe(
-                createTablePeriodClause,
-                createTableOptionsOpt,
-                createTableOnClauseOpt,
-                createTableTextImageClauseOpt,
-                createTableFileStreamClauseOpt);
-            createTableTailClauseList.CanBe(
-                createTableOptions,
-                createTableOnClauseOpt,
-                createTableTextImageClauseOpt,
-                createTableFileStreamClauseOpt);
-            createTableTailClauseList.CanBe(
-                createTableOnClause,
-                createTableTextImageClauseOpt,
-                createTableFileStreamClauseOpt);
-            createTableTailClauseList.CanBe(createTableTextImageClause, createTableFileStreamClauseOpt);
-            createTableTailClauseList.CanBe(createIndexFileStreamClause);
-            createTablePeriodClauseOpt.CanBe(Optional(createTablePeriodClause));
-            createTableOptionsOpt.CanBe(Optional(createTableOptions));
-            createTableOnClauseOpt.CanBe(Optional(createTableOnClause));
-            createTableTextImageClauseOpt.CanBe(Optional(createTableTextImageClause));
-            createTableFileStreamClauseOpt.CanBe(Optional(createIndexFileStreamClause));
+            gb.Rule(CreateTableTailClauseList)
+                .CanBe(
+                    CreateTablePeriodClause,
+                    CreateTableOptionsOpt,
+                    CreateTableOnClauseOpt,
+                    CreateTableTextImageClauseOpt,
+                    CreateTableFileStreamClauseOpt)
+                .Or(
+                    CreateTableOptions,
+                    CreateTableOnClauseOpt,
+                    CreateTableTextImageClauseOpt,
+                    CreateTableFileStreamClauseOpt)
+                .Or(
+                    CreateTableOnClause,
+                    CreateTableTextImageClauseOpt,
+                    CreateTableFileStreamClauseOpt)
+                .Or(CreateTableTextImageClause, CreateTableFileStreamClauseOpt)
+                .Or(CreateIndexFileStreamClause);
+            gb.Rule(CreateTablePeriodClauseOpt).CanBe(Optional(CreateTablePeriodClause));
+            gb.Rule(CreateTableOptionsOpt).CanBe(Optional(CreateTableOptions));
+            gb.Rule(CreateTableOnClauseOpt).CanBe(Optional(CreateTableOnClause));
+            gb.Rule(CreateTableTextImageClauseOpt).CanBe(Optional(CreateTableTextImageClause));
+            gb.Rule(CreateTableFileStreamClauseOpt).CanBe(Optional(CreateIndexFileStreamClause));
 
-            createTableElementList.Repeat(SeparatedBy(",", createTableElement));
-            createTableElement.CanBe(createTableColumnDefinition);
-            createTableElement.CanBe(createTableComputedColumn);
-            createTableElement.CanBe(createTableColumnSet);
-            createTableElement.CanBe(createTableConstraint);
-            createTableElement.CanBe(createTableTableIndex);
+            gb.Rule(CreateTableElementList).Repeat(SeparatedBy(",", CreateTableElement));
+            gb.Rule(CreateTableElement)
+                .CanBe(CreateTableColumnDefinition)
+                .Or(CreateTableComputedColumn)
+                .Or(CreateTableColumnSet)
+                .Or(CreateTableConstraint)
+                .Or(CreateTableTableIndex);
 
-            createTableColumnDefinition.CanBe(schemaDdlIdentifierTerm, typeSpec, Optional(createTableColumnOptionList));
-            createTableColumnOptionList.Repeat(OneOrMore(createTableColumnOption));
-            createTableColumnOption.CanBe(Optional("NOT"), "NULL");
-            createTableColumnOption.CanBe("PRIMARY", "KEY");
-            createTableColumnOption.OneOf("UNIQUE", "SPARSE", "PERSISTED", "ROWGUIDCOL", "COLUMN_SET");
-            createTableColumnOption.CanBe("FOR", "ALL_SPARSE_COLUMNS");
-            createTableColumnOption.CanBe("FILESTREAM");
-            createTableColumnOption.CanBe("DEFAULT", expression);
-            createTableColumnOption.CanBe("IDENTITY", Optional("(", expression, ",", expression, ")"));
-            createTableColumnOption.CanBe("COLLATE", strictIdentifierTerm);
-            createTableColumnOption.CanBe(
-                "GENERATED", "ALWAYS", "AS",
-                Choice("ROW", "TRANSACTION_ID", "SEQUENCE_NUMBER"),
-                Choice("START", "END"),
-                Optional("HIDDEN"));
-            createTableColumnOption.CanBe("MASKED", "WITH", "(", maskingOptionList, ")");
-            createTableColumnOption.CanBe("ENCRYPTED", "WITH", "(", encryptionOptionList, ")");
-            createTableColumnOption.CanBe("NOT", "FOR", "REPLICATION");
-            createTableColumnOption.CanBe("CHECK", "(", searchCondition, ")");
-            createTableColumnOption.CanBe("REFERENCES", qualifiedName, Optional("(", schemaDdlIdentifierList, ")"));
-            createTableColumnOption.CanBe("CONSTRAINT", schemaDdlIdentifierTerm, createTableColumnConstraintBody);
+            gb.Rule(CreateTableColumnDefinition).CanBe(SchemaDdlIdentifierTerm, TypeSpec, Optional(CreateTableColumnOptionList));
+            gb.Rule(CreateTableColumnOptionList).Repeat(OneOrMore(CreateTableColumnOption));
+            gb.Rule(CreateTableColumnOption)
+                .CanBe(Optional("NOT"), "NULL")
+                .Or("PRIMARY", "KEY");
+            gb.Rule(CreateTableColumnOption).OneOf("UNIQUE", "SPARSE", "PERSISTED", "ROWGUIDCOL", "COLUMN_SET");
+            gb.Rule(CreateTableColumnOption)
+                .CanBe("FOR", "ALL_SPARSE_COLUMNS")
+                .Or("FILESTREAM")
+                .Or("DEFAULT", Expression)
+                .Or("IDENTITY", Optional("(", Expression, ",", Expression, ")"))
+                .Or("COLLATE", StrictIdentifierTerm)
+                .Or(
+                    "GENERATED", "ALWAYS", "AS",
+                    Choice("ROW", "TRANSACTION_ID", "SEQUENCE_NUMBER"),
+                    Choice("START", "END"),
+                    Optional("HIDDEN"))
+                .Or("MASKED", "WITH", "(", MaskingOptionList, ")")
+                .Or("ENCRYPTED", "WITH", "(", EncryptionOptionList, ")")
+                .Or("NOT", "FOR", "REPLICATION")
+                .Or("CHECK", "(", SearchCondition, ")")
+                .Or("REFERENCES", QualifiedName, Optional("(", SchemaDdlIdentifierList, ")"))
+                .Or("CONSTRAINT", SchemaDdlIdentifierTerm, CreateTableColumnConstraintBody);
 
-            createTableComputedColumn.CanBe(schemaDdlIdentifierTerm, "AS", expression, Optional(createTableColumnOptionList));
+            gb.Rule(CreateTableComputedColumn).CanBe(SchemaDdlIdentifierTerm, "AS", Expression, Optional(CreateTableColumnOptionList));
 
-            createTableColumnSet.CanBe(schemaDdlIdentifierTerm, typeSpec, "COLUMN_SET", "FOR", "ALL_SPARSE_COLUMNS");
+            gb.Rule(CreateTableColumnSet).CanBe(SchemaDdlIdentifierTerm, TypeSpec, "COLUMN_SET", "FOR", "ALL_SPARSE_COLUMNS");
 
-            createTableConstraint.CanBe(Optional("CONSTRAINT", schemaDdlIdentifierTerm), createTableTableConstraintBody);
+            gb.Rule(CreateTableConstraint).CanBe(Optional("CONSTRAINT", SchemaDdlIdentifierTerm), CreateTableTableConstraintBody);
 
-            createTableColumnConstraintBody.CanBe("PRIMARY", "KEY", Optional(createTableColumnKeyClusterType));
-            createTableColumnConstraintBody.CanBe("UNIQUE", Optional(createTableColumnKeyClusterType));
-            createTableColumnConstraintBody.CanBe("CHECK", "(", searchCondition, ")");
-            createTableColumnConstraintBody.CanBe(
-                "FOREIGN", "KEY", "REFERENCES", qualifiedName, Optional("(", schemaDdlIdentifierList, ")"));
-            createTableColumnConstraintBody.CanBe("REFERENCES", qualifiedName, Optional("(", schemaDdlIdentifierList, ")"));
-            createTableColumnConstraintBody.CanBe("DEFAULT", expression);
+            gb.Rule(CreateTableColumnConstraintBody)
+                .CanBe("PRIMARY", "KEY", Optional(CreateTableColumnKeyClusterType))
+                .Or("UNIQUE", Optional(CreateTableColumnKeyClusterType))
+                .Or("CHECK", "(", SearchCondition, ")")
+                .Or(
+                    "FOREIGN", "KEY", "REFERENCES", QualifiedName, Optional("(", SchemaDdlIdentifierList, ")"))
+                .Or("REFERENCES", QualifiedName, Optional("(", SchemaDdlIdentifierList, ")"))
+                .Or("DEFAULT", Expression);
 
-            createTableTableConstraintBody.CanBe("PRIMARY", "KEY", Optional("NONCLUSTERED", "HASH"), "(", createTableKeyColumnList, ")");
-            createTableTableConstraintBody.CanBe("PRIMARY", "KEY", "NONCLUSTERED", "HASH", "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")");
-            createTableTableConstraintBody.CanBe(
-                "PRIMARY", "KEY", createTableConstraintClusterType, "(", createTableKeyColumnList, ")",
-                Optional("ON", indexStorageTarget));
-            createTableTableConstraintBody.CanBe(
-                "PRIMARY", "KEY", Optional(createTableConstraintClusterType), "(", createTableKeyColumnList, ")",
-                "WITH", "(", indexOptionList, ")");
-            createTableTableConstraintBody.CanBe("PRIMARY", "KEY", createTableConstraintClusterType, "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")", "ON", indexStorageTarget);
-            createTableTableConstraintBody.CanBe("UNIQUE", Optional(createTableConstraintClusterType), "(", createTableKeyColumnList, ")");
-            createTableTableConstraintBody.CanBe(
-                "UNIQUE", Optional(createTableConstraintClusterType), "(", createTableKeyColumnList, ")", "WITH",
-                "(", indexOptionList, ")");
-            createTableTableConstraintBody.CanBe("UNIQUE", createTableConstraintClusterType, "(", createTableKeyColumnList, ")", "WITH", "(", indexOptionList, ")", "ON", indexStorageTarget);
-            createTableTableConstraintBody.CanBe("CHECK", "(", searchCondition, ")");
-            createTableTableConstraintBody.CanBe(
-                "FOREIGN", "KEY", "(", schemaDdlIdentifierList, ")", "REFERENCES", qualifiedName,
-                Optional("(", schemaDdlIdentifierList, ")"));
-            createTableTableConstraintBody.CanBe("DEFAULT", expression, "FOR", schemaDdlIdentifierTerm);
-            createTableTableConstraintBody.CanBe("DEFAULT", "(", expression, ")", "FOR", schemaDdlIdentifierTerm);
+            gb.Rule(CreateTableTableConstraintBody)
+                .CanBe("PRIMARY", "KEY", Optional("NONCLUSTERED", "HASH"), "(", CreateTableKeyColumnList, ")")
+                .Or("PRIMARY", "KEY", "NONCLUSTERED", "HASH", "(", CreateTableKeyColumnList, ")", "WITH", "(", IndexOptionList, ")")
+                .Or(
+                    "PRIMARY", "KEY", CreateTableConstraintClusterType, "(", CreateTableKeyColumnList, ")",
+                    Optional("ON", IndexStorageTarget))
+                .Or(
+                    "PRIMARY", "KEY", Optional(CreateTableConstraintClusterType), "(", CreateTableKeyColumnList, ")",
+                    "WITH", "(", IndexOptionList, ")")
+                .Or("PRIMARY", "KEY", CreateTableConstraintClusterType, "(", CreateTableKeyColumnList, ")", "WITH", "(", IndexOptionList, ")", "ON", IndexStorageTarget)
+                .Or("UNIQUE", Optional(CreateTableConstraintClusterType), "(", CreateTableKeyColumnList, ")")
+                .Or(
+                    "UNIQUE", Optional(CreateTableConstraintClusterType), "(", CreateTableKeyColumnList, ")", "WITH",
+                    "(", IndexOptionList, ")")
+                .Or("UNIQUE", CreateTableConstraintClusterType, "(", CreateTableKeyColumnList, ")", "WITH", "(", IndexOptionList, ")", "ON", IndexStorageTarget)
+                .Or("CHECK", "(", SearchCondition, ")")
+                .Or(
+                    "FOREIGN", "KEY", "(", SchemaDdlIdentifierList, ")", "REFERENCES", QualifiedName,
+                    Optional("(", SchemaDdlIdentifierList, ")"))
+                .Or("DEFAULT", Expression, "FOR", SchemaDdlIdentifierTerm)
+                .Or("DEFAULT", "(", Expression, ")", "FOR", SchemaDdlIdentifierTerm);
 
-            createTableColumnKeyClusterType
+            gb.Rule(CreateTableColumnKeyClusterType)
                 .CanBe("CLUSTERED")
                 .Or("NONCLUSTERED");
 
-            createTableConstraintClusterType
+            gb.Rule(CreateTableConstraintClusterType)
                 .CanBe("NONCLUSTERED", "HASH")
                 .Or("CLUSTERED")
                 .Or("NONCLUSTERED");
 
-            createTableClusterType
+            gb.Rule(CreateTableClusterType)
                 .CanBe("NONCLUSTERED", "HASH")
                 .Or("CLUSTERED", "COLUMNSTORE")
                 .Or("NONCLUSTERED", "COLUMNSTORE")
                 .Or("CLUSTERED")
                 .Or("NONCLUSTERED");
 
-            createTableKeyColumnList.Repeat(SeparatedBy(",", createTableKeyColumn));
-            createTableKeyColumn.CanBe(schemaDdlIdentifierTerm, Optional("ASC"));
-            createTableKeyColumn.CanBe(schemaDdlIdentifierTerm, "DESC");
+            gb.Rule(CreateTableKeyColumnList).Repeat(SeparatedBy(",", CreateTableKeyColumn));
+            gb.Rule(CreateTableKeyColumn)
+                .CanBe(SchemaDdlIdentifierTerm, Optional("ASC"))
+                .Or(SchemaDdlIdentifierTerm, "DESC");
 
-            createTableTableIndex.CanBe(
-                "INDEX", schemaDdlIdentifierTerm, Optional("NONCLUSTERED", "HASH"), "(", createTableKeyColumnList,
-                ")");
-            createTableTableIndex.CanBe("INDEX", schemaDdlIdentifierTerm, createTableClusterType, "(", createTableKeyColumnList, ")");
-            createTableTableIndex.CanBe(
-                "INDEX", schemaDdlIdentifierTerm, Optional("NONCLUSTERED", "HASH"), "(", createTableKeyColumnList,
-                ")", createIndexWithClause);
-            createTableTableIndex.CanBe("INDEX", schemaDdlIdentifierTerm, createTableClusterType, "(", createTableKeyColumnList, ")", createIndexWithClause);
-            createTableTableIndex.CanBe("INDEX", schemaDdlIdentifierTerm, "CLUSTERED", "COLUMNSTORE", Optional(createIndexWithClause));
+            gb.Rule(CreateTableTableIndex)
+                .CanBe(
+                    "INDEX", SchemaDdlIdentifierTerm, Optional("NONCLUSTERED", "HASH"), "(", CreateTableKeyColumnList,
+                    ")")
+                .Or("INDEX", SchemaDdlIdentifierTerm, CreateTableClusterType, "(", CreateTableKeyColumnList, ")")
+                .Or(
+                    "INDEX", SchemaDdlIdentifierTerm, Optional("NONCLUSTERED", "HASH"), "(", CreateTableKeyColumnList,
+                    ")", CreateIndexWithClause)
+                .Or("INDEX", SchemaDdlIdentifierTerm, CreateTableClusterType, "(", CreateTableKeyColumnList, ")", CreateIndexWithClause)
+                .Or("INDEX", SchemaDdlIdentifierTerm, "CLUSTERED", "COLUMNSTORE", Optional(CreateIndexWithClause));
 
-            createTablePeriodClause.CanBe("PERIOD", forSystemTimeStart, "SYSTEM_TIME", "(", schemaDdlIdentifierTerm, ",", schemaDdlIdentifierTerm, ")");
-            createTableOptions.CanBe("WITH", "(", createTableOptionList, ")");
-            createTableOptionList.Repeat(SeparatedBy(",", createTableOption));
-            createTableOption.CanBe("MEMORY_OPTIMIZED", "=", indexOnOffValue);
-            createTableOption.CanBe("DURABILITY", "=", createTableDurabilityMode);
-            createTableOption.CanBe(Choice("FILETABLE_DIRECTORY", "FILETABLE_COLLATE_FILENAME"), "=", namedOptionValue);
-            createTableOption.CanBe("CLUSTERED", "COLUMNSTORE", "INDEX");
-            createTableDurabilityMode.OneOf("SCHEMA_AND_DATA", "SCHEMA_ONLY");
-            createTableOnClause.CanBe("ON", indexStorageTarget);
-            createTableTextImageClause.CanBe("TEXTIMAGE_ON", indexStorageTarget);
+            gb.Rule(CreateTablePeriodClause).CanBe("PERIOD", forSystemTimeStart, "SYSTEM_TIME", "(", SchemaDdlIdentifierTerm, ",", SchemaDdlIdentifierTerm, ")");
+            gb.Rule(CreateTableOptions).CanBe("WITH", "(", CreateTableOptionList, ")");
+            gb.Rule(CreateTableOptionList).Repeat(SeparatedBy(",", CreateTableOption));
+            gb.Rule(CreateTableOption)
+                .CanBe("MEMORY_OPTIMIZED", "=", IndexOnOffValue)
+                .Or("DURABILITY", "=", CreateTableDurabilityMode)
+                .Or(Choice("FILETABLE_DIRECTORY", "FILETABLE_COLLATE_FILENAME"), "=", NamedOptionValue)
+                .Or("CLUSTERED", "COLUMNSTORE", "INDEX");
+            gb.Rule(CreateTableDurabilityMode).OneOf("SCHEMA_AND_DATA", "SCHEMA_ONLY");
+            gb.Rule(CreateTableOnClause).CanBe("ON", IndexStorageTarget);
+            gb.Rule(CreateTableTextImageClause).CanBe("TEXTIMAGE_ON", IndexStorageTarget);
 
-            alterTableStatement.CanBe("ALTER", "TABLE", qualifiedName, alterTableAction);
-            alterTableAction.CanBe("ADD", alterTableAddItemList);
-            alterTableAction.CanBe("ALTER", "COLUMN", alterTableAlterColumnAction);
-            alterTableAction.CanBe("DROP", alterTableDropItemList);
-            alterTableAction.CanBe("WITH", alterTableCheckMode, "ADD", createTableConstraint);
-            alterTableAction.CanBe(alterTableCheckMode, "CONSTRAINT", alterTableConstraintTarget);
-            alterTableAction.CanBe(Choice("ENABLE", "DISABLE"), "TRIGGER", alterTableTriggerTarget);
-            alterTableAction.CanBe("ADD", createTablePeriodClause);
-            alterTableAction.CanBe("DROP", "PERIOD", forSystemTimeStart, "SYSTEM_TIME");
-            alterTableAction.CanBe("SET", "(", indexOptionList, ")");
-            alterTableAddItemList.Repeat(SeparatedBy(",", alterTableAddItem));
-            alterTableAddItem.CanBe(createTableColumnDefinition);
-            alterTableAddItem.CanBe(createTableConstraint);
-            alterTableAddItem.CanBe(createTableTableIndex);
-            alterTableAddItem.CanBe(createTableComputedColumn);
-            alterTableAlterColumnAction.CanBe(schemaDdlIdentifierTerm, typeSpec, Optional(alterTableColumnOptionList));
-            alterTableAlterColumnAction.CanBe(schemaDdlIdentifierTerm, Choice("ADD", "DROP"), alterTableColumnOptionList);
-            alterTableColumnOptionList.Repeat(OneOrMore(alterTableColumnOption));
-            alterTableColumnOption.CanBe(createTableColumnOption);
-            alterTableDropItemList.Repeat(SeparatedBy(",", alterTableDropItem));
-            alterTableDropItem.CanBe(Choice("COLUMN", "CONSTRAINT"), schemaDdlIdentifierTerm);
-            alterTableDropItem.CanBe("CONSTRAINT", "ALL");
-            alterTableCheckMode.OneOf("CHECK", "NOCHECK");
-            alterTableConstraintTarget
-                .CanBe(schemaDdlIdentifierTerm)
+            gb.Rule(AlterTableStatement).CanBe("ALTER", "TABLE", QualifiedName, AlterTableAction);
+            gb.Rule(AlterTableAction)
+                .CanBe("ADD", AlterTableAddItemList)
+                .Or("ALTER", "COLUMN", AlterTableAlterColumnAction)
+                .Or("DROP", AlterTableDropItemList)
+                .Or("WITH", AlterTableCheckMode, "ADD", CreateTableConstraint)
+                .Or(AlterTableCheckMode, "CONSTRAINT", AlterTableConstraintTarget)
+                .Or(Choice("ENABLE", "DISABLE"), "TRIGGER", AlterTableTriggerTarget)
+                .Or("ADD", CreateTablePeriodClause)
+                .Or("DROP", "PERIOD", forSystemTimeStart, "SYSTEM_TIME")
+                .Or("SET", "(", IndexOptionList, ")");
+            gb.Rule(AlterTableAddItemList).Repeat(SeparatedBy(",", AlterTableAddItem));
+            gb.Rule(AlterTableAddItem)
+                .CanBe(CreateTableColumnDefinition)
+                .Or(CreateTableConstraint)
+                .Or(CreateTableTableIndex)
+                .Or(CreateTableComputedColumn);
+            gb.Rule(AlterTableAlterColumnAction)
+                .CanBe(SchemaDdlIdentifierTerm, TypeSpec, Optional(AlterTableColumnOptionList))
+                .Or(SchemaDdlIdentifierTerm, Choice("ADD", "DROP"), AlterTableColumnOptionList);
+            gb.Rule(AlterTableColumnOptionList).Repeat(OneOrMore(AlterTableColumnOption));
+            gb.Rule(AlterTableColumnOption).CanBe(CreateTableColumnOption);
+            gb.Rule(AlterTableDropItemList).Repeat(SeparatedBy(",", AlterTableDropItem));
+            gb.Rule(AlterTableDropItem)
+                .CanBe(Choice("COLUMN", "CONSTRAINT"), SchemaDdlIdentifierTerm)
+                .Or("CONSTRAINT", "ALL");
+            gb.Rule(AlterTableCheckMode).OneOf("CHECK", "NOCHECK");
+            gb.Rule(AlterTableConstraintTarget)
+                .CanBe(SchemaDdlIdentifierTerm)
                 .OneOf("ALL");
-            alterTableTriggerTarget
-                .CanBe(schemaDdlIdentifierTerm)
+            gb.Rule(AlterTableTriggerTarget)
+                .CanBe(SchemaDdlIdentifierTerm)
                 .OneOf("ALL");
 
-            createKeyListIndexHead.CanBe("CREATE", Optional("UNIQUE"), "INDEX", schemaDdlIdentifierTerm);
-            createKeyListIndexHead.CanBe("CREATE", Choice("CLUSTERED", "NONCLUSTERED"), "INDEX", schemaDdlIdentifierTerm);
-            createKeyListIndexHead.CanBe("CREATE", "UNIQUE", Choice("CLUSTERED", "NONCLUSTERED"), "INDEX", schemaDdlIdentifierTerm);
-            createKeyListIndexHead.CanBe("CREATE", "NONCLUSTERED", "COLUMNSTORE", "INDEX", schemaDdlIdentifierTerm);
-            createKeylessIndexHead.CanBe("CREATE", "CLUSTERED", "COLUMNSTORE", "INDEX", schemaDdlIdentifierTerm);
-            createIndexStatement.CanBe(
-                createKeyListIndexHead, "ON", qualifiedName, "(", createIndexKeyList, ")",
-                Optional(createIndexTailClauseList));
-            createIndexStatement.CanBe(createKeylessIndexHead, "ON", qualifiedName, Optional(createIndexTailClauseList));
+            gb.Rule(CreateKeyListIndexHead)
+                .CanBe("CREATE", Optional("UNIQUE"), "INDEX", SchemaDdlIdentifierTerm)
+                .Or("CREATE", Choice("CLUSTERED", "NONCLUSTERED"), "INDEX", SchemaDdlIdentifierTerm)
+                .Or("CREATE", "UNIQUE", Choice("CLUSTERED", "NONCLUSTERED"), "INDEX", SchemaDdlIdentifierTerm)
+                .Or("CREATE", "NONCLUSTERED", "COLUMNSTORE", "INDEX", SchemaDdlIdentifierTerm);
+            gb.Rule(CreateKeylessIndexHead).CanBe("CREATE", "CLUSTERED", "COLUMNSTORE", "INDEX", SchemaDdlIdentifierTerm);
+            gb.Rule(CreateIndexStatement)
+                .CanBe(
+                    CreateKeyListIndexHead, "ON", QualifiedName, "(", CreateIndexKeyList, ")",
+                    Optional(CreateIndexTailClauseList))
+                .Or(CreateKeylessIndexHead, "ON", QualifiedName, Optional(CreateIndexTailClauseList));
 
-            createIndexKeyList.Repeat(SeparatedBy(",", createIndexKeyItem));
-            createIndexKeyItem.CanBe(schemaDdlIdentifierTerm, Optional("ASC"));
-            createIndexKeyItem.CanBe(schemaDdlIdentifierTerm, "DESC");
+            gb.Rule(CreateIndexKeyList).Repeat(SeparatedBy(",", CreateIndexKeyItem));
+            gb.Rule(CreateIndexKeyItem)
+                .CanBe(SchemaDdlIdentifierTerm, Optional("ASC"))
+                .Or(SchemaDdlIdentifierTerm, "DESC");
 
-            createIndexTailClauseList.CanBe(
-                createIndexIncludeClause,
-                createIndexWhereClauseOpt,
-                createIndexWithClauseOpt,
-                createIndexStorageClauseOpt,
-                createIndexFileStreamClauseOpt);
-            createIndexTailClauseList.CanBe(
-                createIndexWhereClause,
-                createIndexWithClauseOpt,
-                createIndexStorageClauseOpt,
-                createIndexFileStreamClauseOpt);
-            createIndexTailClauseList.CanBe(
-                createIndexWithClause,
-                createIndexStorageClauseOpt,
-                createIndexFileStreamClauseOpt);
-            createIndexTailClauseList.CanBe(createIndexStorageClause, createIndexFileStreamClauseOpt);
-            createIndexTailClauseList.CanBe(createIndexFileStreamClause);
-            createIndexIncludeClauseOpt.CanBe(Optional(createIndexIncludeClause));
-            createIndexWhereClauseOpt.CanBe(Optional(createIndexWhereClause));
-            createIndexWithClauseOpt.CanBe(Optional(createIndexWithClause));
-            createIndexStorageClauseOpt.CanBe(Optional(createIndexStorageClause));
-            createIndexFileStreamClauseOpt.CanBe(Optional(createIndexFileStreamClause));
+            gb.Rule(CreateIndexTailClauseList)
+                .CanBe(
+                    CreateIndexIncludeClause,
+                    CreateIndexWhereClauseOpt,
+                    CreateIndexWithClauseOpt,
+                    CreateIndexStorageClauseOpt,
+                    CreateIndexFileStreamClauseOpt)
+                .Or(
+                    CreateIndexWhereClause,
+                    CreateIndexWithClauseOpt,
+                    CreateIndexStorageClauseOpt,
+                    CreateIndexFileStreamClauseOpt)
+                .Or(
+                    CreateIndexWithClause,
+                    CreateIndexStorageClauseOpt,
+                    CreateIndexFileStreamClauseOpt)
+                .Or(CreateIndexStorageClause, CreateIndexFileStreamClauseOpt)
+                .Or(CreateIndexFileStreamClause);
+            gb.Rule(CreateIndexIncludeClauseOpt).CanBe(Optional(CreateIndexIncludeClause));
+            gb.Rule(CreateIndexWhereClauseOpt).CanBe(Optional(CreateIndexWhereClause));
+            gb.Rule(CreateIndexWithClauseOpt).CanBe(Optional(CreateIndexWithClause));
+            gb.Rule(CreateIndexStorageClauseOpt).CanBe(Optional(CreateIndexStorageClause));
+            gb.Rule(CreateIndexFileStreamClauseOpt).CanBe(Optional(CreateIndexFileStreamClause));
 
-            createIndexIncludeClause.CanBe("INCLUDE", "(", createIndexIncludeList, ")");
-            createIndexIncludeList.Repeat(SeparatedBy(",", schemaDdlIdentifierTerm));
-            createIndexWhereClause.CanBe("WHERE", searchCondition);
-            createIndexWithClause.CanBe("WITH", "(", indexOptionList, ")");
-            createIndexStorageClause.CanBe("ON", indexStorageTarget);
-            createIndexFileStreamClause.CanBe("FILESTREAM_ON", indexFileStreamTarget);
+            gb.Rule(CreateIndexIncludeClause).CanBe("INCLUDE", "(", CreateIndexIncludeList, ")");
+            gb.Rule(CreateIndexIncludeList).Repeat(SeparatedBy(",", SchemaDdlIdentifierTerm));
+            gb.Rule(CreateIndexWhereClause).CanBe("WHERE", SearchCondition);
+            gb.Rule(CreateIndexWithClause).CanBe("WITH", "(", IndexOptionList, ")");
+            gb.Rule(CreateIndexStorageClause).CanBe("ON", IndexStorageTarget);
+            gb.Rule(CreateIndexFileStreamClause).CanBe("FILESTREAM_ON", IndexFileStreamTarget);
 
-            indexStorageTarget.CanBe(qualifiedName, Optional("(", schemaDdlIdentifierTerm, ")"));
-            indexFileStreamTarget.CanBe(qualifiedName);
-            indexFileStreamTarget.CanBe("NULL");
-            indexFileStreamTarget.CanBe(qualifiedName, "(", schemaDdlIdentifierTerm, ")");
+            gb.Rule(IndexStorageTarget).CanBe(QualifiedName, Optional("(", SchemaDdlIdentifierTerm, ")"));
+            gb.Rule(IndexFileStreamTarget)
+                .CanBe(QualifiedName)
+                .Or("NULL")
+                .Or(QualifiedName, "(", SchemaDdlIdentifierTerm, ")");
 
-            indexOptionList.Repeat(SeparatedBy(",", indexOption));
-            indexOptionList.CanBe(indexOptionList, ",");
-            indexOption.CanBe(indexOptionName, "=", indexOptionValue);
-            indexOption.CanBe(indexOptionName, "(", indexOptionList, ")");
-            indexOption.CanBe(indexOptionName, "=", indexOptionValue, "ON", "PARTITIONS", "(", indexPartitionList, ")");
+            gb.Rule(IndexOptionList).Repeat(SeparatedBy(",", IndexOption));
+            gb.Rule(IndexOptionList).CanBe(IndexOptionList, ",");
+            gb.Rule(IndexOption)
+                .CanBe(IndexOptionName, "=", IndexOptionValue)
+                .Or(IndexOptionName, "(", IndexOptionList, ")")
+                .Or(IndexOptionName, "=", IndexOptionValue, "ON", "PARTITIONS", "(", IndexPartitionList, ")");
 
-            indexOptionName
+            gb.Rule(IndexOptionName)
                 .CanBe("PAD_INDEX")
                 .Or("FILLFACTOR")
                 .Or("SORT_IN_TEMPDB")
@@ -358,51 +289,57 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("LOB_COMPACTION")
                 .Or("RESUMABLE");
 
-            indexOptionValue.CanBe(expression);
-            indexOptionValue.CanBe(indexOnOffValue);
-            indexOptionValue.OneOf("NONE", "SELF", "BLOCKERS", "ROW", "COLUMNSTORE_ARCHIVE");
-            indexOptionValue.CanBe(expression, "MINUTES");
-            indexOptionValue.CanBe(indexOnOffValue, "(", indexOptionList, ")");
-            indexOptionValue.CanBe("(", indexOptionList, ")");
-            indexOnOffValue.OneOf("ON", "OFF");
+            gb.Rule(IndexOptionValue)
+                .CanBe(Expression)
+                .Or(IndexOnOffValue);
+            gb.Rule(IndexOptionValue).OneOf("NONE", "SELF", "BLOCKERS", "ROW", "COLUMNSTORE_ARCHIVE");
+            gb.Rule(IndexOptionValue)
+                .CanBe(Expression, "MINUTES")
+                .Or(IndexOnOffValue, "(", IndexOptionList, ")")
+                .Or("(", IndexOptionList, ")");
+            gb.Rule(IndexOnOffValue).OneOf("ON", "OFF");
 
-            namedOptionValue.CanBe(expression);
-            namedOptionValue.OneOf("ON", "OFF");
+            gb.Rule(NamedOptionValue).CanBe(Expression);
+            gb.Rule(NamedOptionValue).OneOf("ON", "OFF");
 
-            maskingOptionList.CanBe("FUNCTION", "=", expression);
+            gb.Rule(MaskingOptionList).CanBe("FUNCTION", "=", Expression);
 
-            encryptionOptionList.CanBe("COLUMN_ENCRYPTION_KEY", "=", namedOptionValue);
-            encryptionOptionList.CanBe(
-                encryptionOptionList, ",", Choice("ENCRYPTION_TYPE", "ALGORITHM", "COLUMN_ENCRYPTION_KEY"), "=",
-                namedOptionValue);
-            encryptionOptionList.CanBe(Choice("ENCRYPTION_TYPE", "ALGORITHM"), "=", namedOptionValue);
+            gb.Rule(EncryptionOptionList)
+                .CanBe("COLUMN_ENCRYPTION_KEY", "=", NamedOptionValue)
+                .Or(
+                    EncryptionOptionList, ",", Choice("ENCRYPTION_TYPE", "ALGORITHM", "COLUMN_ENCRYPTION_KEY"), "=",
+                    NamedOptionValue)
+                .Or(Choice("ENCRYPTION_TYPE", "ALGORITHM"), "=", NamedOptionValue);
 
-            indexPartitionList.Repeat(SeparatedBy(",", indexPartitionItem));
-            indexPartitionItem.CanBe(expression);
-            indexPartitionItem.CanBe(expression, "TO", expression);
+            gb.Rule(IndexPartitionList).Repeat(SeparatedBy(",", IndexPartitionItem));
+            gb.Rule(IndexPartitionItem)
+                .CanBe(Expression)
+                .Or(Expression, "TO", Expression);
 
-            alterIndexStatement.CanBe("ALTER", "INDEX", alterIndexTarget, "ON", qualifiedName, alterIndexAction);
-            alterIndexTarget
-                .CanBe(schemaDdlIdentifierTerm)
+            gb.Rule(AlterIndexStatement).CanBe("ALTER", "INDEX", AlterIndexTarget, "ON", QualifiedName, AlterIndexAction);
+            gb.Rule(AlterIndexTarget)
+                .CanBe(SchemaDdlIdentifierTerm)
                 .OneOf("ALL");
-            alterIndexAction
+            gb.Rule(AlterIndexAction)
                 .CanBe("REBUILD")
-                .Or("REBUILD", alterIndexRebuildSpec)
+                .Or("REBUILD", AlterIndexRebuildSpec)
                 .Or("DISABLE")
                 .Or("REORGANIZE")
-                .Or("REORGANIZE", alterIndexReorganizeSpec)
-                .Or("SET", "(", indexOptionList, ")")
+                .Or("REORGANIZE", AlterIndexReorganizeSpec)
+                .Or("SET", "(", IndexOptionList, ")")
                 .Or("RESUME")
-                .Or("RESUME", alterIndexResumeSpec)
+                .Or("RESUME", AlterIndexResumeSpec)
                 .Or("PAUSE")
                 .Or("ABORT");
 
-            alterIndexRebuildSpec.CanBe("WITH", "(", indexOptionList, ")");
-            alterIndexRebuildSpec.CanBe("PARTITION", "=", alterIndexPartitionSelector, Optional("WITH", "(", indexOptionList, ")"));
-            alterIndexReorganizeSpec.CanBe("PARTITION", "=", alterIndexPartitionSelector);
-            alterIndexReorganizeSpec.CanBe(Optional("PARTITION", "=", alterIndexPartitionSelector), "WITH", "(", indexOptionList, ")");
-            alterIndexResumeSpec.CanBe("WITH", "(", indexOptionList, ")");
-            alterIndexPartitionSelector.CanBe(expression);
+            gb.Rule(AlterIndexRebuildSpec)
+                .CanBe("WITH", "(", IndexOptionList, ")")
+                .Or("PARTITION", "=", AlterIndexPartitionSelector, Optional("WITH", "(", IndexOptionList, ")"));
+            gb.Rule(AlterIndexReorganizeSpec)
+                .CanBe("PARTITION", "=", AlterIndexPartitionSelector)
+                .Or(Optional("PARTITION", "=", AlterIndexPartitionSelector), "WITH", "(", IndexOptionList, ")");
+            gb.Rule(AlterIndexResumeSpec).CanBe("WITH", "(", IndexOptionList, ")");
+            gb.Rule(AlterIndexPartitionSelector).CanBe(Expression);
         }
 
         public static void BuildDatabaseGrammar(
@@ -410,150 +347,132 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             var gb = context.Gb;
 
-            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
             var number = context.NumberTerminal;
             var stringLiteral = context.StringLiteralTerminal;
 
-            var createDatabaseStatement = gb.Rule("CreateDatabaseStatement");
-            var createDatabaseClauseList = gb.Rule("CreateDatabaseClauseList");
-            var createDatabaseClause = gb.Rule("CreateDatabaseClause");
-            var createDatabaseContainmentClause = gb.Rule("CreateDatabaseContainmentClause");
-            var createDatabaseOnClause = gb.Rule("CreateDatabaseOnClause");
-            var createDatabaseOnFilespecSequence = gb.Rule("CreateDatabaseOnFilespecSequence");
-            var createDatabaseFilespec = gb.Rule("CreateDatabaseFilespec");
-            var createDatabaseFilegroup = gb.Rule("CreateDatabaseFilegroup");
-            var createDatabaseFilespecList = gb.Rule("CreateDatabaseFilespecList");
-            var createDatabaseCollateClause = gb.Rule("CreateDatabaseCollateClause");
-            var createDatabaseWithClause = gb.Rule("CreateDatabaseWithClause");
-            var createDatabaseOptionList = gb.Rule("CreateDatabaseOptionList");
-            var createDatabaseOption = gb.Rule("CreateDatabaseOption");
-            var createDatabaseOptionValue = gb.Rule("CreateDatabaseOptionValue");
-            var createDatabaseOnOffValue = gb.Rule("CreateDatabaseOnOffValue");
-            var createDatabaseFilestreamOptionList = gb.Rule("CreateDatabaseFilestreamOptionList");
-            var createDatabaseFilestreamOption = gb.Rule("CreateDatabaseFilestreamOption");
-            var createDatabaseNonTransactedAccessValue = gb.Rule("CreateDatabaseNonTransactedAccessValue");
-            var createDatabaseFileName = gb.Rule("CreateDatabaseFileName");
-            var createDatabaseFilespecOptionList = gb.Rule("CreateDatabaseFilespecOptionList");
-            var createDatabaseFilespecOption = gb.Rule("CreateDatabaseFilespecOption");
-            var createDatabaseSizeSpec = gb.Rule("CreateDatabaseSizeSpec");
-            var createDatabaseMaxSizeSpec = gb.Rule("CreateDatabaseMaxSizeSpec");
-            var createDatabaseGrowthSpec = gb.Rule("CreateDatabaseGrowthSpec");
-            var createDatabaseSizeUnit = gb.Rule("CreateDatabaseSizeUnit");
-            var createDatabaseGrowthUnit = gb.Rule("CreateDatabaseGrowthUnit");
-            var createDatabaseOnClauseOpt = gb.Rule("CreateDatabaseOnClauseOpt");
-            var createDatabaseCollateClauseOpt = gb.Rule("CreateDatabaseCollateClauseOpt");
-            var createDatabaseWithClauseOpt = gb.Rule("CreateDatabaseWithClauseOpt");
+            gb.Rule(CreateDatabaseStatement).CanBe("CREATE", "DATABASE", StrictIdentifierTerm, Optional(CreateDatabaseClauseList));
+            gb.Rule(CreateDatabaseClauseList)
+                .CanBe(
+                    CreateDatabaseContainmentClause,
+                    CreateDatabaseOnClauseOpt,
+                    CreateDatabaseCollateClauseOpt,
+                    CreateDatabaseWithClauseOpt)
+                .Or(
+                    CreateDatabaseOnClause,
+                    CreateDatabaseCollateClauseOpt,
+                    CreateDatabaseWithClauseOpt)
+                .Or(CreateDatabaseCollateClause, CreateDatabaseWithClauseOpt)
+                .Or(CreateDatabaseWithClause);
+            gb.Rule(CreateDatabaseOnClauseOpt).CanBe(Optional(CreateDatabaseOnClause));
+            gb.Rule(CreateDatabaseCollateClauseOpt).CanBe(Optional(CreateDatabaseCollateClause));
+            gb.Rule(CreateDatabaseWithClauseOpt).CanBe(Optional(CreateDatabaseWithClause));
 
-            createDatabaseStatement.CanBe("CREATE", "DATABASE", strictIdentifierTerm, Optional(createDatabaseClauseList));
-            createDatabaseClauseList.CanBe(
-                createDatabaseContainmentClause,
-                createDatabaseOnClauseOpt,
-                createDatabaseCollateClauseOpt,
-                createDatabaseWithClauseOpt);
-            createDatabaseClauseList.CanBe(
-                createDatabaseOnClause,
-                createDatabaseCollateClauseOpt,
-                createDatabaseWithClauseOpt);
-            createDatabaseClauseList.CanBe(createDatabaseCollateClause, createDatabaseWithClauseOpt);
-            createDatabaseClauseList.CanBe(createDatabaseWithClause);
-            createDatabaseOnClauseOpt.CanBe(Optional(createDatabaseOnClause));
-            createDatabaseCollateClauseOpt.CanBe(Optional(createDatabaseCollateClause));
-            createDatabaseWithClauseOpt.CanBe(Optional(createDatabaseWithClause));
+            gb.Rule(CreateDatabaseContainmentClause).CanBe("CONTAINMENT", "=", Choice("NONE", "PARTIAL"));
 
-            createDatabaseContainmentClause.CanBe("CONTAINMENT", "=", Choice("NONE", "PARTIAL"));
+            gb.Rule(CreateDatabaseOnClause).CanBe("ON", Optional("PRIMARY"), CreateDatabaseOnFilespecSequence);
+            gb.Rule(CreateDatabaseOnFilespecSequence)
+                .CanBe(CreateDatabaseFilespec)
+                .Or(
+                    CreateDatabaseFilespec, ",", Choice(CreateDatabaseOnFilespecSequence, CreateDatabaseFilegroup))
+                .Or(CreateDatabaseFilespec, ",", "LOG", "ON", CreateDatabaseFilespecList);
 
-            createDatabaseOnClause.CanBe("ON", Optional("PRIMARY"), createDatabaseOnFilespecSequence);
-            createDatabaseOnFilespecSequence.CanBe(createDatabaseFilespec);
-            createDatabaseOnFilespecSequence.CanBe(
-                createDatabaseFilespec, ",", Choice(createDatabaseOnFilespecSequence, createDatabaseFilegroup));
-            createDatabaseOnFilespecSequence.CanBe(createDatabaseFilespec, ",", "LOG", "ON", createDatabaseFilespecList);
+            gb.Rule(CreateDatabaseFilespecList).Repeat(SeparatedBy(",", CreateDatabaseFilespec));
 
-            createDatabaseFilespecList.Repeat(SeparatedBy(",", createDatabaseFilespec));
+            gb.Rule(CreateDatabaseFilegroup)
+                .CanBe("FILEGROUP", StrictIdentifierTerm, Optional("DEFAULT"), CreateDatabaseOnFilespecSequence)
+                .Or(
+                    "FILEGROUP", StrictIdentifierTerm, "CONTAINS", "FILESTREAM", Optional("DEFAULT"),
+                    CreateDatabaseOnFilespecSequence)
+                .Or("FILEGROUP", StrictIdentifierTerm, "CONTAINS", "MEMORY_OPTIMIZED_DATA", CreateDatabaseOnFilespecSequence);
 
-            createDatabaseFilegroup.CanBe("FILEGROUP", strictIdentifierTerm, Optional("DEFAULT"), createDatabaseOnFilespecSequence);
-            createDatabaseFilegroup.CanBe(
-                "FILEGROUP", strictIdentifierTerm, "CONTAINS", "FILESTREAM", Optional("DEFAULT"),
-                createDatabaseOnFilespecSequence);
-            createDatabaseFilegroup.CanBe("FILEGROUP", strictIdentifierTerm, "CONTAINS", "MEMORY_OPTIMIZED_DATA", createDatabaseOnFilespecSequence);
+            gb.Rule(CreateDatabaseCollateClause).CanBe("COLLATE", StrictIdentifierTerm);
 
-            createDatabaseCollateClause.CanBe("COLLATE", strictIdentifierTerm);
+            gb.Rule(CreateDatabaseWithClause).CanBe("WITH", CreateDatabaseOptionList);
+            gb.Rule(CreateDatabaseOptionList).Repeat(SeparatedBy(",", CreateDatabaseOption));
 
-            createDatabaseWithClause.CanBe("WITH", createDatabaseOptionList);
-            createDatabaseOptionList.Repeat(SeparatedBy(",", createDatabaseOption));
+            gb.Rule(CreateDatabaseOption)
+                .CanBe("FILESTREAM", "(", CreateDatabaseFilestreamOptionList, ")")
+                .Or(Choice("DEFAULT_FULLTEXT_LANGUAGE", "DEFAULT_LANGUAGE"), "=", CreateDatabaseOptionValue)
+                .Or(Choice("NESTED_TRIGGERS", "TRANSFORM_NOISE_WORDS"), "=", CreateDatabaseOnOffValue)
+                .Or("TWO_DIGIT_YEAR_CUTOFF", "=", number)
+                .Or("DB_CHAINING", Optional("="), CreateDatabaseOnOffValue)
+                .Or("TRUSTWORTHY", Optional("="), CreateDatabaseOnOffValue)
+                .Or("LEDGER", "=", CreateDatabaseOnOffValue)
+                .Or(
+                    "PERSISTENT_LOG_BUFFER",
+                    "=",
+                    "ON",
+                    "(",
+                    "DIRECTORY_NAME",
+                    "=",
+                    stringLiteral,
+                    ")");
 
-            createDatabaseOption.CanBe("FILESTREAM", "(", createDatabaseFilestreamOptionList, ")");
-            createDatabaseOption.CanBe(Choice("DEFAULT_FULLTEXT_LANGUAGE", "DEFAULT_LANGUAGE"), "=", createDatabaseOptionValue);
-            createDatabaseOption.CanBe(Choice("NESTED_TRIGGERS", "TRANSFORM_NOISE_WORDS"), "=", createDatabaseOnOffValue);
-            createDatabaseOption.CanBe("TWO_DIGIT_YEAR_CUTOFF", "=", number);
-            createDatabaseOption.CanBe("DB_CHAINING", Optional("="), createDatabaseOnOffValue);
-            createDatabaseOption.CanBe("TRUSTWORTHY", Optional("="), createDatabaseOnOffValue);
-            createDatabaseOption.CanBe("LEDGER", "=", createDatabaseOnOffValue);
-            createDatabaseOption.CanBe(
-                "PERSISTENT_LOG_BUFFER",
-                "=",
-                "ON",
-                "(",
-                "DIRECTORY_NAME",
-                "=",
-                stringLiteral,
-                ")");
+            gb.Rule(CreateDatabaseOptionValue)
+                .CanBe(number)
+                .Or(StrictIdentifierTerm)
+                .Or(stringLiteral);
 
-            createDatabaseOptionValue.CanBe(number);
-            createDatabaseOptionValue.CanBe(strictIdentifierTerm);
-            createDatabaseOptionValue.CanBe(stringLiteral);
+            gb.Rule(CreateDatabaseOnOffValue).OneOf("ON", "OFF");
 
-            createDatabaseOnOffValue.OneOf("ON", "OFF");
+            gb.Rule(CreateDatabaseFilestreamOptionList).Repeat(SeparatedBy(",", CreateDatabaseFilestreamOption));
+            gb.Rule(CreateDatabaseFilestreamOption)
+                .CanBe("NON_TRANSACTED_ACCESS", "=", CreateDatabaseNonTransactedAccessValue)
+                .Or("DIRECTORY_NAME", "=", stringLiteral);
+            gb.Rule(CreateDatabaseNonTransactedAccessValue).OneOf("OFF", "READ_ONLY", "FULL");
 
-            createDatabaseFilestreamOptionList.Repeat(SeparatedBy(",", createDatabaseFilestreamOption));
-            createDatabaseFilestreamOption.CanBe("NON_TRANSACTED_ACCESS", "=", createDatabaseNonTransactedAccessValue);
-            createDatabaseFilestreamOption.CanBe("DIRECTORY_NAME", "=", stringLiteral);
-            createDatabaseNonTransactedAccessValue.OneOf("OFF", "READ_ONLY", "FULL");
+            gb.Rule(CreateDatabaseFilespec)
+                .CanBe(
+                    "(",
+                    "NAME",
+                    "=",
+                    CreateDatabaseFileName,
+                    ",",
+                    "FILENAME",
+                    "=",
+                    stringLiteral,
+                    ")")
+                .Or(
+                    "(",
+                    "NAME",
+                    "=",
+                    CreateDatabaseFileName,
+                    ",",
+                    "FILENAME",
+                    "=",
+                    stringLiteral,
+                    ",",
+                    CreateDatabaseFilespecOptionList,
+                    ")");
 
-            createDatabaseFilespec.CanBe(
-                "(",
-                "NAME",
-                "=",
-                createDatabaseFileName,
-                ",",
-                "FILENAME",
-                "=",
-                stringLiteral,
-                ")");
-            createDatabaseFilespec.CanBe(
-                "(",
-                "NAME",
-                "=",
-                createDatabaseFileName,
-                ",",
-                "FILENAME",
-                "=",
-                stringLiteral,
-                ",",
-                createDatabaseFilespecOptionList,
-                ")");
+            gb.Rule(CreateDatabaseFileName)
+                .CanBe(StrictIdentifierTerm)
+                .Or(stringLiteral);
 
-            createDatabaseFileName.CanBe(strictIdentifierTerm);
-            createDatabaseFileName.CanBe(stringLiteral);
+            gb.Rule(CreateDatabaseFilespecOptionList).Repeat(SeparatedBy(",", CreateDatabaseFilespecOption));
+            gb.Rule(CreateDatabaseFilespecOption)
+                .CanBe("SIZE", "=", CreateDatabaseSizeSpec)
+                .Or("MAXSIZE", "=", CreateDatabaseMaxSizeSpec)
+                .Or("FILEGROWTH", "=", CreateDatabaseGrowthSpec);
 
-            createDatabaseFilespecOptionList.Repeat(SeparatedBy(",", createDatabaseFilespecOption));
-            createDatabaseFilespecOption.CanBe("SIZE", "=", createDatabaseSizeSpec);
-            createDatabaseFilespecOption.CanBe("MAXSIZE", "=", createDatabaseMaxSizeSpec);
-            createDatabaseFilespecOption.CanBe("FILEGROWTH", "=", createDatabaseGrowthSpec);
+            gb.Rule(CreateDatabaseSizeSpec)
+                .CanBe(number, Optional(CreateDatabaseSizeUnit))
+                .Or(number, StrictIdentifierTerm);
 
-            createDatabaseSizeSpec.CanBe(number, Optional(createDatabaseSizeUnit));
-            createDatabaseSizeSpec.CanBe(number, strictIdentifierTerm);
+            gb.Rule(CreateDatabaseMaxSizeSpec)
+                .CanBe("UNLIMITED")
+                .Or(number, Optional(CreateDatabaseSizeUnit))
+                .Or(number, StrictIdentifierTerm);
 
-            createDatabaseMaxSizeSpec.CanBe("UNLIMITED");
-            createDatabaseMaxSizeSpec.CanBe(number, Optional(createDatabaseSizeUnit));
-            createDatabaseMaxSizeSpec.CanBe(number, strictIdentifierTerm);
+            gb.Rule(CreateDatabaseGrowthSpec)
+                .CanBe(number, Optional(CreateDatabaseGrowthUnit))
+                .Or(number, StrictIdentifierTerm);
 
-            createDatabaseGrowthSpec.CanBe(number, Optional(createDatabaseGrowthUnit));
-            createDatabaseGrowthSpec.CanBe(number, strictIdentifierTerm);
+            gb.Rule(CreateDatabaseSizeUnit).OneOf("KB", "MB", "GB", "TB");
 
-            createDatabaseSizeUnit.OneOf("KB", "MB", "GB", "TB");
-
-            createDatabaseGrowthUnit.CanBe(createDatabaseSizeUnit);
-            createDatabaseGrowthUnit.CanBe("%");
+            gb.Rule(CreateDatabaseGrowthUnit)
+                .CanBe(CreateDatabaseSizeUnit)
+                .Or("%");
         }
     }
 }
