@@ -262,29 +262,13 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or(IndexOptionName, "(", IndexOptionList, ")")
                 .Or(IndexOptionName, "=", IndexOptionValue, "ON", "PARTITIONS", "(", IndexPartitionList, ")");
 
-            gb.Rule(IndexOptionName)
-                .CanBe("PAD_INDEX")
-                .Or("FILLFACTOR")
-                .Or("SORT_IN_TEMPDB")
-                .Or("IGNORE_DUP_KEY")
-                .Or("STATISTICS_NORECOMPUTE")
-                .Or("STATISTICS_INCREMENTAL")
-                .Or("DROP_EXISTING")
-                .Or("ONLINE")
-                .Or("ALLOW_ROW_LOCKS")
-                .Or("ALLOW_PAGE_LOCKS")
-                .Or("OPTIMIZE_FOR_SEQUENTIAL_KEY")
-                .Or("MAXDOP")
-                .Or("MAX_DURATION")
-                .Or("DATA_COMPRESSION")
-                .Or("XML_COMPRESSION")
-                .Or("COMPRESSION_DELAY")
-                .Or("WAIT_AT_LOW_PRIORITY")
-                .Or("ABORT_AFTER_WAIT")
-                .Or("BUCKET_COUNT")
-                .Or("COMPRESS_ALL_ROW_GROUPS")
-                .Or("LOB_COMPACTION")
-                .Or("RESUMABLE");
+            gb.Rule(IndexOptionName).CanBe(KeywordChoice("""
+                PAD_INDEX FILLFACTOR SORT_IN_TEMPDB IGNORE_DUP_KEY STATISTICS_NORECOMPUTE
+                STATISTICS_INCREMENTAL DROP_EXISTING ONLINE ALLOW_ROW_LOCKS ALLOW_PAGE_LOCKS
+                OPTIMIZE_FOR_SEQUENTIAL_KEY MAXDOP MAX_DURATION DATA_COMPRESSION XML_COMPRESSION
+                COMPRESSION_DELAY WAIT_AT_LOW_PRIORITY ABORT_AFTER_WAIT BUCKET_COUNT
+                COMPRESS_ALL_ROW_GROUPS LOB_COMPACTION RESUMABLE
+                """));
 
             gb.Rule(IndexOptionValue)
                 .CanBe(Expression)

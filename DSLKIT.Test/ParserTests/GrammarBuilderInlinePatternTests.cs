@@ -136,6 +136,25 @@ namespace DSLKIT.Test.ParserTests
         }
 
         [Fact]
+        public void KeywordChoice_PreservesWordOrderAndIndividualTerminals()
+        {
+            var gb = new GrammarBuilder().WithKeywordPolicy(wholeWord: true, ignoreCase: true);
+            var root = gb.Rule("Root").CanBe(KeywordChoice("FIRST  SECOND\nTHIRD"));
+            var grammar = gb.BuildGrammar(root);
+
+            grammar.Productions.Select(p => p.ProductionDefinition.Single().Name)
+                .Should().Equal("FIRST", "SECOND", "THIRD");
+            Parses(grammar, "second").Should().BeTrue();
+        }
+
+        [Fact]
+        public void KeywordChoice_RejectsEmptyLists()
+        {
+            Action empty = () => KeywordChoice("  \n ");
+            empty.Should().Throw<ArgumentException>();
+        }
+
+        [Fact]
         public void ReusingRepetitionPattern_ShouldReuseSingleGeneratedNonTerminal()
         {
             var gb = new GrammarBuilder();

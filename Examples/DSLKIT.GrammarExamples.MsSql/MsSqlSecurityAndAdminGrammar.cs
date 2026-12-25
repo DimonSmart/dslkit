@@ -27,20 +27,10 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("CREATE", "ANY", "SCHEMA")
                 .Or("VIEW", "ANY", "COLUMN", Choice("MASTER", "ENCRYPTION"), "KEY", "DEFINITION");
 
-            gb.Rule(GrantPermissionWord)
-                .OneOf(
-                    "SELECT",
-                    "INSERT",
-                    "UPDATE",
-                    "DELETE",
-                    "EXECUTE",
-                    "REFERENCES",
-                    "CONNECT",
-                    "ALTER",
-                    "CONTROL",
-                    "IMPERSONATE",
-                    "RECEIVE",
-                    "SEND");
+            gb.Rule(GrantPermissionWord).CanBe(KeywordChoice("""
+                SELECT INSERT UPDATE DELETE EXECUTE REFERENCES CONNECT ALTER CONTROL IMPERSONATE RECEIVE
+                SEND
+                """));
 
             gb.Rule(GrantOnClause).CanBe("ON", Optional(GrantClassType, "::"), GrantSecurable);
             gb.Rule(GrantClassType).OneOf("LOGIN", "DATABASE", "OBJECT", "ROLE", "SCHEMA", "USER");
@@ -211,40 +201,19 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe("ALTER", "DATABASE", AlterDatabaseTarget, "SET", AlterDatabaseSetOption)
                 .Or("ALTER", "DATABASE", "SCOPED", "CONFIGURATION", "CLEAR", StrictIdentifierTerm)
                 .Or("ALTER", "DATABASE", "SCOPED", "CONFIGURATION", "SET", StrictIdentifierTerm, "=", Expression);
-            gb.Rule(AlterDatabaseSetOnOffOption).OneOf(
-                "ALLOW_SNAPSHOT_ISOLATION",
-                "AUTO_CREATE_STATISTICS",
-                "AUTO_UPDATE_STATISTICS",
-                "AUTO_UPDATE_STATISTICS_ASYNC",
-                "ANSI_NULL_DEFAULT",
-                "ANSI_NULLS",
-                "ANSI_PADDING",
-                "ANSI_WARNINGS",
-                "ARITHABORT",
-                "AUTO_CLOSE",
-                "AUTO_SHRINK",
-                "CONCAT_NULL_YIELDS_NULL",
-                "CURSOR_CLOSE_ON_COMMIT",
-                "DATE_CORRELATION_OPTIMIZATION",
-                "DB_CHAINING",
-                "HONOR_BROKER_PRIORITY",
-                "QUOTED_IDENTIFIER",
-                "NUMERIC_ROUNDABORT",
-                "READ_COMMITTED_SNAPSHOT",
-                "RECURSIVE_TRIGGERS",
-                "TRUSTWORTHY");
+            gb.Rule(AlterDatabaseSetOnOffOption).CanBe(KeywordChoice("""
+                ALLOW_SNAPSHOT_ISOLATION AUTO_CREATE_STATISTICS AUTO_UPDATE_STATISTICS
+                AUTO_UPDATE_STATISTICS_ASYNC ANSI_NULL_DEFAULT ANSI_NULLS ANSI_PADDING ANSI_WARNINGS
+                ARITHABORT AUTO_CLOSE AUTO_SHRINK CONCAT_NULL_YIELDS_NULL CURSOR_CLOSE_ON_COMMIT
+                DATE_CORRELATION_OPTIMIZATION DB_CHAINING HONOR_BROKER_PRIORITY QUOTED_IDENTIFIER
+                NUMERIC_ROUNDABORT READ_COMMITTED_SNAPSHOT RECURSIVE_TRIGGERS TRUSTWORTHY
+                """));
             gb.Rule(AlterDatabaseSetEqualsOnOffOption).OneOf(
                 "MEMORY_OPTIMIZED_ELEVATE_TO_SNAPSHOT");
-            gb.Rule(AlterDatabaseSetModeOption).OneOf(
-                "READ_ONLY",
-                "READ_WRITE",
-                "SINGLE_USER",
-                "RESTRICTED_USER",
-                "MULTI_USER",
-                "ENABLE_BROKER",
-                "DISABLE_BROKER",
-                "NEW_BROKER",
-                "ERROR_BROKER_CONVERSATIONS");
+            gb.Rule(AlterDatabaseSetModeOption).CanBe(KeywordChoice("""
+                READ_ONLY READ_WRITE SINGLE_USER RESTRICTED_USER MULTI_USER ENABLE_BROKER DISABLE_BROKER
+                NEW_BROKER ERROR_BROKER_CONVERSATIONS
+                """));
             gb.Rule(AlterDatabaseRecoveryModel).OneOf("FULL", "SIMPLE", "BULK_LOGGED");
             gb.Rule(AlterDatabasePageVerifyMode).OneOf("CHECKSUM", "NONE", "TORN_PAGE_DETECTION");
             gb.Rule(AlterDatabaseCursorDefaultMode).OneOf("LOCAL", "GLOBAL");

@@ -1,6 +1,5 @@
 using static DSLKIT.GrammarExamples.MsSql.SqlRule;
 using static DSLKIT.Terminals.GrammarPatterns;
-using System.Collections.Generic;
 using DSLKIT.Terminals;
 
 namespace DSLKIT.GrammarExamples.MsSql
@@ -128,33 +127,18 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateExternalTableStatement).CanBe(
                 "CREATE", "EXTERNAL", "TABLE", QualifiedName, "(", CreateTableElementList,
                 Optional(")", "WITH", "(", ExternalTableOptionList), ")");
-            DefineNamedOptionList(
-                gb,
-                ExternalTableOptionList,
-                NamedOptionValue,
-                "LOCATION",
-                "DATA_SOURCE",
-                "FILE_FORMAT",
-                "REJECT_TYPE",
-                "REJECT_VALUE",
-                "REJECT_SAMPLE_VALUE",
-                "DISTRIBUTION",
-                "SCHEMA_NAME",
-                "OBJECT_NAME");
+            gb.Rule(ExternalTableOptionList).Repeat(SeparatedBy(",", Seq(
+                KeywordChoice("""
+                    LOCATION DATA_SOURCE FILE_FORMAT REJECT_TYPE REJECT_VALUE
+                    REJECT_SAMPLE_VALUE DISTRIBUTION SCHEMA_NAME OBJECT_NAME
+                    """), "=", NamedOptionValue)));
 
             gb.Rule(CreateExternalDataSourceStatement).CanBe("CREATE", "EXTERNAL", "DATA", "SOURCE", ExternalObjectQualifiedName, "WITH", "(", ExternalDataSourceOptionList, ")");
-            DefineNamedOptionList(
-                gb,
-                ExternalDataSourceOptionList,
-                NamedOptionValue,
-                "TYPE",
-                "LOCATION",
-                "RESOURCE_MANAGER_LOCATION",
-                "DATABASE_NAME",
-                "SHARD_MAP_NAME",
-                "CREDENTIAL",
-                "CONNECTION_OPTIONS",
-                "PUSHDOWN");
+            gb.Rule(ExternalDataSourceOptionList).Repeat(SeparatedBy(",", Seq(
+                KeywordChoice("""
+                    TYPE LOCATION RESOURCE_MANAGER_LOCATION DATABASE_NAME SHARD_MAP_NAME
+                    CREDENTIAL CONNECTION_OPTIONS PUSHDOWN
+                    """), "=", NamedOptionValue)));
         }
 
         public static void BuildBulkInsertGrammar(GrammarBuilder gb)
@@ -162,30 +146,14 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(BulkInsertStatement).CanBe(
                 "BULK", "INSERT", QualifiedName, "FROM", Expression,
                 Optional("WITH", "(", BulkInsertOptionList, ")"));
-            DefineKeywordAndNamedOptionList(
-                gb,
-                BulkInsertOptionList,
-                NamedOptionValue,
-                ["CHECK_CONSTRAINTS", "KEEPIDENTITY", "KEEPNULLS", "TABLOCK", "FIRE_TRIGGERS"],
-                [
-                    "CODEPAGE",
-                    "DATAFILETYPE",
-                    "DATA_SOURCE",
-                    "ERRORFILE",
-                    "ERRORFILE_DATA_SOURCE",
-                    "FIRSTROW",
-                    "FORMAT",
-                    "FIELDQUOTE",
-                    "FORMATFILE",
-                    "FORMATFILE_DATA_SOURCE",
-                    "KILOBYTES_PER_BATCH",
-                    "LASTROW",
-                    "MAXERRORS",
-                    "ROWS_PER_BATCH",
-                    "ROWTERMINATOR",
-                    "FIELDTERMINATOR",
-                    "BATCHSIZE"
-                ]);
+            gb.Rule(BulkInsertOptionList).Repeat(SeparatedBy(",", Choice(
+                KeywordChoice("CHECK_CONSTRAINTS KEEPIDENTITY KEEPNULLS TABLOCK FIRE_TRIGGERS"),
+                Seq(KeywordChoice("""
+                    CODEPAGE DATAFILETYPE DATA_SOURCE ERRORFILE ERRORFILE_DATA_SOURCE
+                    FIRSTROW FORMAT FIELDQUOTE FORMATFILE FORMATFILE_DATA_SOURCE
+                    KILOBYTES_PER_BATCH LASTROW MAXERRORS ROWS_PER_BATCH ROWTERMINATOR
+                    FIELDTERMINATOR BATCHSIZE
+                    """), "=", NamedOptionValue))));
             gb.Rule(BulkInsertOptionList).CanBe("ORDER", "(", CreateTableKeyColumnList, ")");
             gb.Rule(BulkInsertOptionList).CanBe(BulkInsertOptionList, ",", "ORDER", "(", CreateTableKeyColumnList, ")");
         }
@@ -198,51 +166,6 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(FunctionCall).CanBe("PREDICT", "(", PredictArgList, ")");
             gb.Rule(PredictArgList).Repeat(SeparatedBy(",", PredictArg));
             gb.Rule(PredictArg).CanBe(PredictIdentifierTerm, "=", Expression, Optional("AS", PredictIdentifierTerm));
-        }
-
-        private static void DefineNamedOptionList(
-            GrammarBuilder gb,
-            SqlRule list,
-            SqlRule namedOptionValue,
-            params string[] optionNames)
-        {
-            foreach (var optionName in optionNames)
-            {
-                gb.Rule(list).CanBe(optionName, "=", namedOptionValue);
-            }
-
-            foreach (var optionName in optionNames)
-            {
-                gb.Rule(list).CanBe(list, ",", optionName, "=", namedOptionValue);
-            }
-        }
-
-        private static void DefineKeywordAndNamedOptionList(
-            GrammarBuilder gb,
-            SqlRule list,
-            SqlRule namedOptionValue,
-            IEnumerable<string> keywordOptionNames,
-            IEnumerable<string> namedOptionNames)
-        {
-            foreach (var optionName in keywordOptionNames)
-            {
-                gb.Rule(list).CanBe(optionName);
-            }
-
-            foreach (var optionName in namedOptionNames)
-            {
-                gb.Rule(list).CanBe(optionName, "=", namedOptionValue);
-            }
-
-            foreach (var optionName in keywordOptionNames)
-            {
-                gb.Rule(list).CanBe(list, ",", optionName);
-            }
-
-            foreach (var optionName in namedOptionNames)
-            {
-                gb.Rule(list).CanBe(list, ",", optionName, "=", namedOptionValue);
-            }
         }
     }
 }

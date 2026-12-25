@@ -102,27 +102,11 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or(DmlTableHintQualifiedName)
                 .Or(DmlTableHintQualifiedName, "=", Expression)
                 .Or(DmlTableHintQualifiedName, "(", ExpressionList, ")");
-            gb.Rule(TableHintLimitedName).OneOf(
-                "HOLDLOCK",
-                "NOLOCK",
-                "READUNCOMMITTED",
-                "UPDLOCK",
-                "REPEATABLEREAD",
-                "SERIALIZABLE",
-                "READCOMMITTED",
-                "READCOMMITTEDLOCK",
-                "TABLOCK",
-                "TABLOCKX",
-                "PAGLOCK",
-                "ROWLOCK",
-                "NOWAIT",
-                "READPAST",
-                "XLOCK",
-                "SNAPSHOT",
-                "NOEXPAND",
-                "INDEX",
-                "FORCESEEK",
-                "FORCESCAN");
+            gb.Rule(TableHintLimitedName).CanBe(KeywordChoice("""
+                HOLDLOCK NOLOCK READUNCOMMITTED UPDLOCK REPEATABLEREAD SERIALIZABLE READCOMMITTED
+                READCOMMITTEDLOCK TABLOCK TABLOCKX PAGLOCK ROWLOCK NOWAIT READPAST XLOCK SNAPSHOT
+                NOEXPAND INDEX FORCESEEK FORCESCAN
+                """));
 
             gb.Rule(DeleteStatementTail)
                 .CanBe(DeleteOutputClause, DeleteStatementTailNoOutput)

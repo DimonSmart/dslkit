@@ -17,38 +17,14 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(BeginEndStatement).CanBe("BEGIN", StatementListOpt, "END");
             gb.Rule(WhileStatement).CanBe("WHILE", SearchCondition, Statement);
 
-            gb.Rule(SetOptionName).OneOf(
-                "ANSI_DEFAULTS",
-                "ANSI_NULL_DFLT_OFF",
-                "ANSI_NULL_DFLT_ON",
-                "ANSI_NULLS",
-                "ANSI_PADDING",
-                "ANSI_WARNINGS",
-                "ARITHABORT",
-                "ARITHIGNORE",
-                "CONCAT_NULL_YIELDS_NULL",
-                "CURSOR_CLOSE_ON_COMMIT",
-                "DATEFIRST",
-                "DATEFORMAT",
-                "DEADLOCK_PRIORITY",
-                "FMTONLY",
-                "FORCEPLAN",
-                "IMPLICIT_TRANSACTIONS",
-                "LANGUAGE",
-                "LOCK_TIMEOUT",
-                "NOCOUNT",
-                "NOEXEC",
-                "NUMERIC_ROUNDABORT",
-                "PARSEONLY",
-                "QUERY_GOVERNOR_COST_LIMIT",
-                "QUOTED_IDENTIFIER",
-                "REMOTE_PROC_TRANSACTIONS",
-                "ROWCOUNT",
-                "SHOWPLAN_ALL",
-                "SHOWPLAN_TEXT",
-                "SHOWPLAN_XML",
-                "TEXTSIZE",
-                "XACT_ABORT");
+            gb.Rule(SetOptionName).CanBe(KeywordChoice("""
+                ANSI_DEFAULTS ANSI_NULL_DFLT_OFF ANSI_NULL_DFLT_ON ANSI_NULLS ANSI_PADDING ANSI_WARNINGS
+                ARITHABORT ARITHIGNORE CONCAT_NULL_YIELDS_NULL CURSOR_CLOSE_ON_COMMIT DATEFIRST
+                DATEFORMAT DEADLOCK_PRIORITY FMTONLY FORCEPLAN IMPLICIT_TRANSACTIONS LANGUAGE
+                LOCK_TIMEOUT NOCOUNT NOEXEC NUMERIC_ROUNDABORT PARSEONLY QUERY_GOVERNOR_COST_LIMIT
+                QUOTED_IDENTIFIER REMOTE_PROC_TRANSACTIONS ROWCOUNT SHOWPLAN_ALL SHOWPLAN_TEXT
+                SHOWPLAN_XML TEXTSIZE XACT_ABORT
+                """));
             gb.Rule(SetStatisticsOption).CanBe("STATISTICS", Choice("IO", "TIME", "XML", "PROFILE"));
             gb.Rule(SetStatement)
                 .CanBe("SET", VariableReference, Choice("=", CompoundAssignOp), Expression)
@@ -132,20 +108,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(DeclareCursorStatement).CanBe(
                 "DECLARE", StrictIdentifierTerm, "CURSOR", Optional(CursorOptionList), "FOR", QueryExpression);
             gb.Rule(CursorOptionList).Repeat(OneOrMore(CursorOption));
-            gb.Rule(CursorOption).OneOf(
-                "LOCAL",
-                "GLOBAL",
-                "FORWARD_ONLY",
-                "SCROLL",
-                "STATIC",
-                "KEYSET",
-                "DYNAMIC",
-                "FAST_FORWARD",
-                "READ_ONLY",
-                "SCROLL_LOCKS",
-                "OPTIMISTIC",
-                "TYPE_WARNING",
-                "INSENSITIVE");
+            gb.Rule(CursorOption).CanBe(KeywordChoice("""
+                LOCAL GLOBAL FORWARD_ONLY SCROLL STATIC KEYSET DYNAMIC FAST_FORWARD READ_ONLY
+                SCROLL_LOCKS OPTIMISTIC TYPE_WARNING INSENSITIVE
+                """));
             gb.Rule(CursorOperationStatement).OneOf(
                 Seq("OPEN", CursorReference),
                 Seq("CLOSE", CursorReference),
