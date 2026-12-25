@@ -17,12 +17,12 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateTriggerEventList).Repeat(SeparatedBy(",", CreateTriggerEvent));
             gb.Rule(CreateTriggerEvent)
                 .CanBe(StrictIdentifierTerm)
-                .OneOf("INSERT", "UPDATE", "DELETE");
+                .CanBe(Choice("INSERT", "UPDATE", "DELETE"));
 
             gb.Rule(CreateTriggerWithOptionList).Repeat(SeparatedBy(",", CreateTriggerWithOption));
             gb.Rule(CreateTriggerWithOption)
                 .CanBe(CreateProcExecuteAsClause)
-                .OneOf("ENCRYPTION", "SCHEMABINDING", "NATIVE_COMPILATION");
+                .CanBe(Choice("ENCRYPTION", "SCHEMABINDING", "NATIVE_COMPILATION"));
 
             gb.Rule(CreateTriggerStatement).CanBe(
                 CreateTriggerHead, QualifiedName, "ON", QualifiedName, Optional("WITH", CreateTriggerWithOptionList),
@@ -43,19 +43,19 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             gb.Rule(GraphIdentifierTerm)
                 .CanBe(StrictIdentifierTerm)
-                .OneOf("NAME", "SOURCE", "TARGET");
+                .CanBe(Choice("NAME", "SOURCE", "TARGET"));
             gb.Rule(MatchGraphPattern).CanBe(MatchGraphPath);
-            gb.Rule(MatchGraphPattern).CanBe("SHORTEST_PATH", "(", MatchGraphShortestPath, ")");
+            gb.Rule(MatchGraphPattern).CanBe("SHORTEST_PATH", Parens(MatchGraphShortestPath));
             gb.Rule(MatchGraphPattern).CanBe(MatchGraphPattern, "AND", MatchGraphPath);
-            gb.Rule(MatchGraphPattern).CanBe(MatchGraphPattern, "AND", "SHORTEST_PATH", "(", MatchGraphShortestPath, ")");
+            gb.Rule(MatchGraphPattern).CanBe(MatchGraphPattern, "AND", "SHORTEST_PATH", Parens(MatchGraphShortestPath));
             gb.Rule(MatchGraphShortestPath).CanBe(MatchGraphShortestPathBody, Optional("+"));
             gb.Rule(MatchGraphShortestPath).CanBe(MatchGraphShortestPathBody, "{", number, ",", number, "}");
             gb.Rule(MatchGraphPath).CanBe(GraphIdentifierTerm, Optional(MatchGraphStepChain));
-            gb.Rule(MatchGraphShortestPathBody).CanBe(GraphIdentifierTerm, "(", MatchGraphStepChain, ")");
+            gb.Rule(MatchGraphShortestPathBody).CanBe(GraphIdentifierTerm, Parens(MatchGraphStepChain));
             gb.Rule(MatchGraphStep)
-                .CanBe("-", "(", GraphIdentifierTerm, ")", "-", ">", GraphIdentifierTerm)
-                .Or("<", "-", "(", GraphIdentifierTerm, ")", "-", GraphIdentifierTerm)
-                .Or("-", "(", GraphIdentifierTerm, ")", "-", GraphIdentifierTerm);
+                .CanBe("-", Parens(GraphIdentifierTerm), "-", ">", GraphIdentifierTerm)
+                .Or("<", "-", Parens(GraphIdentifierTerm), "-", GraphIdentifierTerm)
+                .Or("-", Parens(GraphIdentifierTerm), "-", GraphIdentifierTerm);
             gb.Rule(MatchGraphStepChain).Repeat(OneOrMore(MatchGraphStep));
         }
 
@@ -63,12 +63,11 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             gb.Rule(MergeAliasTerm)
                 .CanBe(StrictIdentifierTerm)
-                .OneOf("NAME", "SOURCE", "TARGET");
-            gb.Rule(MergeTargetTable)
-                .CanBe(QualifiedName, Optional("AS", MergeAliasTerm))
-                .Or(QualifiedName, MergeAliasTerm)
-                .Or(QualifiedName, "WITH", "(", TableHintLimitedList, ")", Optional("AS", MergeAliasTerm))
-                .Or(QualifiedName, "WITH", "(", TableHintLimitedList, ")", MergeAliasTerm);
+                .CanBe(Choice("NAME", "SOURCE", "TARGET"));
+            gb.Rule(MergeTargetTable).OneOf(
+                [QualifiedName, Optional("AS", MergeAliasTerm)], [QualifiedName, MergeAliasTerm],
+                [QualifiedName, "WITH", Parens(TableHintLimitedList), Optional("AS", MergeAliasTerm)],
+                [QualifiedName, "WITH", Parens(TableHintLimitedList), MergeAliasTerm]);
             gb.Rule(MergeSourceTable).CanBe(TableSource);
             gb.Rule(MergeOutputClauseOpt).CanBe(Optional(DeleteOutputClause));
             gb.Rule(MergeOptionClauseOpt).CanBe(Optional(OptionClause));
@@ -82,37 +81,32 @@ namespace DSLKIT.GrammarExamples.MsSql
                 MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList,
                 MergeOutputClauseOpt, MergeOptionClauseOpt);
             gb.Rule(MergeWhenList).Repeat(OneOrMore(MergeWhen));
-            gb.Rule(MergeWhen)
-                .CanBe("WHEN", "MATCHED", Optional("AND", SearchCondition), "THEN", MergeMatchedAction)
-                .Or(
-                    "WHEN", "NOT", "MATCHED", Optional("BY", "TARGET"), Optional("AND", SearchCondition), "THEN",
-                    MergeNotMatchedAction)
-                .Or("WHEN", "NOT", "MATCHED", "BY", "SOURCE", Optional("AND", SearchCondition), "THEN", MergeMatchedAction);
-            gb.Rule(MergeMatchedAction).OneOf(
-                Seq("UPDATE", "SET", UpdateSetList),
-                "DELETE");
+            gb.Rule(MergeWhen).OneOf(
+                ["WHEN", "MATCHED", Optional("AND", SearchCondition), "THEN", MergeMatchedAction],
+                ["WHEN", "NOT", "MATCHED", Optional("BY", "TARGET"), Optional("AND", SearchCondition), "THEN", MergeNotMatchedAction],
+                ["WHEN", "NOT", "MATCHED", "BY", "SOURCE", Optional("AND", SearchCondition), "THEN", MergeMatchedAction]);
+            gb.Rule(MergeMatchedAction).OneOf(["UPDATE", "SET", UpdateSetList], ["DELETE"]);
             gb.Rule(MergeNotMatchedAction).OneOf(
-                Seq("INSERT", "(", InsertColumnList, ")", "VALUES", "(", InsertValueList, ")"),
-                Seq("INSERT", "VALUES", "(", InsertValueList, ")"),
-                Seq("INSERT", "(", InsertColumnList, ")", "DEFAULT", "VALUES"),
-                Seq("INSERT", "DEFAULT", "VALUES"));
+                ["INSERT", Parens(InsertColumnList), "VALUES", Parens(InsertValueList)],
+                ["INSERT", "VALUES", Parens(InsertValueList)],
+                ["INSERT", Parens(InsertColumnList), "DEFAULT", "VALUES"], ["INSERT", "DEFAULT", "VALUES"]);
         }
 
         public static void BuildSecurityPolicyGrammar(GrammarBuilder gb)
         {
             gb.Rule(CreateSecurityPolicyStatement).CanBe(
                 "CREATE", "SECURITY", "POLICY", QualifiedName, SecurityPolicyClauseList,
-                Optional("WITH", "(", SecurityPolicyOptionList, ")"));
+                Optional("WITH", Parens(SecurityPolicyOptionList)));
             gb.Rule(AlterSecurityPolicyStatement).CanBe(
                 "ALTER", "SECURITY", "POLICY", QualifiedName, SecurityPolicyClauseList,
-                Optional("WITH", "(", SecurityPolicyOptionList, ")"));
+                Optional("WITH", Parens(SecurityPolicyOptionList)));
             gb.Rule(SecurityPolicyClauseList).Repeat(SeparatedBy(",", SecurityPolicyClause));
             gb.Rule(SecurityPolicyClause).CanBe(
                 Choice(
                     Seq("ADD", Choice("FILTER", "BLOCK"), "PREDICATE", FunctionCall),
                     Seq("DROP", Choice("FILTER", "BLOCK"), "PREDICATE")),
                 "ON", QualifiedName);
-            gb.Rule(SecurityPolicyOptionName).OneOf("STATE", "SCHEMABINDING");
+            gb.Rule(SecurityPolicyOptionName).CanBe(Choice("STATE", "SCHEMABINDING"));
             gb.Rule(SecurityPolicyOptionList).Repeat(SeparatedBy(",", SecurityPolicyOption));
             gb.Rule(SecurityPolicyOption).CanBe(SecurityPolicyOptionName, "=", Choice("ON", "OFF"));
         }
@@ -121,19 +115,21 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             gb.Rule(ExternalObjectIdentifierTerm)
                 .CanBe(StrictIdentifierTerm)
-                .OneOf("NAME");
+                .CanBe("NAME");
             gb.Rule(ExternalObjectQualifiedName).Repeat(SeparatedBy(".", ExternalObjectIdentifierTerm));
             gb.Rule(ExternalObjectQualifiedName).CanBe(ExternalObjectQualifiedName, ".", ".", ExternalObjectIdentifierTerm);
             gb.Rule(CreateExternalTableStatement).CanBe(
-                "CREATE", "EXTERNAL", "TABLE", QualifiedName, "(", CreateTableElementList,
-                Optional(")", "WITH", "(", ExternalTableOptionList), ")");
+                "CREATE", "EXTERNAL", "TABLE", QualifiedName,
+                Parens(CreateTableElementList, Optional(")", "WITH", "(", ExternalTableOptionList)));
             gb.Rule(ExternalTableOptionList).Repeat(SeparatedBy(",", Seq(
                 KeywordChoice("""
                     LOCATION DATA_SOURCE FILE_FORMAT REJECT_TYPE REJECT_VALUE
                     REJECT_SAMPLE_VALUE DISTRIBUTION SCHEMA_NAME OBJECT_NAME
                     """), "=", NamedOptionValue)));
 
-            gb.Rule(CreateExternalDataSourceStatement).CanBe("CREATE", "EXTERNAL", "DATA", "SOURCE", ExternalObjectQualifiedName, "WITH", "(", ExternalDataSourceOptionList, ")");
+            gb.Rule(CreateExternalDataSourceStatement).CanBe(
+                "CREATE", "EXTERNAL", "DATA", "SOURCE", ExternalObjectQualifiedName, "WITH",
+                Parens(ExternalDataSourceOptionList));
             gb.Rule(ExternalDataSourceOptionList).Repeat(SeparatedBy(",", Seq(
                 KeywordChoice("""
                     TYPE LOCATION RESOURCE_MANAGER_LOCATION DATABASE_NAME SHARD_MAP_NAME
@@ -144,8 +140,7 @@ namespace DSLKIT.GrammarExamples.MsSql
         public static void BuildBulkInsertGrammar(GrammarBuilder gb)
         {
             gb.Rule(BulkInsertStatement).CanBe(
-                "BULK", "INSERT", QualifiedName, "FROM", Expression,
-                Optional("WITH", "(", BulkInsertOptionList, ")"));
+                "BULK", "INSERT", QualifiedName, "FROM", Expression, Optional("WITH", Parens(BulkInsertOptionList)));
             gb.Rule(BulkInsertOptionList).Repeat(SeparatedBy(",", Choice(
                 KeywordChoice("CHECK_CONSTRAINTS KEEPIDENTITY KEEPNULLS TABLOCK FIRE_TRIGGERS"),
                 Seq(KeywordChoice("""
@@ -154,16 +149,16 @@ namespace DSLKIT.GrammarExamples.MsSql
                     KILOBYTES_PER_BATCH LASTROW MAXERRORS ROWS_PER_BATCH ROWTERMINATOR
                     FIELDTERMINATOR BATCHSIZE
                     """), "=", NamedOptionValue))));
-            gb.Rule(BulkInsertOptionList).CanBe("ORDER", "(", CreateTableKeyColumnList, ")");
-            gb.Rule(BulkInsertOptionList).CanBe(BulkInsertOptionList, ",", "ORDER", "(", CreateTableKeyColumnList, ")");
+            gb.Rule(BulkInsertOptionList).CanBe("ORDER", Parens(CreateTableKeyColumnList));
+            gb.Rule(BulkInsertOptionList).CanBe(BulkInsertOptionList, ",", "ORDER", Parens(CreateTableKeyColumnList));
         }
 
         public static void BuildSynapseGrammar(GrammarBuilder gb)
         {
             gb.Rule(PredictIdentifierTerm)
                 .CanBe(StrictIdentifierTerm)
-                .OneOf("NAME", "MODEL", "DATA");
-            gb.Rule(FunctionCall).CanBe("PREDICT", "(", PredictArgList, ")");
+                .CanBe(Choice("NAME", "MODEL", "DATA"));
+            gb.Rule(FunctionCall).CanBe("PREDICT", Parens(PredictArgList));
             gb.Rule(PredictArgList).Repeat(SeparatedBy(",", PredictArg));
             gb.Rule(PredictArg).CanBe(PredictIdentifierTerm, "=", Expression, Optional("AS", PredictIdentifierTerm));
         }

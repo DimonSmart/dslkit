@@ -170,7 +170,7 @@ public class GrammarCorrectnessTests
         var root = gb.Rule("Root");
         var a = gb.Rule("A");
         var b = gb.Rule("B");
-        root.OneOf(a, b);
+        root.CanBe(Choice(a, b));
         a.CanBe("x");
         b.CanBe("x");
 

@@ -50,8 +50,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateViewHead).CanBe("CREATE", "OR", "ALTER", "VIEW");
             gb.Rule(CreateViewHead).CanBe("ALTER", "VIEW");
 
-            gb.Rule(FunctionCall).CanBe("::", QualifiedName, "(", ")");
-            gb.Rule(FunctionCall).CanBe("::", QualifiedName, "(", FunctionArgumentList, ")");
+            gb.Rule(FunctionCall).CanBe("::", QualifiedName, Parens());
+            gb.Rule(FunctionCall).CanBe("::", QualifiedName, Parens(FunctionArgumentList));
 
             MsSqlExtensionsGrammar.BuildBulkInsertGrammar(gb);
 

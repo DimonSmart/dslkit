@@ -9,6 +9,13 @@ public static class GrammarPatterns
 
     public static ChoiceRulePattern Choice(params object[] alternatives) => new(alternatives);
 
+    /// <summary>A sequence enclosed in ordinary parenthesis terminals.</summary>
+    public static RulePattern Parens(params object[] terms)
+    {
+        System.ArgumentNullException.ThrowIfNull(terms);
+        return new RulePattern(["(", .. terms, ")"]);
+    }
+
     /// <summary>Alternatives consisting of individual whitespace-separated keywords.</summary>
     public static ChoiceRulePattern KeywordChoice(string keywords)
     {

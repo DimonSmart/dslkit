@@ -18,25 +18,17 @@ namespace DSLKIT.GrammarExamples.MsSql
             var graphColumnRef = context.GraphColumnRefTerminal;
 
             gb.Rule(Script).OneOf(
-                StatementList,
-                Seq(StatementList, StatementSeparatorList),
-                Seq(StatementSeparatorList, StatementList),
-                Seq(StatementSeparatorList, StatementList, StatementSeparatorList),
-                StatementSeparatorList,
-                EmptyTerm.Empty);
+                [StatementList], [StatementList, StatementSeparatorList], [StatementSeparatorList, StatementList],
+                [StatementSeparatorList, StatementList, StatementSeparatorList], [StatementSeparatorList], []);
             gb.Rule(StatementList).OneOf(
-                Statement,
-                Seq(StatementList, StatementSeparatorList, Statement),
-                Seq(StatementList, ImplicitStatementNoLeadingWith));
-            gb.Rule(StatementListOpt).OneOf(
-                EmptyTerm.Empty,
-                StatementList,
-                Seq(StatementList, StatementSeparatorList));
+                [Statement], [StatementList, StatementSeparatorList, Statement],
+                [StatementList, ImplicitStatementNoLeadingWith]);
+            gb.Rule(StatementListOpt).OneOf([], [StatementList], [StatementList, StatementSeparatorList]);
             gb.Rule(StatementSeparatorList).Repeat(OneOrMore(StatementSeparator));
-            gb.Rule(StatementSeparator).OneOf(";");
-            gb.Rule(Statement).OneOf(StatementNoLeadingWith, LeadingWithStatement);
-            gb.Rule(StatementNoLeadingWith).OneOf([.. statementNoLeadingWithAlternatives]);
-            gb.Rule(ImplicitStatementNoLeadingWith).OneOf([.. implicitStatementNoLeadingWithAlternatives]);
+            gb.Rule(StatementSeparator).CanBe(";");
+            gb.Rule(Statement).CanBe(Choice(StatementNoLeadingWith, LeadingWithStatement));
+            gb.Rule(StatementNoLeadingWith).CanBe(Choice([.. statementNoLeadingWithAlternatives]));
+            gb.Rule(ImplicitStatementNoLeadingWith).CanBe(Choice([.. implicitStatementNoLeadingWithAlternatives]));
             var leadingWithAlternatives = new List<object>
             {
                 Seq(WithClause, QueryExpression),
@@ -50,26 +42,23 @@ namespace DSLKIT.GrammarExamples.MsSql
                 Seq(WithXmlNamespacesClause, QueryStatement)
             };
             leadingWithAlternatives.AddRange(additionalWithClauseLeadingAlternatives);
-            gb.Rule(LeadingWithStatement).OneOf([.. leadingWithAlternatives]);
+            gb.Rule(LeadingWithStatement).CanBe(Choice([.. leadingWithAlternatives]));
 
-            gb.Rule(QueryStatement).OneOf(
-                QueryExpression,
-                Seq(WithClause, QueryExpression));
-            gb.Rule(QueryStatementNoLeadingWith).OneOf(QueryExpression);
-            gb.Rule(ImplicitQueryStatementNoLeadingWith).OneOf(ImplicitQueryExpression);
+            gb.Rule(QueryStatement).OneOf([QueryExpression], [WithClause, QueryExpression]);
+            gb.Rule(QueryStatementNoLeadingWith).CanBe(QueryExpression);
+            gb.Rule(ImplicitQueryStatementNoLeadingWith).CanBe(ImplicitQueryExpression);
 
-            gb.Rule(WithXmlNamespacesClause).CanBe("WITH", "XMLNAMESPACES", "(", XmlNamespaceItemList, ")");
+            gb.Rule(WithXmlNamespacesClause).CanBe("WITH", "XMLNAMESPACES", Parens(XmlNamespaceItemList));
             gb.Rule(XmlNamespaceItemList).Repeat(SeparatedBy(",", XmlNamespaceItem));
-            gb.Rule(XmlNamespaceAliasTerm).OneOf(StrictIdentifierTerm);
-            gb.Rule(XmlNamespaceItem)
-                .CanBe(Expression, "AS", XmlNamespaceAliasTerm)
-                .Or("DEFAULT", Expression);
+            gb.Rule(XmlNamespaceAliasTerm).CanBe(StrictIdentifierTerm);
+            gb.Rule(XmlNamespaceItem).OneOf([Expression, "AS", XmlNamespaceAliasTerm], ["DEFAULT", Expression]);
 
             gb.Rule(WithClause).CanBe("WITH", CteDefinitionList);
             gb.Rule(CteDefinitionList).Repeat(SeparatedBy(",", CteDefinition));
-            gb.Rule(CteIdentifierTerm).OneOf(StrictIdentifierTerm);
+            gb.Rule(CteIdentifierTerm).CanBe(StrictIdentifierTerm);
             gb.Rule(CteIdentifierList).Repeat(SeparatedBy(",", CteIdentifierTerm));
-            gb.Rule(CteDefinition).CanBe(CteIdentifierTerm, Optional("(", CteIdentifierList, ")"), "AS", "(", QueryExpression, ")");
+            gb.Rule(CteDefinition).CanBe(
+                CteIdentifierTerm, Optional(Parens(CteIdentifierList)), "AS", Parens(QueryExpression));
 
             gb.Rule(StrictQualifiedName).Repeat(SeparatedBy(".", StrictIdentifierTerm));
             gb.Rule(StrictQualifiedName).CanBe(StrictQualifiedName, ".", ".", StrictIdentifierTerm);
