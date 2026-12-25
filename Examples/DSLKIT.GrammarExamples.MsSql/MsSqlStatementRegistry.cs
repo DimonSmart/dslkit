@@ -19,6 +19,12 @@ namespace DSLKIT.GrammarExamples.MsSql
                 allowedInFunctionPrelude));
         }
 
+        public void AddRange(params SqlRule[] symbols)
+        {
+            foreach (var symbol in symbols)
+                Add(symbol);
+        }
+
         public object[] CreateTopLevelAlternatives()
         {
             return [.. _statements.Select(static statement => (object)statement.Symbol)];

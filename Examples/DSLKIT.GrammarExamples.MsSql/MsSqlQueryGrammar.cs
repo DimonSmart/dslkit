@@ -20,13 +20,13 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(ImplicitQueryIntersectExpression).OneOf(
                 [QuerySpecification], [ImplicitQueryIntersectExpression, "INTERSECT", QueryPrimary]);
             gb.Rule(QueryExpression).CanBe(QueryUnionExpression, QueryExpressionTail);
-            gb.Rule(QueryUnionExpression).CanBe(Optional(QueryUnionExpression, SetOperator), QueryIntersectExpression);
-            gb.Rule(QueryIntersectExpression).OneOf([QueryPrimary], [QueryIntersectExpression, "INTERSECT", QueryPrimary]);
+            gb.Rule(QueryUnionExpression).Repeat(SeparatedBy(SetOperator, QueryIntersectExpression));
+            gb.Rule(QueryIntersectExpression).Repeat(SeparatedBy("INTERSECT", QueryPrimary));
 
-            gb.Rule(SetOperator).OneOf(["UNION"], ["UNION", "ALL"], ["EXCEPT"]);
+            gb.Rule(SetOperator).OneOf(["UNION", Optional("ALL")], ["EXCEPT"]);
 
             gb.Rule(QueryExpressionTail).CanBe(QueryExpressionOrderByAndOffsetOpt, QueryExpressionForOpt, QueryExpressionOptionOpt);
-            gb.Rule(QueryExpressionOrderByAndOffsetOpt).OneOf([Optional(OrderByClause)], [OrderByClause, OffsetFetchClause]);
+            gb.Rule(QueryExpressionOrderByAndOffsetOpt).CanBe(Optional(OrderByClause, Optional(OffsetFetchClause)));
             gb.Rule(QueryExpressionForOpt).CanBe(Optional(ForClause));
             gb.Rule(QueryExpressionOptionOpt).CanBe(Optional(OptionClause));
             gb.Rule(QueryPrimary)
@@ -52,13 +52,13 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ["BINARY", "BASE64"], ["WITHOUT_ARRAY_WRAPPER"]);
 
             gb.Rule(SelectCorePrefix).OneOf([], [SetQuantifier], [TopClause], [SetQuantifier, TopClause]);
-            gb.Rule(SelectCoreTail).OneOf([], ["FROM", TableSourceList], [SelectCoreIntoClause]);
+            gb.Rule(SelectCoreTail).CanBe(Optional(Choice(Seq("FROM", TableSourceList), SelectCoreIntoClause)));
             gb.Rule(SelectCoreIntoClause).CanBe("INTO", QualifiedName, Optional("FROM", TableSourceList));
             gb.Rule(SelectCore).CanBe("SELECT", SelectCorePrefix, SelectList, SelectCoreTail);
 
             gb.Rule(QuerySpecificationWhereClause).CanBe("WHERE", SearchCondition);
             gb.Rule(QuerySpecificationHavingOpt).CanBe(Optional("HAVING", SearchCondition));
-            gb.Rule(QuerySpecificationGroupByWithOpt).OneOf([], ["WITH", "ROLLUP"], ["WITH", "CUBE"]);
+            gb.Rule(QuerySpecificationGroupByWithOpt).CanBe(Optional("WITH", Choice("ROLLUP", "CUBE")));
             gb.Rule(QuerySpecificationGroupByExpressionList).CanBe(ExpressionList, QuerySpecificationGroupByWithOpt);
             gb.Rule(QuerySpecificationGroupByGroupingSets).CanBe("GROUPING", "SETS", Parens(GroupingSetList));
             gb.Rule(QuerySpecificationGroupByClause).CanBe(
@@ -82,9 +82,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(SelectItemList).Repeat(SeparatedBy(",", SelectItem));
             gb.Rule(QueryAliasTerm).CanBe(StrictIdentifierTerm);
             gb.Rule(SelectItem).OneOf(
-                ["*"], [Expression, "AS", Choice(QueryAliasTerm, stringLiteral)],
-                [Expression, Choice(QueryAliasTerm, stringLiteral)], [Expression], [QualifiedName, ".", "*"],
-                [VariableReference, Choice("=", CompoundAssignOp), Expression]);
+                ["*"], [Expression, Choice("AS", Seq()), Choice(QueryAliasTerm, stringLiteral)], [Expression],
+                [QualifiedName, ".", "*"], [VariableReference, Choice("=", CompoundAssignOp), Expression]);
         }
     }
 }

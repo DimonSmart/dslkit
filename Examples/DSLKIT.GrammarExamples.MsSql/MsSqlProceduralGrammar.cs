@@ -28,8 +28,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(SetStatisticsOption).CanBe("STATISTICS", Choice("IO", "TIME", "XML", "PROFILE"));
             gb.Rule(SetStatement).OneOf(
                 ["SET", VariableReference, Choice("=", CompoundAssignOp), Expression],
-                ["SET", SetOptionName, Choice("ON", "OFF")], ["SET", SetOptionName, "=", Expression],
-                ["SET", SetOptionName, Expression], ["SET", SetStatisticsOption, Choice("ON", "OFF")],
+                ["SET", SetOptionName, Choice("ON", "OFF")], ["SET", SetOptionName, Choice("=", Seq()), Expression],
+                ["SET", SetStatisticsOption, Choice("ON", "OFF")],
                 ["SET", "IDENTITY_INSERT", QualifiedName, Choice("ON", "OFF")],
                 ["SET", "TRANSACTION", "ISOLATION", "LEVEL", SetTransactionIsolationLevel]);
 
@@ -39,7 +39,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(PrintStatement).CanBe("PRINT", Expression);
 
-            gb.Rule(ReturnStatement).OneOf(["RETURN"], ["RETURN", Expression]);
+            gb.Rule(ReturnStatement).CanBe("RETURN", Optional(Expression));
 
             gb.Rule(TransactionStatement)
                 .CanBe("BEGIN", Choice("TRAN", "TRANSACTION"))
@@ -56,22 +56,19 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(RaiserrorWithOptionList).Repeat(SeparatedBy(",", RaiserrorWithOption));
             gb.Rule(RaiserrorWithOption).CanBe(Choice("LOG", "NOWAIT", "SETERROR"));
 
-            gb.Rule(ThrowStatement).OneOf(["THROW"], ["THROW", Expression, ",", Expression, ",", Expression]);
-            gb.Rule(LoopControlStatement)
-                .CanBe("BREAK")
-                .CanBe("CONTINUE");
+            gb.Rule(ThrowStatement).CanBe("THROW", Optional(Expression, ",", Expression, ",", Expression));
+            gb.Rule(LoopControlStatement).CanBe(Choice("BREAK", "CONTINUE"));
             gb.Rule(GotoStatement).CanBe("GOTO", StrictIdentifierTerm);
             gb.Rule(LabelOnlyStatement).CanBe(StrictIdentifierTerm, ":");
             gb.Rule(LabelStatement).CanBe(LabelOnlyStatement);
 
             gb.Rule(DeclareStatement).CanBe("DECLARE", Choice(DeclareItemList, DeclareTableVariable));
             gb.Rule(DeclareItemList).Repeat(SeparatedBy(",", DeclareItem));
-            gb.Rule(DeclareItem)
-                .CanBe(VariableReference, TypeSpec, Optional("=", Expression))
-                .Or(VariableReference, TypeSpec, "NOT", "NULL", Optional("=", Expression))
-                .Or(VariableReference, TypeSpec, "NULL", Optional("=", Expression))
-                .Or(VariableReference, "AS", TypeSpec, Optional("=", Expression))
-                .Or(VariableReference, "AS", TypeSpec, "NOT", "NULL", Optional("=", Expression));
+            gb.Rule(DeclareItem).OneOf(
+                [VariableReference, TypeSpec, Optional("=", Expression)],
+                [VariableReference, TypeSpec, Choice("NOT", Seq()), "NULL", Optional("=", Expression)],
+                [VariableReference, "AS", TypeSpec, Optional("=", Expression)],
+                [VariableReference, "AS", TypeSpec, "NOT", "NULL", Optional("=", Expression)]);
             gb.Rule(DeclareTableVariable).CanBe(VariableReference, Optional("AS"), TableTypeDefinition);
             gb.Rule(TableTypeDefinition).CanBe("TABLE", Parens(CreateTableElementList), Optional(CreateTableOptions));
             gb.Rule(TypeArgument)

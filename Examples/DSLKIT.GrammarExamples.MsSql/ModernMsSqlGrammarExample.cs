@@ -369,60 +369,24 @@ namespace DSLKIT.GrammarExamples.MsSql
                 graphColumnRef);
             var statementRegistry = new MsSqlStatementRegistry();
             statementRegistry.Add(QueryStatementNoLeadingWith, ImplicitQueryStatementNoLeadingWith);
-            statementRegistry.Add(UpdateStatement);
-            statementRegistry.Add(InsertStatement);
-            statementRegistry.Add(DeleteStatement);
-            statementRegistry.Add(IfStatement);
-            statementRegistry.Add(BeginEndStatement);
-            statementRegistry.Add(WhileStatement);
-            statementRegistry.Add(SetStatement);
-            statementRegistry.Add(PrintStatement);
-            statementRegistry.Add(DeclareStatement);
+            statementRegistry.AddRange(
+                UpdateStatement, InsertStatement, DeleteStatement, IfStatement, BeginEndStatement,
+                WhileStatement, SetStatement, PrintStatement, DeclareStatement);
             statementRegistry.Add(ReturnStatement, allowedInFunctionPrelude: false);
-            statementRegistry.Add(TransactionStatement);
-            statementRegistry.Add(RaiserrorStatement);
-            statementRegistry.Add(ThrowStatement);
-            statementRegistry.Add(LoopControlStatement);
-            statementRegistry.Add(GotoStatement);
+            statementRegistry.AddRange(
+                TransactionStatement, RaiserrorStatement, ThrowStatement, LoopControlStatement, GotoStatement);
             statementRegistry.Add(LabelStatement, LabelOnlyStatement);
-            statementRegistry.Add(ExecuteStatement);
-            statementRegistry.Add(UseStatement);
-            statementRegistry.Add(CreateProcStatement);
-            statementRegistry.Add(CreateFunctionStatement);
-            statementRegistry.Add(GrantStatement);
-            statementRegistry.Add(DbccStatement);
-            statementRegistry.Add(DropProcStatement);
-            statementRegistry.Add(DropTableStatement);
-            statementRegistry.Add(DropViewStatement);
-            statementRegistry.Add(DropIndexStatement);
-            statementRegistry.Add(DropStatisticsStatement);
-            statementRegistry.Add(DropDatabaseStatement);
-            statementRegistry.Add(CreateRoleStatement);
-            statementRegistry.Add(CreateSchemaStatement);
-            statementRegistry.Add(CreateViewStatement);
-            statementRegistry.Add(CreateTableStatement);
-            statementRegistry.Add(AlterTableStatement);
-            statementRegistry.Add(CreateIndexStatement);
-            statementRegistry.Add(AlterIndexStatement);
-            statementRegistry.Add(CreateDatabaseStatement);
-            statementRegistry.Add(CreateTriggerStatement);
-            statementRegistry.Add(DropTriggerStatement);
-            statementRegistry.Add(TryCatchStatement);
-            statementRegistry.Add(TruncateStatement);
-            statementRegistry.Add(AlterDatabaseStatement);
-            statementRegistry.Add(DeclareCursorStatement);
-            statementRegistry.Add(CursorOperationStatement);
-            statementRegistry.Add(WaitforStatement);
-            statementRegistry.Add(CreateLoginStatement);
-            statementRegistry.Add(CheckpointStatement);
-            statementRegistry.Add(CreateUserStatement);
-            statementRegistry.Add(CreateStatisticsStatement);
-            statementRegistry.Add(UpdateStatisticsStatement);
-            statementRegistry.Add(DropTypeStatement);
-            statementRegistry.Add(DropColumnEncryptionKeyStatement);
-            statementRegistry.Add(RevertStatement);
-            statementRegistry.Add(DropEventSessionStatement);
-            statementRegistry.Add(CreateTypeStatement);
+            statementRegistry.AddRange(
+                ExecuteStatement, UseStatement, CreateProcStatement, CreateFunctionStatement, GrantStatement,
+                DbccStatement, DropProcStatement, DropTableStatement, DropViewStatement, DropIndexStatement,
+                DropStatisticsStatement, DropDatabaseStatement, CreateRoleStatement, CreateSchemaStatement,
+                CreateViewStatement, CreateTableStatement, AlterTableStatement, CreateIndexStatement,
+                AlterIndexStatement, CreateDatabaseStatement, CreateTriggerStatement, DropTriggerStatement,
+                TryCatchStatement, TruncateStatement, AlterDatabaseStatement, DeclareCursorStatement,
+                CursorOperationStatement, WaitforStatement, CreateLoginStatement, CheckpointStatement,
+                CreateUserStatement, CreateStatisticsStatement, UpdateStatisticsStatement, DropTypeStatement,
+                DropColumnEncryptionKeyStatement, RevertStatement, DropEventSessionStatement,
+                CreateTypeStatement);
             SqlDialectGrammarModules.Resolve(dialectFeatures).RegisterStatements(statementRegistry, grammarContext);
 
             var statementNoLeadingWithAlternatives = statementRegistry.CreateTopLevelAlternatives();

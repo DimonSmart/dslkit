@@ -39,9 +39,8 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(CreateProcWithClause).CanBe("WITH", CreateProcOptionList);
             gb.Rule(CreateProcOptionList).Repeat(SeparatedBy(",", CreateProcOption));
-            gb.Rule(CreateProcOption)
-                .CanBe(CreateProcExecuteAsClause)
-                .CanBe(Choice("ENCRYPTION", "RECOMPILE", "NATIVE_COMPILATION", "SCHEMABINDING"));
+            gb.Rule(CreateProcOption).CanBe(
+                Choice(CreateProcExecuteAsClause, "ENCRYPTION", "RECOMPILE", "NATIVE_COMPILATION", "SCHEMABINDING"));
 
             gb.Rule(ProcExecuteAsIdentifierTerm).CanBe(StrictIdentifierTerm);
             gb.Rule(CreateProcExecuteAsClause).CanBe(
@@ -65,10 +64,9 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateProcExternalName).CanBe(QualifiedName);
 
             gb.Rule(CreateProcBodyBlock).OneOf(
-                [StatementList, Optional(StatementSeparatorList)],
-                [StatementSeparatorList, StatementList, Optional(StatementSeparatorList)],
-                ["BEGIN", StatementList, Optional(StatementSeparatorList), "END"],
-                ["BEGIN", "ATOMIC", "WITH", Parens(CreateProcNativeAtomicOptionList), StatementList, Optional(StatementSeparatorList), "END"]);
+                [Optional(StatementSeparatorList), StatementList, Optional(StatementSeparatorList)],
+                ["BEGIN", Optional("ATOMIC", "WITH", Parens(CreateProcNativeAtomicOptionList)),
+                 StatementList, Optional(StatementSeparatorList), "END"]);
 
             gb.Rule(CreateProcStatement).CanBe(CreateProcHead, CreateProcSignature, CreateProcBody);
 
@@ -91,11 +89,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateFunctionTableReturnDefinition).CanBe(
                 VariableReference, "TABLE", Parens(CreateFunctionTableReturnItemList));
             gb.Rule(CreateFunctionTableReturnItemList).Repeat(SeparatedBy(",", CreateFunctionTableReturnItem));
-            gb.Rule(CreateFunctionTableReturnItem)
-                .CanBe(CreateTableColumnDefinition)
-                .Or(CreateTableComputedColumn)
-                .Or(CreateTableConstraint)
-                .Or(CreateTableTableIndex);
+            gb.Rule(CreateFunctionTableReturnItem).CanBe(
+                Choice(CreateTableColumnDefinition, CreateTableComputedColumn, CreateTableConstraint, CreateTableTableIndex));
 
             gb.Rule(CreateFunctionWithClause).CanBe("WITH", CreateFunctionOptionList);
             gb.Rule(CreateFunctionOptionList).Repeat(SeparatedBy(",", CreateFunctionOption));
@@ -111,7 +106,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [CreateFunctionPreludeStatement],
                 [CreateFunctionPreludeStatementList, StatementSeparatorList, CreateFunctionPreludeStatement],
                 [CreateFunctionPreludeStatementList, CreateFunctionImplicitPreludeStatementNoLeadingWith]);
-            gb.Rule(CreateFunctionPreludeBeforeReturnOpt).OneOf([], [CreateFunctionPreludeStatementList], [CreateFunctionPreludeStatementList, StatementSeparatorList]);
+            gb.Rule(CreateFunctionPreludeBeforeReturnOpt).CanBe(
+                Optional(CreateFunctionPreludeStatementList, Optional(StatementSeparatorList)));
             gb.Rule(CreateFunctionBodyTrailingSeparatorsOpt).CanBe(Optional(StatementSeparatorList));
             gb.Rule(CreateFunctionScalarReturnStatement).CanBe("RETURN", Expression);
             gb.Rule(CreateFunctionTableVariableReturnStatement).CanBe("RETURN");
