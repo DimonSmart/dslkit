@@ -9,9 +9,7 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             var gb = context.Gb;
 
-            gb.Rule(AdminIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe("NAME");
+            gb.Rule(AdminIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "NAME"));
             gb.Rule(AdminIdentifierList).Repeat(SeparatedBy(",", AdminIdentifierTerm));
 
             gb.Rule(GrantPermissionSet).OneOf(["ALL", Optional("PRIVILEGES")], [GrantPermissionList]);
@@ -28,13 +26,11 @@ namespace DSLKIT.GrammarExamples.MsSql
                 """));
 
             gb.Rule(GrantOnClause).CanBe("ON", Optional(GrantClassType, "::"), GrantSecurable);
-            gb.Rule(GrantClassType).CanBe(Choice("LOGIN", "DATABASE", "OBJECT", "ROLE", "SCHEMA", "USER"));
+            gb.Rule(GrantClassType).CanBe(KeywordChoice("LOGIN DATABASE OBJECT ROLE SCHEMA USER"));
             gb.Rule(GrantSecurable).CanBe(StrictQualifiedName);
 
             gb.Rule(GrantPrincipalList).Repeat(SeparatedBy(",", GrantPrincipal));
-            gb.Rule(GrantPrincipal)
-                .CanBe(StrictQualifiedName)
-                .Or("PUBLIC");
+            gb.Rule(GrantPrincipal).CanBe(Choice(StrictQualifiedName, "PUBLIC"));
 
             gb.Rule(GrantStatement).OneOf(
                 ["GRANT", GrantPermissionSet, Optional(GrantOnClause), "TO", GrantPrincipalList],
@@ -45,24 +41,16 @@ namespace DSLKIT.GrammarExamples.MsSql
             var number = context.NumberTerminal;
             var stringLiteral = context.StringLiteralTerminal;
 
-            gb.Rule(DbccDatabaseTarget)
-                .CanBe(StrictIdentifierTerm)
-                .Or(stringLiteral)
-                .Or(UnicodeStringLiteral)
-                .Or(number);
+            gb.Rule(DbccDatabaseTarget).CanBe(Choice(StrictIdentifierTerm, stringLiteral, UnicodeStringLiteral, number));
             gb.Rule(DbccCheckdbArguments)
                 .CanBe(DbccDatabaseTarget, Optional(",", "NOINDEX"))
                 .Or(DbccDatabaseTarget, ",", Choice("REPAIR_ALLOW_DATA_LOSS", "REPAIR_FAST", "REPAIR_REBUILD"));
 
             gb.Rule(DbccCheckdbOption)
-                .CanBe(Choice(
-                    "ALL_ERRORMSGS",
-                    "EXTENDED_LOGICAL_CHECKS",
-                    "NO_INFOMSGS",
-                    "TABLOCK",
-                    "ESTIMATEONLY",
-                    "PHYSICAL_ONLY",
-                    "DATA_PURITY"));
+                .CanBe(KeywordChoice("""
+                    ALL_ERRORMSGS EXTENDED_LOGICAL_CHECKS NO_INFOMSGS TABLOCK ESTIMATEONLY
+                    PHYSICAL_ONLY DATA_PURITY
+                    """));
             gb.Rule(DbccOptionValue).CanBe(number);
             gb.Rule(DbccCheckdbOption).CanBe("MAXDOP", "=", DbccOptionValue);
             gb.Rule(DbccCheckdbOptionList).Repeat(SeparatedBy(",", DbccCheckdbOption));
@@ -83,21 +71,13 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe("DBCC", "TRACEON", Parens(DbccTraceNumbers, Optional(",", "-", number)))
                 .Or("DBCC", "TRACEON", Parens(DbccTraceNumbers, Optional(",", "-", number)), "WITH", "NO_INFOMSGS");
 
-            gb.Rule(DbccFreeProcCacheTarget)
-                .CanBe(StrictIdentifierTerm)
-                .Or(stringLiteral)
-                .Or(UnicodeStringLiteral)
-                .Or(number)
-                .Or(gb.Rule(VariableReference));
+            gb.Rule(DbccFreeProcCacheTarget).CanBe(
+                Choice(StrictIdentifierTerm, stringLiteral, UnicodeStringLiteral, number, gb.Rule(VariableReference)));
             gb.Rule(DbccStatement)
                 .CanBe("DBCC", "FREEPROCCACHE", Optional(Parens(DbccFreeProcCacheTarget)))
                 .Or("DBCC", "FREEPROCCACHE", Optional(Parens(DbccFreeProcCacheTarget)), "WITH", "NO_INFOMSGS");
 
-            gb.Rule(DbccShrinkFileTarget)
-                .CanBe(StrictIdentifierTerm)
-                .Or(stringLiteral)
-                .Or(UnicodeStringLiteral)
-                .Or(number);
+            gb.Rule(DbccShrinkFileTarget).CanBe(Choice(StrictIdentifierTerm, stringLiteral, UnicodeStringLiteral, number));
             gb.Rule(DbccShrinkFileArguments)
                 .CanBe(DbccShrinkFileTarget, Optional(",", number))
                 .Or(DbccShrinkFileTarget, ",", Choice("EMPTYFILE", "NOTRUNCATE", "TRUNCATEONLY"))
@@ -149,7 +129,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ["MAXDOP", "=", Expression], ["ONLINE", "=", "ON"], ["ONLINE", "=", "OFF"],
                 ["MOVE", "TO", DropMoveToTarget],
                 [Choice(Seq("MOVE", "TO", DropMoveToTarget), Seq()), "FILESTREAM_ON", DropFileStreamTarget]);
-            gb.Rule(DropMoveToTarget).OneOf([QualifiedName], [QualifiedName, Parens(AdminIdentifierTerm)]);
+            gb.Rule(DropMoveToTarget).CanBe(QualifiedName, Optional(Parens(AdminIdentifierTerm)));
             gb.Rule(DropFileStreamTarget)
                 .CanBe(QualifiedName);
 
@@ -177,9 +157,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             var stringLiteral = context.StringLiteralTerminal;
 
-            gb.Rule(StatisticsIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe("NAME");
+            gb.Rule(StatisticsIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "NAME"));
             gb.Rule(StatisticsIdentifierList).Repeat(SeparatedBy(",", StatisticsIdentifierTerm));
 
             gb.Rule(TruncateStatement).CanBe("TRUNCATE", "TABLE", QualifiedName);
@@ -188,9 +166,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 "CREATE", "TABLE", QualifiedName, Optional("WITH", Parens(CreateTableOptionList)), "AS",
                 QueryExpression);
 
-            gb.Rule(AlterDatabaseTarget)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe("CURRENT");
+            gb.Rule(AlterDatabaseTarget).CanBe(Choice(StrictIdentifierTerm, "CURRENT"));
             gb.Rule(AlterDatabaseStatement)
                 .CanBe("ALTER", "DATABASE", AlterDatabaseTarget, "SET", AlterDatabaseSetOption)
                 .Or("ALTER", "DATABASE", "SCOPED", "CONFIGURATION", "CLEAR", StrictIdentifierTerm)
@@ -255,13 +231,13 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(CreateStatisticsStatement).CanBe(
                 "CREATE", "STATISTICS", StrictIdentifierTerm, "ON", QualifiedName,
-                Parens(StatisticsIdentifierList, Optional(")", "WITH", "(", IndexOptionList)));
+                Parens(StatisticsIdentifierList), Optional("WITH", Parens(IndexOptionList)));
 
             gb.Rule(DropTypeStatement).CanBe("DROP", "TYPE", Optional("IF", "EXISTS"), QualifiedName);
 
             gb.Rule(DropColumnEncryptionKeyStatement).CanBe("DROP", "COLUMN", Choice("ENCRYPTION", "MASTER"), "KEY", StrictIdentifierTerm);
 
-            gb.Rule(RevertStatement).OneOf(["REVERT"], ["REVERT", "WITH", "COOKIE", "=", Expression]);
+            gb.Rule(RevertStatement).CanBe("REVERT", Optional("WITH", "COOKIE", "=", Expression));
             gb.Rule(DropEventSessionStatement).CanBe(
                 "DROP", "EVENT", "SESSION", StrictIdentifierTerm, "ON", Choice("DATABASE", "SERVER"));
 

@@ -11,9 +11,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             var forSystemTimeStart = context.ForSystemTimeStartTerminal;
 
-            gb.Rule(SchemaDdlIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe("NAME");
+            gb.Rule(SchemaDdlIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "NAME"));
             gb.Rule(SchemaDdlIdentifierList).Repeat(SeparatedBy(",", SchemaDdlIdentifierTerm));
 
             gb.Rule(CreateTableFileTableClause).CanBe("AS", "FILETABLE");
@@ -41,17 +39,13 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateTableFileStreamClauseOpt).CanBe(Optional(CreateIndexFileStreamClause));
 
             gb.Rule(CreateTableElementList).Repeat(SeparatedBy(",", CreateTableElement));
-            gb.Rule(CreateTableElement)
-                .CanBe(CreateTableColumnDefinition)
-                .Or(CreateTableComputedColumn)
-                .Or(CreateTableColumnSet)
-                .Or(CreateTableConstraint)
-                .Or(CreateTableTableIndex);
+            gb.Rule(CreateTableElement).CanBe(
+                Choice(CreateTableColumnDefinition, CreateTableComputedColumn, CreateTableColumnSet, CreateTableConstraint, CreateTableTableIndex));
 
             gb.Rule(CreateTableColumnDefinition).CanBe(SchemaDdlIdentifierTerm, TypeSpec, Optional(CreateTableColumnOptionList));
             gb.Rule(CreateTableColumnOptionList).Repeat(OneOrMore(CreateTableColumnOption));
             gb.Rule(CreateTableColumnOption).OneOf([Optional("NOT"), "NULL"], ["PRIMARY", "KEY"]);
-            gb.Rule(CreateTableColumnOption).CanBe(Choice("UNIQUE", "SPARSE", "PERSISTED", "ROWGUIDCOL", "COLUMN_SET"));
+            gb.Rule(CreateTableColumnOption).CanBe(KeywordChoice("UNIQUE SPARSE PERSISTED ROWGUIDCOL COLUMN_SET"));
             gb.Rule(CreateTableColumnOption).OneOf(
                 ["FOR", "ALL_SPARSE_COLUMNS"], ["FILESTREAM"], ["DEFAULT", Expression],
                 ["IDENTITY", Optional(Parens(Expression, ",", Expression))], ["COLLATE", StrictIdentifierTerm],
@@ -87,9 +81,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ["DEFAULT", Expression, "FOR", SchemaDdlIdentifierTerm],
                 ["DEFAULT", Parens(Expression), "FOR", SchemaDdlIdentifierTerm]);
 
-            gb.Rule(CreateTableColumnKeyClusterType)
-                .CanBe("CLUSTERED")
-                .Or("NONCLUSTERED");
+            gb.Rule(CreateTableColumnKeyClusterType).CanBe(Choice("CLUSTERED", "NONCLUSTERED"));
 
             gb.Rule(CreateTableConstraintClusterType).OneOf(["NONCLUSTERED", "HASH"], ["CLUSTERED"], ["NONCLUSTERED"]);
 
@@ -128,11 +120,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [Choice("ENABLE", "DISABLE"), "TRIGGER", AlterTableTriggerTarget], ["ADD", CreateTablePeriodClause],
                 ["DROP", "PERIOD", forSystemTimeStart, "SYSTEM_TIME"], ["SET", Parens(IndexOptionList)]);
             gb.Rule(AlterTableAddItemList).Repeat(SeparatedBy(",", AlterTableAddItem));
-            gb.Rule(AlterTableAddItem)
-                .CanBe(CreateTableColumnDefinition)
-                .Or(CreateTableConstraint)
-                .Or(CreateTableTableIndex)
-                .Or(CreateTableComputedColumn);
+            gb.Rule(AlterTableAddItem).CanBe(
+                Choice(CreateTableColumnDefinition, CreateTableConstraint, CreateTableTableIndex, CreateTableComputedColumn));
             gb.Rule(AlterTableAlterColumnAction)
                 .CanBe(SchemaDdlIdentifierTerm, TypeSpec, Optional(AlterTableColumnOptionList))
                 .Or(SchemaDdlIdentifierTerm, Choice("ADD", "DROP"), AlterTableColumnOptionList);
@@ -142,12 +131,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(AlterTableDropItem).OneOf(
                 [Choice("COLUMN", "CONSTRAINT"), SchemaDdlIdentifierTerm], ["CONSTRAINT", "ALL"]);
             gb.Rule(AlterTableCheckMode).CanBe(Choice("CHECK", "NOCHECK"));
-            gb.Rule(AlterTableConstraintTarget)
-                .CanBe(SchemaDdlIdentifierTerm)
-                .CanBe("ALL");
-            gb.Rule(AlterTableTriggerTarget)
-                .CanBe(SchemaDdlIdentifierTerm)
-                .CanBe("ALL");
+            gb.Rule(AlterTableConstraintTarget).CanBe(Choice(SchemaDdlIdentifierTerm, "ALL"));
+            gb.Rule(AlterTableTriggerTarget).CanBe(Choice(SchemaDdlIdentifierTerm, "ALL"));
 
             gb.Rule(CreateKeyListIndexHead).CanBe(
                 "CREATE",
@@ -202,10 +187,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 COMPRESS_ALL_ROW_GROUPS LOB_COMPACTION RESUMABLE
                 """));
 
-            gb.Rule(IndexOptionValue)
-                .CanBe(Expression)
-                .Or(IndexOnOffValue);
-            gb.Rule(IndexOptionValue).CanBe(Choice("NONE", "SELF", "BLOCKERS", "ROW", "COLUMNSTORE_ARCHIVE"));
+            gb.Rule(IndexOptionValue).CanBe(Choice(Expression, IndexOnOffValue));
+            gb.Rule(IndexOptionValue).CanBe(KeywordChoice("NONE SELF BLOCKERS ROW COLUMNSTORE_ARCHIVE"));
             gb.Rule(IndexOptionValue).OneOf(
                 [Expression, "MINUTES"], [Choice(IndexOnOffValue, Seq()), Parens(IndexOptionList)]);
             gb.Rule(IndexOnOffValue).CanBe(Choice("ON", "OFF"));
@@ -226,13 +209,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(IndexPartitionItem).OneOf([Expression], [Expression, "TO", Expression]);
 
             gb.Rule(AlterIndexStatement).CanBe("ALTER", "INDEX", AlterIndexTarget, "ON", QualifiedName, AlterIndexAction);
-            gb.Rule(AlterIndexTarget)
-                .CanBe(SchemaDdlIdentifierTerm)
-                .CanBe("ALL");
+            gb.Rule(AlterIndexTarget).CanBe(Choice(SchemaDdlIdentifierTerm, "ALL"));
             gb.Rule(AlterIndexAction).OneOf(
-                ["REBUILD"], ["REBUILD", AlterIndexRebuildSpec], ["DISABLE"], ["REORGANIZE"],
-                ["REORGANIZE", AlterIndexReorganizeSpec], ["SET", Parens(IndexOptionList)], ["RESUME"],
-                ["RESUME", AlterIndexResumeSpec], ["PAUSE"], ["ABORT"]);
+                ["REBUILD", Optional(AlterIndexRebuildSpec)], ["DISABLE"],
+                ["REORGANIZE", Optional(AlterIndexReorganizeSpec)], ["SET", Parens(IndexOptionList)],
+                ["RESUME", Optional(AlterIndexResumeSpec)], ["PAUSE"], ["ABORT"]);
 
             gb.Rule(AlterIndexRebuildSpec)
                 .CanBe("WITH", Parens(IndexOptionList))
@@ -293,10 +274,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ["TRUSTWORTHY", Optional("="), CreateDatabaseOnOffValue], ["LEDGER", "=", CreateDatabaseOnOffValue],
                 ["PERSISTENT_LOG_BUFFER", "=", "ON", Parens("DIRECTORY_NAME", "=", stringLiteral)]);
 
-            gb.Rule(CreateDatabaseOptionValue)
-                .CanBe(number)
-                .Or(StrictIdentifierTerm)
-                .Or(stringLiteral);
+            gb.Rule(CreateDatabaseOptionValue).CanBe(Choice(number, StrictIdentifierTerm, stringLiteral));
 
             gb.Rule(CreateDatabaseOnOffValue).CanBe(Choice("ON", "OFF"));
 
@@ -309,9 +287,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateDatabaseFilespec).CanBe(
                 Parens("NAME", "=", CreateDatabaseFileName, ",", "FILENAME", "=", stringLiteral, Optional(",", CreateDatabaseFilespecOptionList)));
 
-            gb.Rule(CreateDatabaseFileName)
-                .CanBe(StrictIdentifierTerm)
-                .Or(stringLiteral);
+            gb.Rule(CreateDatabaseFileName).CanBe(Choice(StrictIdentifierTerm, stringLiteral));
 
             gb.Rule(CreateDatabaseFilespecOptionList).Repeat(SeparatedBy(",", CreateDatabaseFilespecOption));
             gb.Rule(CreateDatabaseFilespecOption).OneOf(
@@ -328,9 +304,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(CreateDatabaseSizeUnit).CanBe(Choice("KB", "MB", "GB", "TB"));
 
-            gb.Rule(CreateDatabaseGrowthUnit)
-                .CanBe(CreateDatabaseSizeUnit)
-                .Or("%");
+            gb.Rule(CreateDatabaseGrowthUnit).CanBe(Choice(CreateDatabaseSizeUnit, "%"));
         }
     }
 }

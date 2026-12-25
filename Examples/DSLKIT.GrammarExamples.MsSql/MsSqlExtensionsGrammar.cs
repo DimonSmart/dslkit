@@ -15,14 +15,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateTriggerFireClause).CanBe("INSTEAD", "OF", CreateTriggerEventList);
 
             gb.Rule(CreateTriggerEventList).Repeat(SeparatedBy(",", CreateTriggerEvent));
-            gb.Rule(CreateTriggerEvent)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe(Choice("INSERT", "UPDATE", "DELETE"));
+            gb.Rule(CreateTriggerEvent).CanBe(Choice(StrictIdentifierTerm, "INSERT", "UPDATE", "DELETE"));
 
             gb.Rule(CreateTriggerWithOptionList).Repeat(SeparatedBy(",", CreateTriggerWithOption));
-            gb.Rule(CreateTriggerWithOption)
-                .CanBe(CreateProcExecuteAsClause)
-                .CanBe(Choice("ENCRYPTION", "SCHEMABINDING", "NATIVE_COMPILATION"));
+            gb.Rule(CreateTriggerWithOption).CanBe(
+                Choice(CreateProcExecuteAsClause, "ENCRYPTION", "SCHEMABINDING", "NATIVE_COMPILATION"));
 
             gb.Rule(CreateTriggerStatement).CanBe(
                 CreateTriggerHead, QualifiedName, "ON", QualifiedName, Optional("WITH", CreateTriggerWithOptionList),
@@ -41,9 +38,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         public static void BuildGraphGrammar(GrammarBuilder gb, ITerminal number)
         {
-            gb.Rule(GraphIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe(Choice("NAME", "SOURCE", "TARGET"));
+            gb.Rule(GraphIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "NAME", "SOURCE", "TARGET"));
             gb.Rule(MatchGraphPattern).CanBe(MatchGraphPath);
             gb.Rule(MatchGraphPattern).CanBe("SHORTEST_PATH", Parens(MatchGraphShortestPath));
             gb.Rule(MatchGraphPattern).CanBe(MatchGraphPattern, "AND", MatchGraphPath);
@@ -60,13 +55,10 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         public static void BuildMergeGrammar(GrammarBuilder gb)
         {
-            gb.Rule(MergeAliasTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe(Choice("NAME", "SOURCE", "TARGET"));
-            gb.Rule(MergeTargetTable).OneOf(
-                [QualifiedName, Optional("AS", MergeAliasTerm)], [QualifiedName, MergeAliasTerm],
-                [QualifiedName, "WITH", Parens(TableHintLimitedList), Optional("AS", MergeAliasTerm)],
-                [QualifiedName, "WITH", Parens(TableHintLimitedList), MergeAliasTerm]);
+            gb.Rule(MergeAliasTerm).CanBe(Choice(StrictIdentifierTerm, "NAME", "SOURCE", "TARGET"));
+            gb.Rule(MergeTargetTable).CanBe(
+                QualifiedName, Optional("WITH", Parens(TableHintLimitedList)),
+                Optional(Choice("AS", Seq()), MergeAliasTerm));
             gb.Rule(MergeSourceTable).CanBe(TableSource);
             gb.Rule(MergeOutputClauseOpt).CanBe(Optional(DeleteOutputClause));
             gb.Rule(MergeOptionClauseOpt).CanBe(Optional(OptionClause));
@@ -111,14 +103,12 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         public static void BuildExternalObjectGrammar(GrammarBuilder gb)
         {
-            gb.Rule(ExternalObjectIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe("NAME");
+            gb.Rule(ExternalObjectIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "NAME"));
             gb.Rule(ExternalObjectQualifiedName).Repeat(SeparatedBy(".", ExternalObjectIdentifierTerm));
             gb.Rule(ExternalObjectQualifiedName).CanBe(ExternalObjectQualifiedName, ".", ".", ExternalObjectIdentifierTerm);
             gb.Rule(CreateExternalTableStatement).CanBe(
                 "CREATE", "EXTERNAL", "TABLE", QualifiedName,
-                Parens(CreateTableElementList, Optional(")", "WITH", "(", ExternalTableOptionList)));
+                Parens(CreateTableElementList), Optional("WITH", Parens(ExternalTableOptionList)));
             gb.Rule(ExternalTableOptionList).Repeat(SeparatedBy(",", Seq(
                 KeywordChoice("""
                     LOCATION DATA_SOURCE FILE_FORMAT REJECT_TYPE REJECT_VALUE
@@ -153,9 +143,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         public static void BuildSynapseGrammar(GrammarBuilder gb)
         {
-            gb.Rule(PredictIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe(Choice("NAME", "MODEL", "DATA"));
+            gb.Rule(PredictIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "NAME", "MODEL", "DATA"));
             gb.Rule(FunctionCall).CanBe("PREDICT", Parens(PredictArgList));
             gb.Rule(PredictArgList).Repeat(SeparatedBy(",", PredictArg));
             gb.Rule(PredictArg).CanBe(PredictIdentifierTerm, "=", Expression, Optional("AS", PredictIdentifierTerm));

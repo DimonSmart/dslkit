@@ -32,9 +32,9 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(Expression).CanBe(AdditiveExpression);
 
-            gb.Rule(BooleanOrExpression).OneOf([BooleanAndExpression], [BooleanOrExpression, "OR", BooleanAndExpression]);
+            gb.Rule(BooleanOrExpression).Repeat(SeparatedBy("OR", BooleanAndExpression));
 
-            gb.Rule(BooleanAndExpression).OneOf([BooleanNotExpression], [BooleanAndExpression, "AND", BooleanNotExpression]);
+            gb.Rule(BooleanAndExpression).Repeat(SeparatedBy("AND", BooleanNotExpression));
 
             gb.Rule(BooleanNotExpression).OneOf([BooleanPrimary], ["NOT", BooleanNotExpression]);
 
@@ -52,29 +52,17 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(InPredicateValue).CanBe(Parens(Choice(ExpressionList, QueryExpression)));
 
-            gb.Rule(ComparisonOperator)
-                .CanBe("=")
-                .Or("<>")
-                .Or("!=")
-                .Or("<")
-                .Or("<=")
-                .Or(">")
-                .Or(">=");
+            gb.Rule(ComparisonOperator).CanBe(Choice("=", "<>", "!=", "<", "<=", ">", ">="));
 
-            gb.Rule(AdditiveExpression).CanBe(
-                Optional(AdditiveExpression, Choice("+", "-", "&", "|", "^")), MultiplicativeExpression);
+            gb.Rule(AdditiveExpression).Repeat(SeparatedBy(Choice("+", "-", "&", "|", "^"), MultiplicativeExpression));
 
-            gb.Rule(MultiplicativeExpression).OneOf(
-                [UnaryExpression], [MultiplicativeExpression, Choice("*", "/", "%"), UnaryExpression]);
+            gb.Rule(MultiplicativeExpression).Repeat(SeparatedBy(Choice("*", "/", "%"), UnaryExpression));
 
             gb.Rule(UnaryExpression).OneOf([CollateExpression], [Choice("+", "-", "~"), UnaryExpression]);
 
             gb.Rule(CollateExpression).OneOf([PrimaryExpression], [CollateExpression, "COLLATE", StrictIdentifierTerm]);
 
-            gb.Rule(PrimaryExpression)
-                .CanBe(Literal)
-                .Or(UnicodeStringLiteral)
-                .Or(VariableReference);
+            gb.Rule(PrimaryExpression).CanBe(Choice(Literal, UnicodeStringLiteral, VariableReference));
             if (hasGraphExtensions)
             {
                 gb.Rule(PrimaryExpression).CanBe(graphColumnRef);
@@ -89,8 +77,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [QualifiedName, Parens(Optional("DISTINCT"), FunctionArgumentList)],
                 [QualifiedName, Parens("ALL", FunctionArgumentList)],
                 [QualifiedName, Parens(FunctionArgumentList, ",", "*", ",", FunctionArgumentList)],
-                [QualifiedName, ".", ContextualIdentifierTerm, Parens(Optional(FunctionArgumentList))],
-                [VariableReference, ".", ContextualIdentifierTerm, Parens(Optional(FunctionArgumentList))],
+                [Choice(QualifiedName, VariableReference), ".", ContextualIdentifierTerm, Parens(Optional(FunctionArgumentList))],
                 [Choice("LEFT", "RIGHT", "COALESCE", "NULLIF"), Parens(FunctionArgumentList)],
                 ["IIF", Parens(IifArgumentList)], ["UPDATE", Parens(FunctionArgumentList)],
                 ["NEXT", ContextualIdentifierTerm, "FOR", QualifiedName], ["OPENROWSET", Parens(OpenRowsetBulk)]);
@@ -98,22 +85,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(OpenRowsetBulkOptionList).Repeat(SeparatedBy(",", OpenRowsetBulkOption));
             gb.Rule(OpenRowsetBulkOption).CanBe(Choice("SINGLE_BLOB", "SINGLE_CLOB", "SINGLE_NCLOB"));
             gb.Rule(OpenRowsetBulkOption).OneOf(
-                [Choice(
-                        "DATA_SOURCE",
-                        "CODEPAGE",
-                        "DATAFILETYPE",
-                        "FORMAT",
-                        "FORMATFILE",
-                        "FORMATFILE_DATA_SOURCE",
-                        "FIELDTERMINATOR",
-                        "FIELDQUOTE",
-                        "ROWTERMINATOR",
-                        "FIRSTROW",
-                        "LASTROW",
-                        "MAXERRORS",
-                        "ERRORFILE",
-                        "ERRORFILE_DATA_SOURCE",
-                        "ROWS_PER_BATCH"), "=", NamedOptionValue],
+                [KeywordChoice("""
+                    DATA_SOURCE CODEPAGE DATAFILETYPE FORMAT FORMATFILE FORMATFILE_DATA_SOURCE
+                    FIELDTERMINATOR FIELDQUOTE ROWTERMINATOR FIRSTROW LASTROW MAXERRORS ERRORFILE
+                    ERRORFILE_DATA_SOURCE ROWS_PER_BATCH
+                    """), "=", NamedOptionValue],
                 ["ORDER", Parens(CreateTableKeyColumnList)]);
             gb.Rule(FunctionArgumentList).Repeat(SeparatedBy(",", Expression));
             gb.Rule(IifArgumentList).CanBe(SearchCondition, ",", Expression, ",", Expression);
@@ -125,7 +101,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(OverClause).CanBe("OVER", Parens(OverSpec));
             gb.Rule(OverPartitionClause).CanBe("PARTITION", "BY", ExpressionList);
-            gb.Rule(OverFrameExtentOpt).OneOf([], ["ROWS", FrameClause], ["RANGE", FrameClause]);
+            gb.Rule(OverFrameExtentOpt).CanBe(Optional(Choice("ROWS", "RANGE"), FrameClause));
             gb.Rule(OverOrderClause).CanBe("ORDER", "BY", OrderItemList, OverFrameExtentOpt);
             gb.Rule(OverSpec).OneOf([], [OverPartitionClause], [OverOrderClause], [OverPartitionClause, OverOrderClause]);
 
@@ -135,10 +111,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ["UNBOUNDED", Choice("PRECEDING", "FOLLOWING")], ["CURRENT", "ROW"],
                 [number, Choice("PRECEDING", "FOLLOWING")]);
 
-            gb.Rule(Literal)
-                .CanBe(number)
-                .Or(stringLiteral)
-                .Or("NULL");
+            gb.Rule(Literal).CanBe(Choice(number, stringLiteral, "NULL"));
             gb.Rule(UnicodeStringLiteral).CanBe("N", stringLiteral);
             gb.Rule(VariableReference).CanBe(variable);
 

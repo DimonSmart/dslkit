@@ -12,9 +12,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             var stringLiteral = context.StringLiteralTerminal;
 
-            gb.Rule(ExecuteIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe("NAME");
+            gb.Rule(ExecuteIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "NAME"));
 
             gb.Rule(ExecuteStatement).OneOf(
                 [Choice("EXEC", "EXECUTE"), ExecuteModuleCall], [Choice("EXEC", "EXECUTE"), ExecuteDynamicCall],
@@ -25,9 +23,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe(Optional(ExecuteReturnAssignment), ExecuteModuleTarget)
                 .Or(Optional(ExecuteReturnAssignment), ExecuteModuleTarget, ExecuteArgList);
             gb.Rule(ExecuteReturnAssignment).CanBe(VariableReference, "=");
-            gb.Rule(ExecuteModuleTarget)
-                .CanBe(QualifiedName)
-                .Or(VariableReference);
+            gb.Rule(ExecuteModuleTarget).CanBe(Choice(QualifiedName, VariableReference));
 
             gb.Rule(ExecuteArgList).Repeat(SeparatedBy(",", ExecuteArg));
             gb.Rule(ExecuteArg).CanBe(Optional(ExecuteArgNamePrefix), ExecuteArgValue);
@@ -54,12 +50,11 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or(Parens(Expression), Optional(ExecuteAsContext), ExecuteAtClause)
                 .Or(Parens(Expression, ExecuteLinkedArgList), Optional(ExecuteAsContext))
                 .Or(Parens(Expression, ExecuteLinkedArgList), Optional(ExecuteAsContext), ExecuteAtClause);
-            gb.Rule(ExecuteLinkedArgList).OneOf([",", ExecuteLinkedArg], [ExecuteLinkedArgList, ",", ExecuteLinkedArg]);
+            gb.Rule(ExecuteLinkedArgList).Repeat(OneOrMore(",", ExecuteLinkedArg));
             gb.Rule(ExecuteLinkedArg).OneOf([Expression], [VariableReference, Choice("OUTPUT", "OUT")]);
+            var executeAs = Seq("AS", Choice("LOGIN", "USER"), "=");
             gb.Rule(ExecuteAsContext).OneOf(
-                ["AS", "LOGIN", "=", stringLiteral], ["AS", "USER", "=", stringLiteral],
-                ["AS", "LOGIN", "=", UnicodeStringLiteral], ["AS", "USER", "=", UnicodeStringLiteral],
-                ["AS", "LOGIN", "=", StrictIdentifierTerm], ["AS", "USER", "=", StrictIdentifierTerm]);
+                [executeAs, stringLiteral], [executeAs, UnicodeStringLiteral], [executeAs, StrictIdentifierTerm]);
             gb.Rule(ExecuteAtClause).CanBe("AT", Optional("DATA_SOURCE"), ExecuteIdentifierTerm);
 
             gb.Rule(UseStatement).CanBe("USE", StrictIdentifierTerm);

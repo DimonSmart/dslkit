@@ -23,7 +23,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(StatementList).OneOf(
                 [Statement], [StatementList, StatementSeparatorList, Statement],
                 [StatementList, ImplicitStatementNoLeadingWith]);
-            gb.Rule(StatementListOpt).OneOf([], [StatementList], [StatementList, StatementSeparatorList]);
+            gb.Rule(StatementListOpt).CanBe(Optional(StatementList, Optional(StatementSeparatorList)));
             gb.Rule(StatementSeparatorList).Repeat(OneOrMore(StatementSeparator));
             gb.Rule(StatementSeparator).CanBe(";");
             gb.Rule(Statement).CanBe(Choice(StatementNoLeadingWith, LeadingWithStatement));
@@ -44,7 +44,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             leadingWithAlternatives.AddRange(additionalWithClauseLeadingAlternatives);
             gb.Rule(LeadingWithStatement).CanBe(Choice([.. leadingWithAlternatives]));
 
-            gb.Rule(QueryStatement).OneOf([QueryExpression], [WithClause, QueryExpression]);
+            gb.Rule(QueryStatement).CanBe(Optional(WithClause), QueryExpression);
             gb.Rule(QueryStatementNoLeadingWith).CanBe(QueryExpression);
             gb.Rule(ImplicitQueryStatementNoLeadingWith).CanBe(ImplicitQueryExpression);
 

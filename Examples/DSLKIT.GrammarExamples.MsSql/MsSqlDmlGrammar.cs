@@ -12,12 +12,8 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             var graphColumnRef = context.GraphColumnRefTerminal;
 
-            gb.Rule(DmlIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe(Choice("NAME", "SOURCE", "TARGET"));
-            gb.Rule(DmlObjectIdentifierTerm)
-                .CanBe(StrictIdentifierTerm)
-                .CanBe("POLICY");
+            gb.Rule(DmlIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "NAME", "SOURCE", "TARGET"));
+            gb.Rule(DmlObjectIdentifierTerm).CanBe(Choice(StrictIdentifierTerm, "POLICY"));
             gb.Rule(DmlIdentifierList).Repeat(SeparatedBy(",", DmlIdentifierTerm));
             gb.Rule(DmlQualifiedName).Repeat(SeparatedBy(".", DmlObjectIdentifierTerm));
             gb.Rule(DmlQualifiedName).CanBe(DmlQualifiedName, ".", ".", DmlObjectIdentifierTerm);
@@ -33,29 +29,22 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [QualifiedName, Choice("=", CompoundAssignOp), Expression],
                 [VariableReference, Choice("=", CompoundAssignOp), Expression], [FunctionCall]);
 
-            gb.Rule(CompoundAssignOp)
-                .CanBe("+=")
-                .Or("-=")
-                .Or("*=")
-                .Or("/=")
-                .Or("%=")
-                .Or("&=")
-                .Or("|=")
-                .Or("^=");
+            gb.Rule(CompoundAssignOp).CanBe(Choice("+=", "-=", "*=", "/=", "%=", "&=", "|=", "^="));
 
             gb.Rule(InsertStatement)
                 .CanBe("INSERT", InsertTarget, "VALUES", RowValueList)
                 .Or("INSERT", InsertTarget, Choice(ExecuteStatement, QueryExpression))
                 .Or("INSERT", InsertTarget, DeleteOutputClause, "VALUES", RowValueList)
                 .Or("INSERT", InsertTarget, DeleteOutputClause, QueryExpression);
+            var optionalInto = Choice("INTO", Seq());
             gb.Rule(InsertTarget).OneOf(
-                [Choice("INTO", Seq()), DmlQualifiedName],
-                [Choice("INTO", Seq()), DmlQualifiedName, Parens(InsertColumnList)],
-                [Choice("INTO", Seq()), VariableReference],
-                [Choice("INTO", Seq()), VariableReference, Parens(InsertColumnList)],
-                [Choice("INTO", Seq()), DmlQualifiedName, "WITH", Parens(TableHintLimitedList)],
+                [optionalInto, DmlQualifiedName],
+                [optionalInto, DmlQualifiedName, Parens(InsertColumnList)],
+                [optionalInto, VariableReference],
+                [optionalInto, VariableReference, Parens(InsertColumnList)],
+                [optionalInto, DmlQualifiedName, "WITH", Parens(TableHintLimitedList)],
                 ["INTO", DmlQualifiedName, Parens(InsertColumnList), "WITH", Parens(TableHintLimitedList)],
-                [Choice("INTO", Seq()), DmlQualifiedName, "WITH", Parens(TableHintLimitedList), Parens(InsertColumnList)]);
+                [optionalInto, DmlQualifiedName, "WITH", Parens(TableHintLimitedList), Parens(InsertColumnList)]);
             gb.Rule(InsertColumnList).Repeat(SeparatedBy(",", DmlIdentifierTerm));
             if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
@@ -71,9 +60,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(DeleteTopClause).CanBe("TOP", Parens(Expression), Optional("PERCENT"));
 
-            gb.Rule(DeleteTarget)
-                .CanBe(DeleteTargetSimple)
-                .Or(DeleteTargetRowset);
+            gb.Rule(DeleteTarget).CanBe(Choice(DeleteTargetSimple, DeleteTargetRowset));
 
             // Ordinary identifiers and POLICY use DmlQualifiedName, including one-part names.
             // Keep NAME/SOURCE/TARGET as distinct DELETE aliases without a second StrictIdentifierTerm path.
@@ -101,9 +88,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(DeleteOptionOpt).CanBe(Optional(DeleteOptionClause));
 
             gb.Rule(DeleteOutputClause).CanBe("OUTPUT", SelectItemList, Optional("INTO", DeleteOutputTarget, DeleteOutputIntoColumnListOpt));
-            gb.Rule(DeleteOutputTarget)
-                .CanBe(DmlQualifiedName)
-                .Or(VariableReference);
+            gb.Rule(DeleteOutputTarget).CanBe(Choice(DmlQualifiedName, VariableReference));
             gb.Rule(DeleteOutputIntoColumnListOpt).CanBe(Optional(Parens(DmlIdentifierList)));
 
             gb.Rule(DeleteSourceFromClause).CanBe("FROM", TableSourceList);

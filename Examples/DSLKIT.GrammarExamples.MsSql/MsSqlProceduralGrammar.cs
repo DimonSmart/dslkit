@@ -39,7 +39,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(PrintStatement).CanBe("PRINT", Expression);
 
-            gb.Rule(ReturnStatement).OneOf(["RETURN"], ["RETURN", Expression]);
+            gb.Rule(ReturnStatement).CanBe("RETURN", Optional(Expression));
 
             gb.Rule(TransactionStatement)
                 .CanBe("BEGIN", Choice("TRAN", "TRANSACTION"))
@@ -56,10 +56,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(RaiserrorWithOptionList).Repeat(SeparatedBy(",", RaiserrorWithOption));
             gb.Rule(RaiserrorWithOption).CanBe(Choice("LOG", "NOWAIT", "SETERROR"));
 
-            gb.Rule(ThrowStatement).OneOf(["THROW"], ["THROW", Expression, ",", Expression, ",", Expression]);
-            gb.Rule(LoopControlStatement)
-                .CanBe("BREAK")
-                .CanBe("CONTINUE");
+            gb.Rule(ThrowStatement).CanBe("THROW", Optional(Expression, ",", Expression, ",", Expression));
+            gb.Rule(LoopControlStatement).CanBe(Choice("BREAK", "CONTINUE"));
             gb.Rule(GotoStatement).CanBe("GOTO", StrictIdentifierTerm);
             gb.Rule(LabelOnlyStatement).CanBe(StrictIdentifierTerm, ":");
             gb.Rule(LabelStatement).CanBe(LabelOnlyStatement);
