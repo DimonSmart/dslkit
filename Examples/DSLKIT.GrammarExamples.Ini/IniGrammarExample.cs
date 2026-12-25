@@ -91,7 +91,6 @@ namespace DSLKIT.GrammarExamples.Ini
             var property = gb.NT("Property");
             var value = gb.NT("Value");
 
-            gb.Prod("Start").Is(document);
             gb.Prod("Document").Is(lineList);
             gb.Prod("LineList").Is(EmptyTerm.Empty);
             gb.Prod("LineList").Is(line);
@@ -116,7 +115,7 @@ namespace DSLKIT.GrammarExamples.Ini
             gb.Prod("Value").Is(quotedString);
             gb.Prod("Value").Is(word);
 
-            return gb.BuildGrammar("Start");
+            return gb.BuildGrammar("Document");
         }
 
         private static IniDocument BuildDocument(ParseTreeNode root, ICollection<IniDiagnostic> diagnostics)

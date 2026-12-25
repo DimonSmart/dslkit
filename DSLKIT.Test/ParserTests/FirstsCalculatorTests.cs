@@ -38,7 +38,7 @@ namespace DSLKIT.Test.ParserTests
                 .AddProductionsFromString(grammarDefinition)
                 .WithOnFirstsCreated(f =>
                 {
-                    var fext = f.Select(i => new KeyValuePair<string, string>(
+                    var fext = f.Where(i => i.Key.NonTerminal.Name != "__dslkit_start").Select(i => new KeyValuePair<string, string>(
                         i.Key.Term.Name,
                         string.Join(",", i.Value.Select(j => j.Name).OrderBy(j => j))
                     )).Distinct().ToList();

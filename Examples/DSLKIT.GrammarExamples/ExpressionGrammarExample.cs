@@ -62,7 +62,6 @@ namespace DSLKIT.GrammarExamples
             var numberLiteral = gb.NT("NumberLiteral").Ast<NumberNode>();
             var idLiteral = gb.NT("IdLiteral").Ast<IdentifierNode>();
 
-            gb.Prod("Start").Is(program);
             gb.Prod("Program").Is(statements);
 
             gb.Star(statements, statement, ";");
@@ -101,7 +100,7 @@ namespace DSLKIT.GrammarExamples
             gb.Prod("NumberLiteral").Is(number);
             gb.Prod("IdLiteral").Is(identifier);
 
-            return gb.BuildGrammar("Start");
+            return gb.BuildGrammar("Program");
         }
 
         public static LexerSettings CreateLexerSettings(IGrammar grammar)

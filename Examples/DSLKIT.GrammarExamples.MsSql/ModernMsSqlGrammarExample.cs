@@ -82,16 +82,6 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             var tokens = BuildSignificantTokensWithTrivia(rawTokens);
 
-            // An empty significant-token list (e.g. file contains only whitespace/comments)
-            // counts as a valid, empty script — build an empty Script parse tree.
-            // Note: the lexer always appends an EofToken (TermFlags.None) which is NOT
-            // filtered as trivia, so a comment-only file yields tokens=[EofToken] (count=1).
-            // EOF is excluded from significant tokens, so trivia-only batches land here.
-            if (tokens.Count == 0)
-            {
-                return CreateEmptyScriptParseResult(grammarResources);
-            }
-
             return parser.Parse(tokens);
         }
 
@@ -491,7 +481,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             MsSqlExtensionsGrammar.BuildMergeGrammar(gb);
             SqlDialectGrammarModules.Resolve(dialectFeatures).Apply(dialectModuleContext);
 
-            return gb.BuildGrammar("Start");
+            return gb.BuildGrammar("Script");
         }
 
         private static GrammarResources GetGrammarResources(MsSqlDialectFeatures dialectFeatures)
@@ -506,48 +496,7 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             var grammar = BuildGrammarCore(dialectFeatures);
             var lexerSettings = CreateLexerSettings(grammar);
-            var productions = grammar.Productions.ToList();
-            var startProduction = productions.First(p => p.LeftNonTerminal == grammar.Root);
-            if (startProduction.ProductionDefinition.Count != 1 ||
-                startProduction.ProductionDefinition[0] is not INonTerminal scriptNonTerminal)
-            {
-                throw new InvalidOperationException("Unexpected SQL grammar root shape.");
-            }
-
-            var emptyScriptProduction = productions
-                .First(p => p.LeftNonTerminal == scriptNonTerminal &&
-                    p.ProductionDefinition.Count == 1 &&
-                    p.ProductionDefinition[0] is EmptyTerm);
-
-            return new GrammarResources(
-                grammar,
-                lexerSettings,
-                startProduction,
-                emptyScriptProduction,
-                productions.IndexOf(startProduction),
-                productions.IndexOf(emptyScriptProduction));
-        }
-
-        private static ParseResult CreateEmptyScriptParseResult(GrammarResources grammarResources)
-        {
-            var scriptNode = new NonTerminalNode(
-                grammarResources.EmptyScriptProduction.LeftNonTerminal,
-                grammarResources.EmptyScriptProduction,
-                []);
-            var startNode = new NonTerminalNode(
-                grammarResources.StartProduction.LeftNonTerminal,
-                grammarResources.StartProduction,
-                [scriptNode]);
-
-            return new ParseResult
-            {
-                ParseTree = startNode,
-                Productions =
-                [
-                    grammarResources.StartProductionIndex,
-                    grammarResources.EmptyScriptProductionIndex
-                ]
-            };
+            return new GrammarResources(grammar, lexerSettings);
         }
 
         private static bool IsTriviaToken(IToken token)
@@ -584,11 +533,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         private sealed record GrammarResources(
             IGrammar Grammar,
-            LexerSettings LexerSettings,
-            Production StartProduction,
-            Production EmptyScriptProduction,
-            int StartProductionIndex,
-            int EmptyScriptProductionIndex);
+            LexerSettings LexerSettings);
     }
 }
 

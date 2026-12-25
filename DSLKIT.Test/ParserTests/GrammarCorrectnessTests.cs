@@ -72,13 +72,43 @@ public class GrammarCorrectnessTests
         Assert.True(Parses(second, "y"));
     }
 
-    private static bool Parses(Grammar grammar, string source)
+    [Theory]
+    [InlineData("x")]
+    [InlineData("x+x")]
+    [InlineData("x+x+x")]
+    public void RecursiveRootIsReducedNormally(string source)
+    {
+        var gb = new GrammarBuilder();
+        var expr = gb.NT("Expr");
+        gb.Prod(expr).Is(expr, "+", "x");
+        gb.Prod(expr).Is("x");
+        var grammar = gb.BuildGrammar("Expr");
+        var result = Parse(grammar, source);
+        Assert.True(result.IsSuccess);
+        Assert.Equal("Expr", result.ParseTree.Term.Name);
+        Assert.Equal(2, grammar.Productions.Count);
+        Assert.Single(grammar.NonTerminals);
+    }
+
+    [Fact]
+    public void EmptyRootIsAccepted()
+    {
+        var gb = new GrammarBuilder();
+        gb.Prod("Root").Is();
+        var result = Parse(gb.BuildGrammar(), "");
+        Assert.True(result.IsSuccess);
+        Assert.Equal("Root", result.ParseTree.Term.Name);
+    }
+
+    private static bool Parses(Grammar grammar, string source) => Parse(grammar, source).IsSuccess;
+
+    private static ParseResult Parse(Grammar grammar, string source)
     {
         var settings = new LexerSettings();
         foreach (var terminal in grammar.Terminals)
             settings.Add(terminal);
         var tokens = new Lexer.Lexer(settings).GetTokens(new StringSourceStream(source))
             .Where(token => token.Terminal.Flags != TermFlags.Space).ToList();
-        return new SyntaxParser(grammar).Parse(tokens).IsSuccess;
+        return new SyntaxParser(grammar).Parse(tokens);
     }
 }

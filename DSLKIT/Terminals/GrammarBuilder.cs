@@ -178,7 +178,16 @@ namespace DSLKIT.Terminals
         public Grammar BuildGrammar(string? rootProductionName = null)
         {
             var root = GetRootNonTerminal(rootProductionName);
-            var ruleSets = new ItemSetsBuilder(_productions, root).Build().ToList();
+            // The augmented start rule is compiler-owned and never appears in the parse tree.
+            var startName = "__dslkit_start";
+            while (_nonTerminals.ContainsKey(startName) || _terminals.ContainsKey(startName))
+                startName += "_";
+            var start = new NonTerminal(startName);
+            var augmentedProductions = new List<Production>(_productions)
+            {
+                new Production(start, [root])
+            };
+            var ruleSets = new ItemSetsBuilder(augmentedProductions, start).Build().ToList();
             OnRuleSetCreated?.Invoke(ruleSets);
 
             var translationTable = TranslationTableBuilder.Build(ruleSets);
@@ -190,11 +199,11 @@ namespace DSLKIT.Terminals
             var firsts = new FirstsCalculator(exProductions).Calculate();
             OnFirstsCreated?.Invoke(firsts);
 
-            var follows = new FollowCalculator(root, _eof, exProductions, firsts).Calculate();
+            var follows = new FollowCalculator(start, _eof, exProductions, firsts).Calculate();
             OnFollowsCreated?.Invoke(follows);
 
             var actionAndGotoTable = new ActionAndGotoTableBuilder(
-                    root,
+                    start,
                     exProductions,
                     follows,
                     ruleSets,

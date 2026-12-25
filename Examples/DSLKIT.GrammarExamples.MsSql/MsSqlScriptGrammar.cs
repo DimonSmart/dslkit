@@ -46,7 +46,6 @@ namespace DSLKIT.GrammarExamples.MsSql
             var cteIdentifierList = gb.NT("CteIdentifierList");
             var xmlNamespaceAliasTerm = gb.NT("XmlNamespaceAliasTerm");
 
-            gb.Rule("Start").CanBe(script);
             gb.Rule(script).OneOf(
                 statementList,
                 gb.Seq(statementList, statementSeparatorList),
