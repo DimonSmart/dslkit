@@ -25,10 +25,9 @@ namespace DSLKIT.GrammarExamples.MsSql
 
         public override void RegisterStatements(MsSqlStatementRegistry statementRegistry, MsSqlGrammarContext context)
         {
-            statementRegistry.Add(BulkInsertStatement);
-            statementRegistry.Add(CreateSecurityPolicyStatement);
-            statementRegistry.Add(AlterSecurityPolicyStatement);
-            statementRegistry.Add(MergeStatement);
+            statementRegistry.AddRange(
+                BulkInsertStatement, CreateSecurityPolicyStatement, AlterSecurityPolicyStatement,
+                MergeStatement);
 
             if (context.HasFeature(MsSqlDialectFeatures.SynapseExtensions))
             {
@@ -37,8 +36,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             if (context.HasFeature(MsSqlDialectFeatures.ExternalObjects))
             {
-                statementRegistry.Add(CreateExternalTableStatement);
-                statementRegistry.Add(CreateExternalDataSourceStatement);
+                statementRegistry.AddRange(CreateExternalTableStatement, CreateExternalDataSourceStatement);
             }
         }
 
