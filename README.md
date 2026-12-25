@@ -1,102 +1,123 @@
-# DSLKIT
+# DslKit — small languages, native C#
 
-DSLKIT is a .NET parser toolkit for building and running LR-family parsers.
-The implementation in this repository was originally aligned with the tutorial by Stephen Jackson and then extended with tests and visualizers.
+[![Build and Test](https://github.com/DimonSmart/DslKit/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/DimonSmart/DslKit/actions/workflows/build.yml) ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) [![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-blue)](LICENSE)
 
-## Documentation
+**Build a domain-specific language inside your .NET application, with its grammar written directly in C#.** No separate grammar files, code generation, or parser-generator CLI. Define the syntax with ordinary C# expressions and get a lexer, LR parser, parse tree and optional typed AST.
 
-- Documentation index: [docs/README.md](docs/README.md)
-- Cleaned and corrected tutorial: [docs/lalr1-tutorial-cleaned.md](docs/lalr1-tutorial-cleaned.md)
-- INI example mini-docs: [Examples/DSLKIT.GrammarExamples.Ini/docs/README.md](Examples/DSLKIT.GrammarExamples.Ini/docs/README.md)
+[**Try the interactive demo in your browser →**](https://dimonsmart.github.io/dslkit/)
 
-## Implementation Status
+Imagine your application needs a little command language:
 
-The following tutorial stages are implemented in code and covered by tests:
+```text
+copy draft, notes to archive force
+```
 
-- [x] Grammar and production model
-- [x] Lexer and token stream
-- [x] Item set construction
-- [x] Translation (transition) table generation
-- [x] Extended grammar generation
-- [x] FIRST set calculation
-- [x] FOLLOW set calculation
-- [x] Action/Goto table generation
-- [x] Shift-reduce syntax parsing
-- [x] Parse tree / AST helpers
-- [x] Text and Graphviz visualizers
-
-Key test suites:
-
-- `DSLKIT.Test/ParserTests/SetBuilderTests.cs`
-- `DSLKIT.Test/ParserTests/ActionAndGotoTableBuilderTests.cs`
-- `DSLKIT.Test/ParserTests/FirstsCalculatorTests.cs`
-- `DSLKIT.Test/ParserTests/FollowCalculatorTests.cs`
-- `DSLKIT.Test/ParserTests/SyntaxParserTests.cs`
-
-## Declaring a Grammar in C#
-
-Use named rules as ordinary C# values. No separate start production or textual
-grammar parser is required.
+The grammar is one line:
 
 ```csharp
+command.CanBe("copy", SeparatedBy(",", name), "to", name, Optional("force"));
+```
+
+That reads like EBNF, but it is real C#. You can reuse rules, factor shared fragments, use strongly typed rule names and attach your own AST types.
+
+## Why DslKit?
+
+- **Embedded DSLs:** commands, expressions, filters, configuration formats, and compact query languages in your application.
+- **Readable grammars:** sequences, choices, optional parts, repetition and precedence expressed in normal C#.
+- **From text to meaning:** configurable terminals, LR-family parsing, parse trees and typed AST bindings for your own business logic.
+- **Scale when needed:** use small local rules or split a larger grammar into C# modules. The SQL formatter is a non-trivial, working example.
+- **Inspect, don't guess:** parser errors, conflict diagnostics, FIRST/FOLLOW sets, LR states and Action/Goto tables; text and Graphviz visualizers.
+- **Small integration surface:** the core targets .NET 10 and has no external package dependencies. The visualizer and examples are separate projects.
+
+## Quick start
+
+Reference the core project in a .NET 10 application:
+
+```sh
+git clone https://github.com/DimonSmart/DslKit.git
+dotnet new console -n CopyDsl -f net10.0
+dotnet add CopyDsl/CopyDsl.csproj reference DslKit/DSLKIT/DSLKIT.csproj
+```
+
+Replace `CopyDsl/Program.cs` with this complete example:
+
+```csharp
+using DSLKIT.Lexer;
+using DSLKIT.Parser;
 using DSLKIT.Terminals;
 using static DSLKIT.Terminals.GrammarPatterns;
 
-var gb = new GrammarBuilder();
-var select = gb.Rule("Select");
-var expression = gb.Rule("Expression");
-var table = gb.Rule("Table");
+var gb = new GrammarBuilder()
+    .WithKeywordPolicy(wholeWord: true, ignoreCase: true)
+    .WithStrictConflicts()
+    .AddTerminal(new SpaceTerminal());
+var name = new IdentifierTerminal();
+var command = gb.Rule("Command");
+command.CanBe("copy", SeparatedBy(",", name), "to", name, Optional("force"));
+var grammar = gb.BuildGrammar(command);
 
-select.CanBe("SELECT", Optional(Choice("ALL", "DISTINCT")),
-    SeparatedBy(",", expression), Optional("FROM", table));
-expression.CanBe("x");
-table.CanBe("t");
+var settings = new LexerSettings();
+foreach (var terminal in grammar.Terminals)
+    settings.Add(terminal);
 
-var grammar = gb.BuildGrammar(select);
+var lexer = new Lexer(settings);
+var tokens = lexer.GetTokens(new StringSourceStream("copy draft, notes to archive force"))
+    .Where(token => token.Terminal.Flags != TermFlags.Space);
+var result = new SyntaxParser(grammar).Parse(tokens);
+Console.WriteLine(result.IsSuccess); // True
 ```
 
-- `CanBe(...).Or(...)` declares alternative sequences. `OneOf([a, b], [c], [])`
-  accepts C# collection expressions for alternative sequences; `[]` means epsilon.
-  Use `Seq(...)` for multi-term patterns inside a sequence or choice.
-- `KeywordChoice("ASC DESC")` is a choice of whitespace-separated keywords;
-  `Parens(...)` encloses a sequence in ordinary parentheses. Both lower into
-  ordinary productions without extra parse-tree nodes.
-- `Choice(...)` and `Optional(...)` expand directly into productions, preserving
-  the authored parse-tree structure. Prefer reusable named rules for large
-  independent combinations to avoid exponential expansion.
-- `Many(...)`, `OneOrMore(...)`, and `SeparatedBy(delimiter, item, minimumOccurrences: 0/1)`
-  define repetitions. Inline repetitions materialize an internal recursive rule;
-  `items.Repeat(SeparatedBy(",", item))` defines a named list. Repeated items and
-  separators must not be nullable.
-- `rule.Ast<Node>()` binds a default AST node type to a rule.
-  `rule.CanBe(...).As<Node>().Or(...)` binds only the first alternative,
-  including all its expanded productions.
-- `BuildGrammar(rule)` accepts any authored rule, including recursive rules and
-  rules with an empty alternative. The augmented start rule is internal.
+Run `dotnet run --project CopyDsl`. The example recognizes a comma-separated list of names, a destination, and an optional `force` keyword. It parses but does not execute the command; your application decides what the parse tree or AST means.
 
-For larger grammars, a strongly typed enum catalog allows modules to
-refer to rules without repeated string names. See the SQL example's
-`SqlRule` catalog:
+## A grammar vocabulary that stays small
+
+| Construct | Meaning |
+| --- | --- |
+| `rule.CanBe(a, b).Or(c)` | Sequence with alternatives |
+| `rule.OneOf([a, b], [c], [])` | Alternative sequences; `[]` is epsilon |
+| `Choice(a, b)`, `Seq(a, b)` | Choice and sequence inside a larger pattern |
+| `Optional(a, b)` | Optional sequence |
+| `KeywordChoice("ASC DESC")`, `Parens(expr)` | Keyword alternatives and parentheses |
+| `Many(item)`, `OneOrMore(item)` | Zero or more / one or more |
+| `SeparatedBy(",", item)` | Delimited list; optional minimum occurrence count (0 or 1) |
+| `list.Repeat(SeparatedBy(",", item))` | Named list rule |
+| `rule.Ast<MyNode>()` | Default AST binding for a rule |
+| `rule.CanBe(a).As<MyNode>().Or(b)` | AST binding for one authored alternative |
+
+`Choice`, `Optional`, `KeywordChoice` and `Parens` lower to ordinary productions without adding synthetic parse-tree nodes. Inline repeats use internal recursive rules; repeated items and separators must not be nullable. For large independent combinations, prefer named rules rather than expanding every possible combination.
+
+`BuildGrammar(rule)` can select any authored start rule, including recursive or nullable rules; the augmented start rule is internal. `WithStrictConflicts()` rejects unresolved parser conflicts while preserving explicit precedence and conflict resolutions.
+
+## Real examples
+
+| Example | What it demonstrates |
+| --- | --- |
+| [Arithmetic expressions](Examples/DSLKIT.GrammarExamples/ExpressionGrammarExample.cs) | Assignments, recursive expression grammar, precedence, typed AST and evaluation |
+| [INI configuration](Examples/DSLKIT.GrammarExamples.Ini/IniGrammarExample.cs) | Line-oriented grammar, typed values, explicit recovery of a missing `=` and diagnostics ([walkthrough](Examples/DSLKIT.GrammarExamples.Ini/docs/README.md)) |
+| [SQL formatter](Examples/DSLKIT.GrammarExamples.MsSql/ModernMsSqlFormatter.cs) | Modular SQL Server and Snowflake syntax, grammar-aware formatting, batch processing and preservation of comments ([notes](Examples/DSLKIT.GrammarExamples.MsSql/docs/README.md)) |
+
+For example, these are real declarations from [the SQL expression grammar](Examples/DSLKIT.GrammarExamples.MsSql/MsSqlExpressionGrammar.cs), using a shared enum of rule names:
 
 ```csharp
-gb.Rule(OrderItem).CanBe(Expression, Optional(Choice("ASC", "DESC")));
 gb.Rule(OrderItemList).Repeat(SeparatedBy(",", OrderItem));
+gb.Rule(OrderItem).CanBe(Expression, Optional(Choice("ASC", "DESC")));
+gb.Rule(BooleanOrExpression).Repeat(SeparatedBy("OR", BooleanAndExpression));
 ```
 
-For unambiguous grammars, enable `gb.WithStrictConflicts()` to fail compilation
-on any unresolved shift/reduce or reduce/reduce conflict. Explicit precedence
-and local conflict resolutions still work. The SQL demonstration intentionally
-reports its remaining conflicts rather than treating all of them as fatal.
+The SQL example is a formatter and grammar demonstration, not a fully conformant SQL engine. It intentionally reports remaining parser conflicts instead of hiding them.
 
-## Build And Test
+The [browser demo](https://dimonsmart.github.io/dslkit/) lets you explore grammar examples, parse trees, ASTs and parser tables, and try the SQL formatter without installing anything.
 
-```powershell
+## Development and further reading
+
+```sh
 dotnet build DSLKIT.sln
 dotnet test DSLKIT.sln
 ```
 
-## Solution Layout
+- [Project intent and design boundaries](.idd/intent/INDEX.md)
+- [Documentation index](docs/README.md)
+- [Historical LALR(1) tutorial](docs/lalr1-tutorial.md) by Stephen Jackson
+- [Core library](DSLKIT/), [tests](DSLKIT.Test/), [visualizers](DSLKIT.Visualizers/), [browser app](DSLKIT.Visualizer.App/)
 
-- `DSLKIT/` - core lexer/parser implementation
-- `DSLKIT.Test/` - unit tests
-- `DSLKIT.Visualizers/` - table/state visualizers and exporters
+DslKit is licensed under the [GNU GPL v3](LICENSE).

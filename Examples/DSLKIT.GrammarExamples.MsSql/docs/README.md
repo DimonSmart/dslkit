@@ -1,6 +1,6 @@
 # SQL Grammar And Formatter Notes
 
-This folder documents `DSLKIT.GrammarExamples.MsSql` and the SQL formatter that uses the same parse tree.
+This folder documents `DSLKIT.GrammarExamples.MsSql` and its grammar-driven formatter for SQL Server and Snowflake. The selected dialect controls parsing and formatting; this is a demonstration, not a complete SQL implementation. Try it in the [browser visualizer](https://dimonsmart.github.io/dslkit/).
 
 ## Formatting Flow
 

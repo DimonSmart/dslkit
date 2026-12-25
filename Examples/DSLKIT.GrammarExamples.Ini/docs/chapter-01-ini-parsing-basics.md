@@ -45,14 +45,16 @@ During parsing, `Space` and `Comment` tokens are filtered out, while `NewLine` i
 
 The grammar is line-oriented:
 
-- `Document -> LineList`
-- `LineList -> Empty | Line | LineList Line`
-- `Line -> NewLine | SectionLine | PropertyLine`
+- `Document -> LineList Optional(Line)`
+- `LineList -> (Optional(Line) NewLine)*`
+- `Line -> SectionLine | PropertyLine`
+
+Blank lines are allowed, declarations must be separated by a newline, and the final newline is optional.
 
 Section and property rules:
 
 - `SectionHeader -> "[" Word "]"`
-- `Property -> Word "=" Value`
+- `Property -> Word "=" Value | Word Value` (the second form is explicit recovery for a missing `=`; see [Chapter 2](chapter-02-recoverable-missing-equals.md))
 
 Value rules:
 
