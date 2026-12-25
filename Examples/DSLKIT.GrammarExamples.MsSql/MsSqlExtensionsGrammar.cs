@@ -1,3 +1,5 @@
+using static DSLKIT.GrammarExamples.MsSql.SqlRules;
+using static DSLKIT.Terminals.GrammarPatterns;
 using System.Collections.Generic;
 using DSLKIT.NonTerminals;
 using DSLKIT.Terminals;
@@ -6,203 +8,132 @@ namespace DSLKIT.GrammarExamples.MsSql
 {
     internal static class MsSqlExtensionsGrammar
     {
-        public static void BuildTriggerGrammar(
-            GrammarBuilder gb,
-            INonTerminal createTriggerHead,
-            INonTerminal createTriggerFireClause,
-            INonTerminal createTriggerEventList,
-            INonTerminal createTriggerEvent,
-            INonTerminal createTriggerWithOptionList,
-            INonTerminal createTriggerWithOption,
-            INonTerminal createTriggerStatement,
-            INonTerminal createProcExecuteAsClause,
-            INonTerminal createProcBodyBlock,
-            INonTerminal strictIdentifierTerm,
-            INonTerminal qualifiedName,
-            INonTerminal dropTriggerStatement,
-            INonTerminal dropIfExistsClause)
+        public static void BuildTriggerGrammar(GrammarBuilder gb)
         {
-            gb.Prod(createTriggerHead).Is("CREATE", "TRIGGER");
-            gb.Prod(createTriggerHead).Is("CREATE", "OR", "ALTER", "TRIGGER");
-            gb.Prod(createTriggerHead).Is("ALTER", "TRIGGER");
+            gb.Rule(CreateTriggerHead).CanBe("CREATE", Optional("OR", "ALTER"), "TRIGGER");
+            gb.Rule(CreateTriggerHead).CanBe("ALTER", "TRIGGER");
 
-            gb.Prod(createTriggerFireClause).Is("FOR", createTriggerEventList);
-            gb.Prod(createTriggerFireClause).Is("AFTER", createTriggerEventList);
-            gb.Prod(createTriggerFireClause).Is("INSTEAD", "OF", createTriggerEventList);
+            gb.Rule(CreateTriggerFireClause).CanBe(Choice("FOR", "AFTER"), CreateTriggerEventList);
+            gb.Rule(CreateTriggerFireClause).CanBe("INSTEAD", "OF", CreateTriggerEventList);
 
-            gb.Rule(createTriggerEventList).SeparatedBy(",", createTriggerEvent);
-            gb.Rule(createTriggerEvent)
-                .CanBe(strictIdentifierTerm)
-                .OrKeywords("INSERT", "UPDATE", "DELETE");
+            gb.Rule(CreateTriggerEventList).Repeat(SeparatedBy(",", CreateTriggerEvent));
+            gb.Rule(CreateTriggerEvent)
+                .CanBe(StrictIdentifierTerm)
+                .OneOf("INSERT", "UPDATE", "DELETE");
 
-            gb.Rule(createTriggerWithOptionList).SeparatedBy(",", createTriggerWithOption);
-            gb.Rule(createTriggerWithOption)
-                .CanBe(createProcExecuteAsClause)
-                .OrKeywords("ENCRYPTION", "SCHEMABINDING", "NATIVE_COMPILATION");
+            gb.Rule(CreateTriggerWithOptionList).Repeat(SeparatedBy(",", CreateTriggerWithOption));
+            gb.Rule(CreateTriggerWithOption)
+                .CanBe(CreateProcExecuteAsClause)
+                .OneOf("ENCRYPTION", "SCHEMABINDING", "NATIVE_COMPILATION");
 
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", qualifiedName, createTriggerFireClause, "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", qualifiedName, "WITH", createTriggerWithOptionList, createTriggerFireClause, "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", qualifiedName, createTriggerFireClause, "NOT", "FOR", "REPLICATION", "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", qualifiedName, "WITH", createTriggerWithOptionList, createTriggerFireClause, "NOT", "FOR", "REPLICATION", "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", "ALL", "SERVER", createTriggerFireClause, "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", "DATABASE", createTriggerFireClause, "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", "ALL", "SERVER", "WITH", createTriggerWithOptionList, createTriggerFireClause, "AS", createProcBodyBlock);
-            gb.Prod(createTriggerStatement).Is(createTriggerHead, qualifiedName, "ON", "DATABASE", "WITH", createTriggerWithOptionList, createTriggerFireClause, "AS", createProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(
+                CreateTriggerHead, QualifiedName, "ON", QualifiedName, Optional("WITH", CreateTriggerWithOptionList),
+                CreateTriggerFireClause, "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(
+                CreateTriggerHead, QualifiedName, "ON", QualifiedName, Optional("WITH", CreateTriggerWithOptionList),
+                CreateTriggerFireClause, "NOT", "FOR", "REPLICATION", "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "ALL", "SERVER", CreateTriggerFireClause, "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "DATABASE", CreateTriggerFireClause, "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "ALL", "SERVER", "WITH", CreateTriggerWithOptionList, CreateTriggerFireClause, "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "DATABASE", "WITH", CreateTriggerWithOptionList, CreateTriggerFireClause, "AS", CreateProcBodyBlock);
 
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", qualifiedName);
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", dropIfExistsClause, qualifiedName);
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", qualifiedName, "ON", "DATABASE");
-            gb.Prod(dropTriggerStatement).Is("DROP", "TRIGGER", dropIfExistsClause, qualifiedName, "ON", "DATABASE");
+            gb.Rule(DropTriggerStatement).CanBe("DROP", "TRIGGER", Optional(DropIfExistsClause), QualifiedName);
+            gb.Rule(DropTriggerStatement).CanBe("DROP", "TRIGGER", Optional(DropIfExistsClause), QualifiedName, "ON", "DATABASE");
         }
 
-        public static void BuildGraphGrammar(
-            GrammarBuilder gb,
-            INonTerminal matchGraphPattern,
-            INonTerminal matchGraphPath,
-            INonTerminal matchGraphStep,
-            INonTerminal matchGraphStepChain,
-            INonTerminal matchGraphShortestPath,
-            INonTerminal matchGraphShortestPathBody,
-            INonTerminal strictIdentifierTerm,
-            ITerminal number)
+        public static void BuildGraphGrammar(GrammarBuilder gb, ITerminal number)
         {
-            var graphIdentifierTerm = gb.NT("GraphIdentifierTerm");
-
-            gb.Rule(graphIdentifierTerm)
-                .CanBe(strictIdentifierTerm)
-                .OrKeywords("NAME", "SOURCE", "TARGET");
-            gb.Prod(matchGraphPattern).Is(matchGraphPath);
-            gb.Prod(matchGraphPattern).Is("SHORTEST_PATH", "(", matchGraphShortestPath, ")");
-            gb.Prod(matchGraphPattern).Is(matchGraphPattern, "AND", matchGraphPath);
-            gb.Prod(matchGraphPattern).Is(matchGraphPattern, "AND", "SHORTEST_PATH", "(", matchGraphShortestPath, ")");
-            gb.Prod(matchGraphShortestPath).Is(matchGraphShortestPathBody);
-            gb.Prod(matchGraphShortestPath).Is(matchGraphShortestPathBody, "+");
-            gb.Prod(matchGraphShortestPath).Is(matchGraphShortestPathBody, "{", number, ",", number, "}");
-            gb.Prod(matchGraphPath).Is(graphIdentifierTerm);
-            gb.Prod(matchGraphPath).Is(graphIdentifierTerm, matchGraphStepChain);
-            gb.Prod(matchGraphShortestPathBody).Is(graphIdentifierTerm, "(", matchGraphStepChain, ")");
-            gb.Rule(matchGraphStep)
-                .CanBe("-", "(", graphIdentifierTerm, ")", "-", ">", graphIdentifierTerm)
-                .Or("<", "-", "(", graphIdentifierTerm, ")", "-", graphIdentifierTerm)
-                .Or("-", "(", graphIdentifierTerm, ")", "-", graphIdentifierTerm);
-            gb.Rule(matchGraphStepChain).Plus(matchGraphStep);
+            gb.Rule(GraphIdentifierTerm)
+                .CanBe(StrictIdentifierTerm)
+                .OneOf("NAME", "SOURCE", "TARGET");
+            gb.Rule(MatchGraphPattern).CanBe(MatchGraphPath);
+            gb.Rule(MatchGraphPattern).CanBe("SHORTEST_PATH", "(", MatchGraphShortestPath, ")");
+            gb.Rule(MatchGraphPattern).CanBe(MatchGraphPattern, "AND", MatchGraphPath);
+            gb.Rule(MatchGraphPattern).CanBe(MatchGraphPattern, "AND", "SHORTEST_PATH", "(", MatchGraphShortestPath, ")");
+            gb.Rule(MatchGraphShortestPath).CanBe(MatchGraphShortestPathBody, Optional("+"));
+            gb.Rule(MatchGraphShortestPath).CanBe(MatchGraphShortestPathBody, "{", number, ",", number, "}");
+            gb.Rule(MatchGraphPath).CanBe(GraphIdentifierTerm, Optional(MatchGraphStepChain));
+            gb.Rule(MatchGraphShortestPathBody).CanBe(GraphIdentifierTerm, "(", MatchGraphStepChain, ")");
+            gb.Rule(MatchGraphStep)
+                .CanBe("-", "(", GraphIdentifierTerm, ")", "-", ">", GraphIdentifierTerm)
+                .Or("<", "-", "(", GraphIdentifierTerm, ")", "-", GraphIdentifierTerm)
+                .Or("-", "(", GraphIdentifierTerm, ")", "-", GraphIdentifierTerm);
+            gb.Rule(MatchGraphStepChain).Repeat(OneOrMore(MatchGraphStep));
         }
 
         public static void BuildMergeGrammar(GrammarBuilder gb)
         {
-            var mergeTargetTable = gb.NT("MergeTargetTable");
-            var mergeSourceTable = gb.NT("MergeSourceTable");
-            var mergeOutputClauseOpt = gb.NT("MergeOutputClauseOpt");
-            var mergeOptionClauseOpt = gb.NT("MergeOptionClauseOpt");
-            var mergeWhenList = gb.NT("MergeWhenList");
-            var mergeWhen = gb.NT("MergeWhen");
-            var mergeMatchedAction = gb.NT("MergeMatchedAction");
-            var mergeNotMatchedAction = gb.NT("MergeNotMatchedAction");
-            var qualifiedName = gb.NT("QualifiedName");
-            var strictIdentifierTerm = gb.NT("StrictIdentifierTerm");
-            var tableHintLimitedList = gb.NT("TableHintLimitedList");
-            var tableSource = gb.NT("TableSource");
-            var dmlOutputClause = gb.NT("DeleteOutputClause");
-            var optionClause = gb.NT("OptionClause");
-            var topValue = gb.NT("TopValue");
-            var searchCondition = gb.NT("SearchCondition");
-            var updateSetList = gb.NT("UpdateSetList");
-            var insertColumnList = gb.NT("InsertColumnList");
-            var insertValueList = gb.NT("InsertValueList");
-            var mergeAliasTerm = gb.NT("MergeAliasTerm");
-
-            gb.Rule(mergeAliasTerm)
-                .CanBe(strictIdentifierTerm)
-                .OrKeywords("NAME", "SOURCE", "TARGET");
-            gb.Prod(mergeTargetTable).Is(qualifiedName);
-            gb.Prod(mergeTargetTable).Is(qualifiedName, "AS", mergeAliasTerm);
-            gb.Prod(mergeTargetTable).Is(qualifiedName, mergeAliasTerm);
-            gb.Prod(mergeTargetTable).Is(qualifiedName, "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(mergeTargetTable).Is(qualifiedName, "WITH", "(", tableHintLimitedList, ")", "AS", mergeAliasTerm);
-            gb.Prod(mergeTargetTable).Is(qualifiedName, "WITH", "(", tableHintLimitedList, ")", mergeAliasTerm);
-            gb.Prod(mergeSourceTable).Is(tableSource);
-            gb.Opt(mergeOutputClauseOpt, dmlOutputClause);
-            gb.Opt(mergeOptionClauseOpt, optionClause);
-            gb.Rule("MergeStatement").OneOf(
-                gb.Seq("MERGE", mergeTargetTable, "USING", mergeSourceTable, "ON", searchCondition, mergeWhenList, mergeOutputClauseOpt, mergeOptionClauseOpt),
-                gb.Seq("MERGE", "INTO", mergeTargetTable, "USING", mergeSourceTable, "ON", searchCondition, mergeWhenList, mergeOutputClauseOpt, mergeOptionClauseOpt),
-                gb.Seq("MERGE", "TOP", topValue, mergeTargetTable, "USING", mergeSourceTable, "ON", searchCondition, mergeWhenList, mergeOutputClauseOpt, mergeOptionClauseOpt),
-                gb.Seq("MERGE", "TOP", topValue, "PERCENT", mergeTargetTable, "USING", mergeSourceTable, "ON", searchCondition, mergeWhenList, mergeOutputClauseOpt, mergeOptionClauseOpt),
-                gb.Seq("MERGE", "TOP", topValue, "INTO", mergeTargetTable, "USING", mergeSourceTable, "ON", searchCondition, mergeWhenList, mergeOutputClauseOpt, mergeOptionClauseOpt),
-                gb.Seq("MERGE", "TOP", topValue, "PERCENT", "INTO", mergeTargetTable, "USING", mergeSourceTable, "ON", searchCondition, mergeWhenList, mergeOutputClauseOpt, mergeOptionClauseOpt));
-            gb.Rule("MergeWhenList").Plus(mergeWhen);
-            gb.Rule("MergeWhen").OneOf(
-                gb.Seq("WHEN", "MATCHED", "THEN", mergeMatchedAction),
-                gb.Seq("WHEN", "MATCHED", "AND", searchCondition, "THEN", mergeMatchedAction),
-                gb.Seq("WHEN", "NOT", "MATCHED", "THEN", mergeNotMatchedAction),
-                gb.Seq("WHEN", "NOT", "MATCHED", "AND", searchCondition, "THEN", mergeNotMatchedAction),
-                gb.Seq("WHEN", "NOT", "MATCHED", "BY", "TARGET", "THEN", mergeNotMatchedAction),
-                gb.Seq("WHEN", "NOT", "MATCHED", "BY", "TARGET", "AND", searchCondition, "THEN", mergeNotMatchedAction),
-                gb.Seq("WHEN", "NOT", "MATCHED", "BY", "SOURCE", "THEN", mergeMatchedAction),
-                gb.Seq("WHEN", "NOT", "MATCHED", "BY", "SOURCE", "AND", searchCondition, "THEN", mergeMatchedAction));
-            gb.Rule("MergeMatchedAction").OneOf(
-                gb.Seq("UPDATE", "SET", updateSetList),
+            gb.Rule(MergeAliasTerm)
+                .CanBe(StrictIdentifierTerm)
+                .OneOf("NAME", "SOURCE", "TARGET");
+            gb.Rule(MergeTargetTable)
+                .CanBe(QualifiedName, Optional("AS", MergeAliasTerm))
+                .Or(QualifiedName, MergeAliasTerm)
+                .Or(QualifiedName, "WITH", "(", TableHintLimitedList, ")", Optional("AS", MergeAliasTerm))
+                .Or(QualifiedName, "WITH", "(", TableHintLimitedList, ")", MergeAliasTerm);
+            gb.Rule(MergeSourceTable).CanBe(TableSource);
+            gb.Rule(MergeOutputClauseOpt).CanBe(Optional(DeleteOutputClause));
+            gb.Rule(MergeOptionClauseOpt).CanBe(Optional(OptionClause));
+            gb.Rule(MergeStatement).OneOf(
+                Seq("MERGE", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
+                Seq("MERGE", "INTO", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
+                Seq("MERGE", "TOP", TopValue, MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
+                Seq("MERGE", "TOP", TopValue, "PERCENT", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
+                Seq("MERGE", "TOP", TopValue, "INTO", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt),
+                Seq("MERGE", "TOP", TopValue, "PERCENT", "INTO", MergeTargetTable, "USING", MergeSourceTable, "ON", SearchCondition, MergeWhenList, MergeOutputClauseOpt, MergeOptionClauseOpt));
+            gb.Rule(MergeWhenList).Repeat(OneOrMore(MergeWhen));
+            gb.Rule(MergeWhen).OneOf(
+                Seq("WHEN", "MATCHED", "THEN", MergeMatchedAction),
+                Seq("WHEN", "MATCHED", "AND", SearchCondition, "THEN", MergeMatchedAction),
+                Seq("WHEN", "NOT", "MATCHED", "THEN", MergeNotMatchedAction),
+                Seq("WHEN", "NOT", "MATCHED", "AND", SearchCondition, "THEN", MergeNotMatchedAction),
+                Seq("WHEN", "NOT", "MATCHED", "BY", "TARGET", "THEN", MergeNotMatchedAction),
+                Seq("WHEN", "NOT", "MATCHED", "BY", "TARGET", "AND", SearchCondition, "THEN", MergeNotMatchedAction),
+                Seq("WHEN", "NOT", "MATCHED", "BY", "SOURCE", "THEN", MergeMatchedAction),
+                Seq("WHEN", "NOT", "MATCHED", "BY", "SOURCE", "AND", SearchCondition, "THEN", MergeMatchedAction));
+            gb.Rule(MergeMatchedAction).OneOf(
+                Seq("UPDATE", "SET", UpdateSetList),
                 "DELETE");
-            gb.Rule("MergeNotMatchedAction").OneOf(
-                gb.Seq("INSERT", "(", insertColumnList, ")", "VALUES", "(", insertValueList, ")"),
-                gb.Seq("INSERT", "VALUES", "(", insertValueList, ")"),
-                gb.Seq("INSERT", "(", insertColumnList, ")", "DEFAULT", "VALUES"),
-                gb.Seq("INSERT", "DEFAULT", "VALUES"));
+            gb.Rule(MergeNotMatchedAction).OneOf(
+                Seq("INSERT", "(", InsertColumnList, ")", "VALUES", "(", InsertValueList, ")"),
+                Seq("INSERT", "VALUES", "(", InsertValueList, ")"),
+                Seq("INSERT", "(", InsertColumnList, ")", "DEFAULT", "VALUES"),
+                Seq("INSERT", "DEFAULT", "VALUES"));
         }
 
-        public static void BuildSecurityPolicyGrammar(
-            GrammarBuilder gb,
-            INonTerminal createSecurityPolicyStatement,
-            INonTerminal alterSecurityPolicyStatement,
-            INonTerminal securityPolicyClauseList,
-            INonTerminal securityPolicyClause,
-            INonTerminal securityPolicyOptionList,
-            INonTerminal securityPolicyOption,
-            INonTerminal securityPolicyOptionName,
-            INonTerminal functionCall,
-            INonTerminal qualifiedName)
+        public static void BuildSecurityPolicyGrammar(GrammarBuilder gb)
         {
-            gb.Prod(createSecurityPolicyStatement).Is("CREATE", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList);
-            gb.Prod(createSecurityPolicyStatement).Is("CREATE", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList, "WITH", "(", securityPolicyOptionList, ")");
-            gb.Prod(alterSecurityPolicyStatement).Is("ALTER", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList);
-            gb.Prod(alterSecurityPolicyStatement).Is("ALTER", "SECURITY", "POLICY", qualifiedName, securityPolicyClauseList, "WITH", "(", securityPolicyOptionList, ")");
-            gb.Rule(securityPolicyClauseList).SeparatedBy(",", securityPolicyClause);
-            gb.Rule(securityPolicyClause)
-                .CanBe("ADD", "FILTER", "PREDICATE", functionCall, "ON", qualifiedName)
-                .Or("ADD", "BLOCK", "PREDICATE", functionCall, "ON", qualifiedName)
-                .Or("DROP", "FILTER", "PREDICATE", "ON", qualifiedName)
-                .Or("DROP", "BLOCK", "PREDICATE", "ON", qualifiedName);
-            gb.Rule(securityPolicyOptionName).Keywords("STATE", "SCHEMABINDING");
-            gb.Rule(securityPolicyOptionList).SeparatedBy(",", securityPolicyOption);
-            gb.Prod(securityPolicyOption).Is(securityPolicyOptionName, "=", "ON");
-            gb.Prod(securityPolicyOption).Is(securityPolicyOptionName, "=", "OFF");
+            gb.Rule(CreateSecurityPolicyStatement).CanBe(
+                "CREATE", "SECURITY", "POLICY", QualifiedName, SecurityPolicyClauseList,
+                Optional("WITH", "(", SecurityPolicyOptionList, ")"));
+            gb.Rule(AlterSecurityPolicyStatement).CanBe(
+                "ALTER", "SECURITY", "POLICY", QualifiedName, SecurityPolicyClauseList,
+                Optional("WITH", "(", SecurityPolicyOptionList, ")"));
+            gb.Rule(SecurityPolicyClauseList).Repeat(SeparatedBy(",", SecurityPolicyClause));
+            gb.Rule(SecurityPolicyClause)
+                .CanBe("ADD", "FILTER", "PREDICATE", FunctionCall, "ON", QualifiedName)
+                .Or("ADD", "BLOCK", "PREDICATE", FunctionCall, "ON", QualifiedName)
+                .Or("DROP", "FILTER", "PREDICATE", "ON", QualifiedName)
+                .Or("DROP", "BLOCK", "PREDICATE", "ON", QualifiedName);
+            gb.Rule(SecurityPolicyOptionName).OneOf("STATE", "SCHEMABINDING");
+            gb.Rule(SecurityPolicyOptionList).Repeat(SeparatedBy(",", SecurityPolicyOption));
+            gb.Rule(SecurityPolicyOption).CanBe(SecurityPolicyOptionName, "=", Choice("ON", "OFF"));
         }
 
-        public static void BuildExternalObjectGrammar(
-            GrammarBuilder gb,
-            INonTerminal createExternalTableStatement,
-            INonTerminal externalTableOptionList,
-            INonTerminal createExternalDataSourceStatement,
-            INonTerminal externalDataSourceOptionList,
-            INonTerminal qualifiedName,
-            INonTerminal strictIdentifierTerm,
-            INonTerminal createTableElementList,
-            INonTerminal namedOptionValue)
+        public static void BuildExternalObjectGrammar(GrammarBuilder gb)
         {
-            var externalObjectIdentifierTerm = gb.NT("ExternalObjectIdentifierTerm");
-            var externalObjectQualifiedName = gb.NT("ExternalObjectQualifiedName");
-
-            gb.Rule(externalObjectIdentifierTerm)
-                .CanBe(strictIdentifierTerm)
-                .OrKeywords("NAME");
-            gb.Rule(externalObjectQualifiedName).SeparatedBy(".", externalObjectIdentifierTerm);
-            gb.Prod(externalObjectQualifiedName).Is(externalObjectQualifiedName, ".", ".", externalObjectIdentifierTerm);
-            gb.Prod(createExternalTableStatement).Is("CREATE", "EXTERNAL", "TABLE", qualifiedName, "(", createTableElementList, ")");
-            gb.Prod(createExternalTableStatement).Is("CREATE", "EXTERNAL", "TABLE", qualifiedName, "(", createTableElementList, ")", "WITH", "(", externalTableOptionList, ")");
+            gb.Rule(ExternalObjectIdentifierTerm)
+                .CanBe(StrictIdentifierTerm)
+                .OneOf("NAME");
+            gb.Rule(ExternalObjectQualifiedName).Repeat(SeparatedBy(".", ExternalObjectIdentifierTerm));
+            gb.Rule(ExternalObjectQualifiedName).CanBe(ExternalObjectQualifiedName, ".", ".", ExternalObjectIdentifierTerm);
+            gb.Rule(CreateExternalTableStatement).CanBe(
+                "CREATE", "EXTERNAL", "TABLE", QualifiedName, "(", CreateTableElementList,
+                Optional(")", "WITH", "(", ExternalTableOptionList), ")");
             DefineNamedOptionList(
                 gb,
-                externalTableOptionList,
-                namedOptionValue,
+                ExternalTableOptionList,
+                NamedOptionValue,
                 "LOCATION",
                 "DATA_SOURCE",
                 "FILE_FORMAT",
@@ -213,11 +144,11 @@ namespace DSLKIT.GrammarExamples.MsSql
                 "SCHEMA_NAME",
                 "OBJECT_NAME");
 
-            gb.Prod(createExternalDataSourceStatement).Is("CREATE", "EXTERNAL", "DATA", "SOURCE", externalObjectQualifiedName, "WITH", "(", externalDataSourceOptionList, ")");
+            gb.Rule(CreateExternalDataSourceStatement).CanBe("CREATE", "EXTERNAL", "DATA", "SOURCE", ExternalObjectQualifiedName, "WITH", "(", ExternalDataSourceOptionList, ")");
             DefineNamedOptionList(
                 gb,
-                externalDataSourceOptionList,
-                namedOptionValue,
+                ExternalDataSourceOptionList,
+                NamedOptionValue,
                 "TYPE",
                 "LOCATION",
                 "RESOURCE_MANAGER_LOCATION",
@@ -228,20 +159,15 @@ namespace DSLKIT.GrammarExamples.MsSql
                 "PUSHDOWN");
         }
 
-        public static void BuildBulkInsertGrammar(
-            GrammarBuilder gb,
-            INonTerminal bulkInsertOptionList,
-            INonTerminal qualifiedName,
-            INonTerminal expression,
-            INonTerminal namedOptionValue,
-            INonTerminal createTableKeyColumnList)
+        public static void BuildBulkInsertGrammar(GrammarBuilder gb)
         {
-            gb.Prod("BulkInsertStatement").Is("BULK", "INSERT", qualifiedName, "FROM", expression);
-            gb.Prod("BulkInsertStatement").Is("BULK", "INSERT", qualifiedName, "FROM", expression, "WITH", "(", bulkInsertOptionList, ")");
+            gb.Rule(BulkInsertStatement)
+                .CanBe("BULK", "INSERT", QualifiedName, "FROM", Expression)
+                .Or("BULK", "INSERT", QualifiedName, "FROM", Expression, "WITH", "(", BulkInsertOptionList, ")");
             DefineKeywordAndNamedOptionList(
                 gb,
-                bulkInsertOptionList,
-                namedOptionValue,
+                BulkInsertOptionList,
+                NamedOptionValue,
                 ["CHECK_CONSTRAINTS", "KEEPIDENTITY", "KEEPNULLS", "TABLOCK", "FIRE_TRIGGERS"],
                 [
                     "CODEPAGE",
@@ -262,27 +188,18 @@ namespace DSLKIT.GrammarExamples.MsSql
                     "FIELDTERMINATOR",
                     "BATCHSIZE"
                 ]);
-            gb.Prod(bulkInsertOptionList).Is("ORDER", "(", createTableKeyColumnList, ")");
-            gb.Prod(bulkInsertOptionList).Is(bulkInsertOptionList, ",", "ORDER", "(", createTableKeyColumnList, ")");
+            gb.Rule(BulkInsertOptionList).CanBe("ORDER", "(", CreateTableKeyColumnList, ")");
+            gb.Rule(BulkInsertOptionList).CanBe(BulkInsertOptionList, ",", "ORDER", "(", CreateTableKeyColumnList, ")");
         }
 
-        public static void BuildSynapseGrammar(
-            GrammarBuilder gb,
-            INonTerminal functionCall,
-            INonTerminal predictArgList,
-            INonTerminal predictArg,
-            INonTerminal strictIdentifierTerm,
-            INonTerminal expression)
+        public static void BuildSynapseGrammar(GrammarBuilder gb)
         {
-            var predictIdentifierTerm = gb.NT("PredictIdentifierTerm");
-
-            gb.Rule(predictIdentifierTerm)
-                .CanBe(strictIdentifierTerm)
-                .OrKeywords("NAME", "MODEL", "DATA");
-            gb.Prod(functionCall).Is("PREDICT", "(", predictArgList, ")");
-            gb.Rule(predictArgList).SeparatedBy(",", predictArg);
-            gb.Prod(predictArg).Is(predictIdentifierTerm, "=", expression);
-            gb.Prod(predictArg).Is(predictIdentifierTerm, "=", expression, "AS", predictIdentifierTerm);
+            gb.Rule(PredictIdentifierTerm)
+                .CanBe(StrictIdentifierTerm)
+                .OneOf("NAME", "MODEL", "DATA");
+            gb.Rule(FunctionCall).CanBe("PREDICT", "(", PredictArgList, ")");
+            gb.Rule(PredictArgList).Repeat(SeparatedBy(",", PredictArg));
+            gb.Rule(PredictArg).CanBe(PredictIdentifierTerm, "=", Expression, Optional("AS", PredictIdentifierTerm));
         }
 
         private static void DefineNamedOptionList(
@@ -293,12 +210,12 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             foreach (var optionName in optionNames)
             {
-                gb.Prod(list).Is(optionName, "=", namedOptionValue);
+                gb.Rule(list).CanBe(optionName, "=", namedOptionValue);
             }
 
             foreach (var optionName in optionNames)
             {
-                gb.Prod(list).Is(list, ",", optionName, "=", namedOptionValue);
+                gb.Rule(list).CanBe(list, ",", optionName, "=", namedOptionValue);
             }
         }
 
@@ -311,22 +228,22 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             foreach (var optionName in keywordOptionNames)
             {
-                gb.Prod(list).Is(optionName);
+                gb.Rule(list).CanBe(optionName);
             }
 
             foreach (var optionName in namedOptionNames)
             {
-                gb.Prod(list).Is(optionName, "=", namedOptionValue);
+                gb.Rule(list).CanBe(optionName, "=", namedOptionValue);
             }
 
             foreach (var optionName in keywordOptionNames)
             {
-                gb.Prod(list).Is(list, ",", optionName);
+                gb.Rule(list).CanBe(list, ",", optionName);
             }
 
             foreach (var optionName in namedOptionNames)
             {
-                gb.Prod(list).Is(list, ",", optionName, "=", namedOptionValue);
+                gb.Rule(list).CanBe(list, ",", optionName, "=", namedOptionValue);
             }
         }
     }

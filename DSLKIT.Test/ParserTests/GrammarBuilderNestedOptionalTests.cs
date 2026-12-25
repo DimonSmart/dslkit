@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System;
 using System.Linq;
 using DSLKIT.Lexer;
@@ -17,8 +18,8 @@ namespace DSLKIT.Test.ParserTests
             var gb = new GrammarBuilder();
             gb.Rule("Start").CanBe(
                 "UPDATE", "t", "SET", "x", "=", "1",
-                gb.Optional("FROM", "s"),
-                gb.Optional("WHERE", "p"));
+                Optional("FROM", "s"),
+                Optional("WHERE", "p"));
 
             var grammar = gb.BuildGrammar("Start");
             var alternatives = grammar.Productions.Select(production =>
@@ -37,8 +38,8 @@ namespace DSLKIT.Test.ParserTests
         public void Optional_InsideNestedSequenceAndProduction_ShouldExpandRecursively()
         {
             var gb = new GrammarBuilder();
-            gb.Prod("Start").Is(
-                gb.Seq("a", gb.Optional(gb.Seq("b", gb.Optional("c")))), "d");
+            gb.Rule("Start").CanBe(
+                Seq("a", Optional(Seq("b", Optional("c")))), "d");
 
             var alternatives = gb.BuildGrammar("Start").Productions.Select(production =>
                 string.Join(" ", production.ProductionDefinition.Select(term => term.Name)));
@@ -50,7 +51,7 @@ namespace DSLKIT.Test.ParserTests
         public void Optional_InsideOneOf_ShouldApplyOnlyToItsAlternative()
         {
             var gb = new GrammarBuilder();
-            gb.Rule("Start").OneOf(gb.Seq("a", gb.Optional("b")), "c");
+            gb.Rule("Start").OneOf(Seq("a", Optional("b")), "c");
 
             var alternatives = gb.BuildGrammar("Start").Productions.Select(production =>
                 string.Join(" ", production.ProductionDefinition.Select(term => term.Name)));
@@ -62,7 +63,7 @@ namespace DSLKIT.Test.ParserTests
         public void Optional_AsWholeRule_ShouldUseEmptyTermAndRemoveDuplicateAlternatives()
         {
             var gb = new GrammarBuilder();
-            gb.Rule("Start").CanBe(gb.Optional(gb.Optional("a")));
+            gb.Rule("Start").CanBe(Optional(Optional("a")));
 
             var productions = gb.BuildGrammar("Start").Productions.ToList();
 
@@ -73,33 +74,21 @@ namespace DSLKIT.Test.ParserTests
                 .Which.Name.Should().Be("a");
         }
 
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public void Optional_ExpandedProductions_ShouldAllKeepAstBinding(bool bindBeforeDefine)
+        [Fact]
+        public void Optional_ExpandedProductions_ShouldAllKeepAlternativeAstBinding()
         {
             var gb = new GrammarBuilder();
-            var builder = gb.Prod("Start");
+            var rule = gb.Rule("Start");
+            rule.CanBe("a", Optional("b"))
+                .As(_ => throw new InvalidOperationException())
+                .Or("c");
 
-            if (bindBeforeDefine)
-            {
-                builder.Ast(_ => throw new InvalidOperationException());
-            }
-
-            builder.Define("a", gb.Optional("b"));
-
-            if (!bindBeforeDefine)
-            {
-                builder.Ast(_ => throw new InvalidOperationException());
-            }
-
-            var grammar = gb.BuildGrammar("Start");
-            grammar.Productions.Should().HaveCount(2);
-            foreach (var production in grammar.Productions)
-            {
-                grammar.AstBindings.TryGet(production, out var binding).Should().BeTrue();
-                binding.Should().NotBeNull();
-            }
+            var grammar = gb.BuildGrammar(rule);
+            var productions = grammar.Productions.ToList();
+            productions.Should().HaveCount(3);
+            foreach (var production in productions.Take(2))
+                grammar.AstBindings.TryGet(production, out _).Should().BeTrue();
+            grammar.AstBindings.TryGet(productions[2], out _).Should().BeFalse();
         }
 
         [Theory]
@@ -109,7 +98,7 @@ namespace DSLKIT.Test.ParserTests
         public void Optional_InsideRule_ShouldParseExpectedInputs(string input, bool expectedSuccess)
         {
             var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
-            gb.Rule("Start").CanBe("a", gb.Optional("b"), "c");
+            gb.Rule("Start").CanBe("a", Optional("b"), "c");
 
             var grammar = gb.BuildGrammar("Start");
             var lexerSettings = new LexerSettings();
@@ -131,7 +120,7 @@ namespace DSLKIT.Test.ParserTests
         public void Optional_WithNoTerms_ShouldThrowArgumentException()
         {
             var gb = new GrammarBuilder();
-            Action act = () => gb.Optional();
+            Action act = () => Optional();
 
             act.Should().Throw<ArgumentException>();
         }

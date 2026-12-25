@@ -50,7 +50,8 @@ namespace DSLKIT.Parser
                     };
                 }
 
-                if (!_tables.TryGetTerminalId(currentToken.Terminal, out var terminalId))
+                var terminal = currentToken.Terminal is IEofTerminal ? _grammar.Eof : currentToken.Terminal;
+                if (!_tables.TryGetTerminalId(terminal, out var terminalId))
                 {
                     return BuildNoActionResult(currentToken, currentStateId, output);
                 }

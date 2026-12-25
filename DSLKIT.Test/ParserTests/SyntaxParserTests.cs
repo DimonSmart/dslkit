@@ -21,10 +21,10 @@ namespace DSLKIT.Test.ParserTests
             // Arrange
             var xTerminal = new KeywordTerminal("x");
 
-            var grammar = new GrammarBuilder()
-                .WithGrammarName("simple")
-                .AddProduction("S").AddProductionDefinition(xTerminal)
-                .BuildGrammar();
+            var gb = new GrammarBuilder()
+                .WithGrammarName("simple");
+            gb.Rule("S").CanBe(xTerminal);
+            var grammar = gb.BuildGrammar();
 
             var lexerSettings = new LexerSettings
             {

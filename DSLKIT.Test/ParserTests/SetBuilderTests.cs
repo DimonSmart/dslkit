@@ -1,7 +1,6 @@
 ﻿using System.IO;
 using DSLKIT.Terminals;
 using DSLKIT.Visualizers;
-using DSLKIT.Test.Utils;
 using Xunit;
 using DSLKIT.Test.Common;
 
@@ -15,28 +14,20 @@ namespace DSLKIT.Test.ParserTests
 
         [Theory]
         // https://web.cs.dal.ca/~sjackson/lalr1.html
-        [InlineData("sjackson", "S → N;N → V = E;N → E;E → V;V → x;V → * E", "S",
-            "0=0 1=4 2=3 3=5 4=1 5=2 6=8 7=6 8=7 9=9")]
+        [InlineData("sjackson", "S → N;N → V = E;N → E;E → V;V → x;V → * E", "S")]
         // https://www.cs.colostate.edu/~mstrout/CS453Spring11/Slides/19-LR-table-build.ppt.pdf
         [InlineData("mstrout", "S' → S e;S → ( S );S → i", "S'")]
         // https://www.javatpoint.com/lalr-1-parsing
         [InlineData("javatpoint", "S' → S; S → A A;A → a A;A → b", "S'")]
         // https://web.cs.dal.ca/~sjackson/lalr1.html with epsilon
         [InlineData("sjackson_with_ε", "S → N;N → V = E;N → E;E → V;V → x;V → * E;V → ε", "S")]
-        public void SetBuilderTest(string grammarName, string grammarDefinition, string rootName,
-            string subst = null)
+        public void SetBuilderTest(string grammarName, string grammarDefinition, string rootName)
         {
             var grammar = new GrammarBuilder()
                 .WithGrammarName(grammarName)
                 .AddProductionsFromString(grammarDefinition)
                 .WithOnRuleSetCreated(ruleSets =>
                 {
-                    var substDictionary = NumberingUtils.CreateSubstFromString(subst);
-                    foreach (var set in ruleSets)
-                    {
-                        set.SetNumber = NumberingUtils.GetSubst(substDictionary, set.SetNumber);
-                    }
-
                     File.WriteAllText($"{grammarName}_RuleSets.txt",
                         RuleSetsVisualizer.Visualize(ruleSets));
                 })

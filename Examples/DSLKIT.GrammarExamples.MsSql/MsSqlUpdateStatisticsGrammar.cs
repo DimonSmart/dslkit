@@ -1,3 +1,5 @@
+using static DSLKIT.GrammarExamples.MsSql.SqlRules;
+using static DSLKIT.Terminals.GrammarPatterns;
 
 namespace DSLKIT.GrammarExamples.MsSql
 {
@@ -7,33 +9,24 @@ namespace DSLKIT.GrammarExamples.MsSql
             MsSqlGrammarContext context)
         {
             var gb = context.Gb;
-            var updateStatisticsStatement = gb.NT("UpdateStatisticsStatement");
-            var updateStatisticsOptionList = gb.NT("UpdateStatisticsOptionList");
-            var updateStatisticsSimpleOption = gb.NT("UpdateStatisticsSimpleOption");
-            var updateStatisticsOnOffOptionName = gb.NT("UpdateStatisticsOnOffOptionName");
-            var updateStatisticsOption = gb.NT("UpdateStatisticsOption");
-            var expression = gb.NT("Expression");
-            var strictIdentifierTerm = gb.NT("StrictIdentifierTerm");
-            var qualifiedName = gb.NT("QualifiedName");
-            var indexOnOffValue = gb.NT("IndexOnOffValue");
 
-            gb.Rule(updateStatisticsStatement)
-                .CanBe("UPDATE", "STATISTICS", qualifiedName)
-                .Or("UPDATE", "STATISTICS", qualifiedName, strictIdentifierTerm)
-                .Or("UPDATE", "STATISTICS", qualifiedName, "WITH", updateStatisticsOptionList)
-                .Or("UPDATE", "STATISTICS", qualifiedName, strictIdentifierTerm, "WITH", updateStatisticsOptionList);
-            gb.Rule(updateStatisticsOptionList).SeparatedBy(",", updateStatisticsOption);
-            gb.Rule(updateStatisticsSimpleOption).Keywords("FULLSCAN", "NORECOMPUTE", "RESAMPLE");
-            gb.Rule(updateStatisticsOnOffOptionName).Keywords("AUTO_DROP", "INCREMENTAL", "PERSIST_SAMPLE_PERCENT");
-            gb.Rule(updateStatisticsOption).OneOf(
-                updateStatisticsSimpleOption,
-                gb.Seq("SAMPLE", expression, "PERCENT"),
-                gb.Seq("SAMPLE", expression, "ROWS"),
-                gb.Seq("STATS_STREAM", "=", expression),
-                gb.Seq("MAXDOP", "=", expression),
-                gb.Seq(updateStatisticsOnOffOptionName, "=", indexOnOffValue),
-                gb.Seq("ROWCOUNT", "=", expression),
-                gb.Seq("PAGECOUNT", "=", expression));
+            gb.Rule(UpdateStatisticsStatement)
+                .CanBe("UPDATE", "STATISTICS", QualifiedName)
+                .Or("UPDATE", "STATISTICS", QualifiedName, StrictIdentifierTerm)
+                .Or("UPDATE", "STATISTICS", QualifiedName, "WITH", UpdateStatisticsOptionList)
+                .Or("UPDATE", "STATISTICS", QualifiedName, StrictIdentifierTerm, "WITH", UpdateStatisticsOptionList);
+            gb.Rule(UpdateStatisticsOptionList).Repeat(SeparatedBy(",", UpdateStatisticsOption));
+            gb.Rule(UpdateStatisticsSimpleOption).OneOf("FULLSCAN", "NORECOMPUTE", "RESAMPLE");
+            gb.Rule(UpdateStatisticsOnOffOptionName).OneOf("AUTO_DROP", "INCREMENTAL", "PERSIST_SAMPLE_PERCENT");
+            gb.Rule(UpdateStatisticsOption).OneOf(
+                UpdateStatisticsSimpleOption,
+                Seq("SAMPLE", Expression, "PERCENT"),
+                Seq("SAMPLE", Expression, "ROWS"),
+                Seq("STATS_STREAM", "=", Expression),
+                Seq("MAXDOP", "=", Expression),
+                Seq(UpdateStatisticsOnOffOptionName, "=", IndexOnOffValue),
+                Seq("ROWCOUNT", "=", Expression),
+                Seq("PAGECOUNT", "=", Expression));
         }
     }
 }

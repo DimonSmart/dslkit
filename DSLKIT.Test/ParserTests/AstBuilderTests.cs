@@ -22,20 +22,20 @@ namespace DSLKIT.Test.ParserTests
                 .AddTerminal(identifierTerminal)
                 .AddTerminal(integerTerminal);
 
-            var stmt = gb.NT("Stmt");
-            var expr = gb.NT("Expr");
-            var call = gb.NT("Call");
-            var argList = gb.NT("ArgList").Ast<ArgumentListNode>();
-            var varIdentifier = gb.NT("VarIdentifier").Ast<IdentifierNode>();
-            var funcIdentifier = gb.NT("FuncIdentifier").Ast<IdentifierNode>();
+            var stmt = gb.Rule("Stmt");
+            var expr = gb.Rule("Expr");
+            var call = gb.Rule("Call");
+            var argList = gb.Rule("ArgList").Ast<ArgumentListNode>();
+            var varIdentifier = gb.Rule("VarIdentifier").Ast<IdentifierNode>();
+            var funcIdentifier = gb.Rule("FuncIdentifier").Ast<IdentifierNode>();
 
-            gb.Prod("Start").Is(stmt);
-            gb.Prod("Stmt").Ast<VarDeclNode>().Is("var", varIdentifier, "=", expr);
-            gb.Prod("Expr").Is(call);
-            gb.Prod("Call").Ast<CallNode>().Is(funcIdentifier, "(", argList, ")");
-            gb.Prod("ArgList").Is(integerTerminal, ",", integerTerminal, ",", integerTerminal, ",", integerTerminal, ",", integerTerminal);
-            gb.Prod("VarIdentifier").Is(identifierTerminal);
-            gb.Prod("FuncIdentifier").Is(identifierTerminal);
+            gb.Rule("Start").CanBe(stmt);
+            gb.Rule("Stmt").CanBe("var", varIdentifier, "=", expr).As<VarDeclNode>();
+            gb.Rule("Expr").CanBe(call);
+            gb.Rule("Call").CanBe(funcIdentifier, "(", argList, ")").As<CallNode>();
+            gb.Rule("ArgList").CanBe(integerTerminal, ",", integerTerminal, ",", integerTerminal, ",", integerTerminal, ",", integerTerminal);
+            gb.Rule("VarIdentifier").CanBe(identifierTerminal);
+            gb.Rule("FuncIdentifier").CanBe(identifierTerminal);
 
             var grammar = gb.BuildGrammar("Start");
             const string sourceText = "var x = MAX(1,2,3,4,5)";
