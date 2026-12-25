@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System.Collections.Generic;
 
 namespace DSLKIT.GrammarExamples.MsSql
@@ -27,19 +28,19 @@ namespace DSLKIT.GrammarExamples.MsSql
             var gb = context.GrammarContext.Gb;
             var extensionPoints = context.ExtensionPoints;
 
-            gb.Prod(extensionPoints.CreateViewHead).Is("CREATE", "OR", "REPLACE", "VIEW");
-            gb.Prod(gb.NT("QuerySpecificationQualifyOpt")).Is("QUALIFY", gb.NT("SearchCondition"));
-            gb.Prod(gb.NT("CollateExpression")).Is(gb.NT("CollateExpression"), "::", gb.NT("TypeSpec"));
+            gb.Rule(extensionPoints.CreateViewHead).CanBe("CREATE", "OR", "REPLACE", "VIEW");
+            gb.Rule("QuerySpecificationQualifyOpt").CanBe("QUALIFY", gb.Rule("SearchCondition"));
+            gb.Rule("CollateExpression").CanBe(gb.Rule("CollateExpression"), "::", gb.Rule("TypeSpec"));
 
-            gb.Rule(gb.NT("QuerySpecification")).OneOf(
-                gb.Seq(gb.NT("SelectCore"), gb.NT("QuerySpecificationQualifyOpt")),
-                gb.Seq(gb.NT("SelectCore"), gb.NT("QuerySpecificationWhereClause"), gb.NT("QuerySpecificationQualifyOpt")),
-                gb.Seq(gb.NT("SelectCore"), gb.NT("QuerySpecificationGroupByClause"), gb.NT("QuerySpecificationQualifyOpt")),
-                gb.Seq(
-                    gb.NT("SelectCore"),
-                    gb.NT("QuerySpecificationWhereClause"),
-                    gb.NT("QuerySpecificationGroupByClause"),
-                    gb.NT("QuerySpecificationQualifyOpt")));
+            gb.Rule(gb.Rule("QuerySpecification")).OneOf(
+                Seq(gb.Rule("SelectCore"), gb.Rule("QuerySpecificationQualifyOpt")),
+                Seq(gb.Rule("SelectCore"), gb.Rule("QuerySpecificationWhereClause"), gb.Rule("QuerySpecificationQualifyOpt")),
+                Seq(gb.Rule("SelectCore"), gb.Rule("QuerySpecificationGroupByClause"), gb.Rule("QuerySpecificationQualifyOpt")),
+                Seq(
+                    gb.Rule("SelectCore"),
+                    gb.Rule("QuerySpecificationWhereClause"),
+                    gb.Rule("QuerySpecificationGroupByClause"),
+                    gb.Rule("QuerySpecificationQualifyOpt")));
         }
     }
 }

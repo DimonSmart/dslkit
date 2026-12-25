@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System.Collections.Generic;
 
 namespace DSLKIT.GrammarExamples.MsSql
@@ -20,7 +21,7 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             var extensionPoints = context.ExtensionPoints;
             var gb = context.GrammarContext.Gb;
-            return [gb.Seq(extensionPoints.WithClause, extensionPoints.MergeStatement)];
+            return [Seq(extensionPoints.WithClause, extensionPoints.MergeStatement)];
         }
 
         public override void RegisterStatements(MsSqlStatementRegistry statementRegistry, SqlDialectGrammarModuleContext context)
@@ -51,32 +52,32 @@ namespace DSLKIT.GrammarExamples.MsSql
             var gb = grammarContext.Gb;
             var extensionPoints = context.ExtensionPoints;
 
-            gb.Prod(extensionPoints.CreateViewHead).Is("CREATE", "VIEW");
-            gb.Prod(extensionPoints.CreateViewHead).Is("CREATE", "OR", "ALTER", "VIEW");
-            gb.Prod(extensionPoints.CreateViewHead).Is("ALTER", "VIEW");
+            gb.Rule(extensionPoints.CreateViewHead).CanBe("CREATE", "VIEW");
+            gb.Rule(extensionPoints.CreateViewHead).CanBe("CREATE", "OR", "ALTER", "VIEW");
+            gb.Rule(extensionPoints.CreateViewHead).CanBe("ALTER", "VIEW");
 
-            gb.Prod(gb.NT("FunctionCall")).Is("::", gb.NT("QualifiedName"), "(", ")");
-            gb.Prod(gb.NT("FunctionCall")).Is("::", gb.NT("QualifiedName"), "(", gb.NT("FunctionArgumentList"), ")");
+            gb.Rule("FunctionCall").CanBe("::", gb.Rule("QualifiedName"), "(", ")");
+            gb.Rule("FunctionCall").CanBe("::", gb.Rule("QualifiedName"), "(", gb.Rule("FunctionArgumentList"), ")");
 
             MsSqlExtensionsGrammar.BuildBulkInsertGrammar(
                 gb,
                 extensionPoints.BulkInsertOptionList,
-                gb.NT("QualifiedName"),
-                gb.NT("Expression"),
-                gb.NT("NamedOptionValue"),
-                gb.NT("CreateTableKeyColumnList"));
+                gb.Rule("QualifiedName"),
+                gb.Rule("Expression"),
+                gb.Rule("NamedOptionValue"),
+                gb.Rule("CreateTableKeyColumnList"));
 
             if (grammarContext.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
                 MsSqlExtensionsGrammar.BuildGraphGrammar(
                     gb,
-                    gb.NT("MatchGraphPattern"),
+                    gb.Rule("MatchGraphPattern"),
                     extensionPoints.MatchGraphPath,
                     extensionPoints.MatchGraphStep,
                     extensionPoints.MatchGraphStepChain,
                     extensionPoints.MatchGraphShortestPath,
                     extensionPoints.MatchGraphShortestPathBody,
-                    gb.NT("StrictIdentifierTerm"),
+                    gb.Rule("StrictIdentifierTerm"),
                     grammarContext.NumberTerminal);
             }
 
@@ -84,11 +85,11 @@ namespace DSLKIT.GrammarExamples.MsSql
             {
                 MsSqlExtensionsGrammar.BuildSynapseGrammar(
                     gb,
-                    gb.NT("FunctionCall"),
+                    gb.Rule("FunctionCall"),
                     extensionPoints.PredictArgList,
                     extensionPoints.PredictArg,
-                    gb.NT("StrictIdentifierTerm"),
-                    gb.NT("Expression"));
+                    gb.Rule("StrictIdentifierTerm"),
+                    gb.Rule("Expression"));
             }
 
             MsSqlExtensionsGrammar.BuildSecurityPolicyGrammar(
@@ -100,8 +101,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 extensionPoints.SecurityPolicyOptionList,
                 extensionPoints.SecurityPolicyOption,
                 extensionPoints.SecurityPolicyOptionName,
-                gb.NT("FunctionCall"),
-                gb.NT("QualifiedName"));
+                gb.Rule("FunctionCall"),
+                gb.Rule("QualifiedName"));
 
             if (grammarContext.HasFeature(MsSqlDialectFeatures.ExternalObjects))
             {
@@ -111,10 +112,10 @@ namespace DSLKIT.GrammarExamples.MsSql
                     extensionPoints.ExternalTableOptionList,
                     extensionPoints.CreateExternalDataSourceStatement,
                     extensionPoints.ExternalDataSourceOptionList,
-                    gb.NT("QualifiedName"),
-                    gb.NT("StrictIdentifierTerm"),
+                    gb.Rule("QualifiedName"),
+                    gb.Rule("StrictIdentifierTerm"),
                     extensionPoints.CreateTableElementList,
-                    gb.NT("NamedOptionValue"));
+                    gb.Rule("NamedOptionValue"));
             }
         }
     }

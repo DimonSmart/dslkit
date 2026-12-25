@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 
 namespace DSLKIT.GrammarExamples.MsSql
 {
@@ -7,79 +8,79 @@ namespace DSLKIT.GrammarExamples.MsSql
             MsSqlGrammarContext context)
         {
             var gb = context.Gb;
-            var updateStatement = gb.NT("UpdateStatement");
-            var updateSetList = gb.NT("UpdateSetList");
-            var updateSetItem = gb.NT("UpdateSetItem");
-            var compoundAssignOp = gb.NT("CompoundAssignOp");
-            var insertStatement = gb.NT("InsertStatement");
-            var insertTarget = gb.NT("InsertTarget");
-            var insertColumnList = gb.NT("InsertColumnList");
-            var insertValueList = gb.NT("InsertValueList");
-            var rowValue = gb.NT("RowValue");
-            var rowValueList = gb.NT("RowValueList");
-            var deleteStatement = gb.NT("DeleteStatement");
-            var deleteTopClause = gb.NT("DeleteTopClause");
-            var deleteTarget = gb.NT("DeleteTarget");
-            var deleteTargetSimple = gb.NT("DeleteTargetSimple");
-            var deleteTargetRowset = gb.NT("DeleteTargetRowset");
-            var rowsetFunctionLimited = gb.NT("RowsetFunctionLimited");
-            var tableHintLimitedList = gb.NT("TableHintLimitedList");
-            var tableHintLimited = gb.NT("TableHintLimited");
-            var tableHintLimitedName = gb.NT("TableHintLimitedName");
-            var deleteStatementTail = gb.NT("DeleteStatementTail");
-            var deleteStatementTailNoOutput = gb.NT("DeleteStatementTailNoOutput");
-            var deleteStatementTailNoFrom = gb.NT("DeleteStatementTailNoFrom");
-            var deleteOptionOpt = gb.NT("DeleteOptionOpt");
-            var dmlOutputClause = gb.NT("DeleteOutputClause");
-            var dmlOutputTarget = gb.NT("DeleteOutputTarget");
-            var dmlOutputIntoColumnListOpt = gb.NT("DeleteOutputIntoColumnListOpt");
-            var deleteSourceFromClause = gb.NT("DeleteSourceFromClause");
-            var deleteWhereClause = gb.NT("DeleteWhereClause");
-            var queryOptionClause = gb.NT("DeleteOptionClause");
-            var queryHintList = gb.NT("DeleteQueryHintList");
-            var queryHint = gb.NT("DeleteQueryHint");
-            var optionClause = gb.NT("OptionClause");
-            var executeStatement = gb.NT("ExecuteStatement");
-            var expression = gb.NT("Expression");
-            var expressionList = gb.NT("ExpressionList");
-            var functionCall = gb.NT("FunctionCall");
+            var updateStatement = gb.Rule("UpdateStatement");
+            var updateSetList = gb.Rule("UpdateSetList");
+            var updateSetItem = gb.Rule("UpdateSetItem");
+            var compoundAssignOp = gb.Rule("CompoundAssignOp");
+            var insertStatement = gb.Rule("InsertStatement");
+            var insertTarget = gb.Rule("InsertTarget");
+            var insertColumnList = gb.Rule("InsertColumnList");
+            var insertValueList = gb.Rule("InsertValueList");
+            var rowValue = gb.Rule("RowValue");
+            var rowValueList = gb.Rule("RowValueList");
+            var deleteStatement = gb.Rule("DeleteStatement");
+            var deleteTopClause = gb.Rule("DeleteTopClause");
+            var deleteTarget = gb.Rule("DeleteTarget");
+            var deleteTargetSimple = gb.Rule("DeleteTargetSimple");
+            var deleteTargetRowset = gb.Rule("DeleteTargetRowset");
+            var rowsetFunctionLimited = gb.Rule("RowsetFunctionLimited");
+            var tableHintLimitedList = gb.Rule("TableHintLimitedList");
+            var tableHintLimited = gb.Rule("TableHintLimited");
+            var tableHintLimitedName = gb.Rule("TableHintLimitedName");
+            var deleteStatementTail = gb.Rule("DeleteStatementTail");
+            var deleteStatementTailNoOutput = gb.Rule("DeleteStatementTailNoOutput");
+            var deleteStatementTailNoFrom = gb.Rule("DeleteStatementTailNoFrom");
+            var deleteOptionOpt = gb.Rule("DeleteOptionOpt");
+            var dmlOutputClause = gb.Rule("DeleteOutputClause");
+            var dmlOutputTarget = gb.Rule("DeleteOutputTarget");
+            var dmlOutputIntoColumnListOpt = gb.Rule("DeleteOutputIntoColumnListOpt");
+            var deleteSourceFromClause = gb.Rule("DeleteSourceFromClause");
+            var deleteWhereClause = gb.Rule("DeleteWhereClause");
+            var queryOptionClause = gb.Rule("DeleteOptionClause");
+            var queryHintList = gb.Rule("DeleteQueryHintList");
+            var queryHint = gb.Rule("DeleteQueryHint");
+            var optionClause = gb.Rule("OptionClause");
+            var executeStatement = gb.Rule("ExecuteStatement");
+            var expression = gb.Rule("Expression");
+            var expressionList = gb.Rule("ExpressionList");
+            var functionCall = gb.Rule("FunctionCall");
             var graphColumnRef = context.GraphColumnRefTerminal;
-            var strictIdentifierTerm = gb.NT("StrictIdentifierTerm");
-            var qualifiedName = gb.NT("QualifiedName");
-            var queryExpression = gb.NT("QueryExpression");
-            var searchCondition = gb.NT("SearchCondition");
-            var selectItemList = gb.NT("SelectItemList");
-            var tableFactor = gb.NT("TableFactor");
-            var tableSourceList = gb.NT("TableSourceList");
-            var variableReference = gb.NT("VariableReference");
-            var dmlIdentifierTerm = gb.NT("DmlIdentifierTerm");
-            var dmlIdentifierList = gb.NT("DmlIdentifierList");
-            var dmlObjectIdentifierTerm = gb.NT("DmlObjectIdentifierTerm");
-            var dmlQualifiedName = gb.NT("DmlQualifiedName");
-            var dmlTableHintQualifiedName = gb.NT("DmlTableHintQualifiedName");
+            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
+            var qualifiedName = gb.Rule("QualifiedName");
+            var queryExpression = gb.Rule("QueryExpression");
+            var searchCondition = gb.Rule("SearchCondition");
+            var selectItemList = gb.Rule("SelectItemList");
+            var tableFactor = gb.Rule("TableFactor");
+            var tableSourceList = gb.Rule("TableSourceList");
+            var variableReference = gb.Rule("VariableReference");
+            var dmlIdentifierTerm = gb.Rule("DmlIdentifierTerm");
+            var dmlIdentifierList = gb.Rule("DmlIdentifierList");
+            var dmlObjectIdentifierTerm = gb.Rule("DmlObjectIdentifierTerm");
+            var dmlQualifiedName = gb.Rule("DmlQualifiedName");
+            var dmlTableHintQualifiedName = gb.Rule("DmlTableHintQualifiedName");
 
-            gb.Rule(dmlIdentifierTerm)
+            dmlIdentifierTerm
                 .CanBe(strictIdentifierTerm)
-                .OrKeywords("NAME", "SOURCE", "TARGET");
-            gb.Rule(dmlObjectIdentifierTerm)
+                .OneOf("NAME", "SOURCE", "TARGET");
+            dmlObjectIdentifierTerm
                 .CanBe(strictIdentifierTerm)
-                .OrKeywords("POLICY");
-            gb.Rule(dmlIdentifierList).SeparatedBy(",", dmlIdentifierTerm);
-            gb.Rule(dmlQualifiedName).SeparatedBy(".", dmlObjectIdentifierTerm);
-            gb.Prod(dmlQualifiedName).Is(dmlQualifiedName, ".", ".", dmlObjectIdentifierTerm);
-            gb.Rule(dmlTableHintQualifiedName).SeparatedBy(".", tableHintLimitedName);
-            gb.Prod(dmlTableHintQualifiedName).Is(dmlTableHintQualifiedName, ".", ".", tableHintLimitedName);
+                .OneOf("POLICY");
+            dmlIdentifierList.Repeat(SeparatedBy(",", dmlIdentifierTerm));
+            dmlQualifiedName.Repeat(SeparatedBy(".", dmlObjectIdentifierTerm));
+            dmlQualifiedName.CanBe(dmlQualifiedName, ".", ".", dmlObjectIdentifierTerm);
+            dmlTableHintQualifiedName.Repeat(SeparatedBy(".", tableHintLimitedName));
+            dmlTableHintQualifiedName.CanBe(dmlTableHintQualifiedName, ".", ".", tableHintLimitedName);
 
-            gb.Rule(updateStatement).CanBe(
+            updateStatement.CanBe(
                 "UPDATE", tableFactor, "SET", updateSetList,
-                gb.Optional("FROM", tableSourceList),
-                gb.Optional("WHERE", searchCondition));
-            gb.Rule(updateSetList).SeparatedBy(",", updateSetItem);
-            gb.Prod(updateSetItem).Is(qualifiedName, gb.Choice("=", compoundAssignOp), expression);
-            gb.Prod(updateSetItem).Is(variableReference, gb.Choice("=", compoundAssignOp), expression);
-            gb.Prod(updateSetItem).Is(functionCall);
+                Optional("FROM", tableSourceList),
+                Optional("WHERE", searchCondition));
+            updateSetList.Repeat(SeparatedBy(",", updateSetItem));
+            updateSetItem.CanBe(qualifiedName, Choice("=", compoundAssignOp), expression);
+            updateSetItem.CanBe(variableReference, Choice("=", compoundAssignOp), expression);
+            updateSetItem.CanBe(functionCall);
 
-            gb.Rule(compoundAssignOp)
+            compoundAssignOp
                 .CanBe("+=")
                 .Or("-=")
                 .Or("*=")
@@ -89,61 +90,61 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("|=")
                 .Or("^=");
 
-            gb.Prod(insertStatement).Is("INSERT", insertTarget, "VALUES", rowValueList);
-            gb.Prod(insertStatement).Is("INSERT", insertTarget, gb.Choice(executeStatement, queryExpression));
-            gb.Prod(insertStatement).Is("INSERT", insertTarget, dmlOutputClause, "VALUES", rowValueList);
-            gb.Prod(insertStatement).Is("INSERT", insertTarget, dmlOutputClause, queryExpression);
-            gb.Prod(insertTarget).Is("INTO", dmlQualifiedName);
-            gb.Prod(insertTarget).Is(dmlQualifiedName);
-            gb.Prod(insertTarget).Is("INTO", dmlQualifiedName, "(", insertColumnList, ")");
-            gb.Prod(insertTarget).Is(dmlQualifiedName, "(", insertColumnList, ")");
-            gb.Prod(insertTarget).Is("INTO", variableReference);
-            gb.Prod(insertTarget).Is(variableReference);
-            gb.Prod(insertTarget).Is("INTO", variableReference, "(", insertColumnList, ")");
-            gb.Prod(insertTarget).Is(variableReference, "(", insertColumnList, ")");
-            gb.Prod(insertTarget).Is("INTO", dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(insertTarget).Is(dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(insertTarget).Is("INTO", dmlQualifiedName, "(", insertColumnList, ")", "WITH", "(", tableHintLimitedList, ")");
-            gb.Prod(insertTarget).Is("INTO", dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")", "(", insertColumnList, ")");
-            gb.Prod(insertTarget).Is(dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")", "(", insertColumnList, ")");
-            gb.Rule(insertColumnList).SeparatedBy(",", dmlIdentifierTerm);
+            insertStatement.CanBe("INSERT", insertTarget, "VALUES", rowValueList);
+            insertStatement.CanBe("INSERT", insertTarget, Choice(executeStatement, queryExpression));
+            insertStatement.CanBe("INSERT", insertTarget, dmlOutputClause, "VALUES", rowValueList);
+            insertStatement.CanBe("INSERT", insertTarget, dmlOutputClause, queryExpression);
+            insertTarget.CanBe("INTO", dmlQualifiedName);
+            insertTarget.CanBe(dmlQualifiedName);
+            insertTarget.CanBe("INTO", dmlQualifiedName, "(", insertColumnList, ")");
+            insertTarget.CanBe(dmlQualifiedName, "(", insertColumnList, ")");
+            insertTarget.CanBe("INTO", variableReference);
+            insertTarget.CanBe(variableReference);
+            insertTarget.CanBe("INTO", variableReference, "(", insertColumnList, ")");
+            insertTarget.CanBe(variableReference, "(", insertColumnList, ")");
+            insertTarget.CanBe("INTO", dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")");
+            insertTarget.CanBe(dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")");
+            insertTarget.CanBe("INTO", dmlQualifiedName, "(", insertColumnList, ")", "WITH", "(", tableHintLimitedList, ")");
+            insertTarget.CanBe("INTO", dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")", "(", insertColumnList, ")");
+            insertTarget.CanBe(dmlQualifiedName, "WITH", "(", tableHintLimitedList, ")", "(", insertColumnList, ")");
+            insertColumnList.Repeat(SeparatedBy(",", dmlIdentifierTerm));
             if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
-                gb.Rule(insertColumnList).SeparatedBy(",", graphColumnRef);
+                insertColumnList.Repeat(SeparatedBy(",", graphColumnRef));
             }
 
-            gb.Rule(insertValueList).SeparatedBy(",", expression);
-            gb.Prod(rowValue).Is("(", insertValueList, ")");
-            gb.Rule(rowValueList).SeparatedBy(",", rowValue);
+            insertValueList.Repeat(SeparatedBy(",", expression));
+            rowValue.CanBe("(", insertValueList, ")");
+            rowValueList.Repeat(SeparatedBy(",", rowValue));
 
-            gb.Prod(deleteStatement).Is("DELETE", gb.Optional("FROM"), deleteTarget, deleteStatementTail);
-            gb.Prod(deleteStatement).Is("DELETE", deleteTopClause, gb.Optional("FROM"), deleteTarget, deleteStatementTail);
+            deleteStatement.CanBe("DELETE", Optional("FROM"), deleteTarget, deleteStatementTail);
+            deleteStatement.CanBe("DELETE", deleteTopClause, Optional("FROM"), deleteTarget, deleteStatementTail);
 
-            gb.Prod(deleteTopClause).Is("TOP", "(", expression, ")", gb.Optional("PERCENT"));
+            deleteTopClause.CanBe("TOP", "(", expression, ")", Optional("PERCENT"));
 
-            gb.Prod(deleteTarget).Is(deleteTargetSimple);
-            gb.Prod(deleteTarget).Is(deleteTargetRowset);
+            deleteTarget.CanBe(deleteTargetSimple);
+            deleteTarget.CanBe(deleteTargetRowset);
 
             // Ordinary identifiers and POLICY use DmlQualifiedName, including one-part names.
             // Keep NAME/SOURCE/TARGET as distinct DELETE aliases without a second StrictIdentifierTerm path.
-            gb.Prod(deleteTargetSimple).Is("NAME");
-            gb.Prod(deleteTargetSimple).Is("SOURCE");
-            gb.Prod(deleteTargetSimple).Is("TARGET");
-            gb.Prod(deleteTargetSimple).Is(dmlQualifiedName);
-            gb.Prod(deleteTargetSimple).Is(variableReference);
-            gb.Prod(deleteTargetSimple).Is(gb.Choice("NAME", "SOURCE", "TARGET", dmlQualifiedName), "WITH", "(", tableHintLimitedList, ")");
+            deleteTargetSimple.CanBe("NAME");
+            deleteTargetSimple.CanBe("SOURCE");
+            deleteTargetSimple.CanBe("TARGET");
+            deleteTargetSimple.CanBe(dmlQualifiedName);
+            deleteTargetSimple.CanBe(variableReference);
+            deleteTargetSimple.CanBe(Choice("NAME", "SOURCE", "TARGET", dmlQualifiedName), "WITH", "(", tableHintLimitedList, ")");
 
-            gb.Prod(deleteTargetRowset).Is(rowsetFunctionLimited, gb.Optional("WITH", "(", tableHintLimitedList, ")"));
-            gb.Prod(rowsetFunctionLimited).Is(gb.Choice("OPENQUERY", "OPENROWSET"), "(", expressionList, ")");
+            deleteTargetRowset.CanBe(rowsetFunctionLimited, Optional("WITH", "(", tableHintLimitedList, ")"));
+            rowsetFunctionLimited.CanBe(Choice("OPENQUERY", "OPENROWSET"), "(", expressionList, ")");
 
-            gb.Rule(tableHintLimitedList).SeparatedBy(",", tableHintLimited);
-            gb.Rule(tableHintLimited)
+            tableHintLimitedList.Repeat(SeparatedBy(",", tableHintLimited));
+            tableHintLimited
                 .CanBe(tableHintLimitedName, "=", expression)
                 .Or(tableHintLimitedName, "(", expressionList, ")")
                 .Or(dmlTableHintQualifiedName)
                 .Or(dmlTableHintQualifiedName, "=", expression)
                 .Or(dmlTableHintQualifiedName, "(", expressionList, ")");
-            gb.Rule(tableHintLimitedName).Keywords(
+            tableHintLimitedName.OneOf(
                 "HOLDLOCK",
                 "NOLOCK",
                 "READUNCOMMITTED",
@@ -165,44 +166,44 @@ namespace DSLKIT.GrammarExamples.MsSql
                 "FORCESEEK",
                 "FORCESCAN");
 
-            gb.Prod(deleteStatementTail).Is(dmlOutputClause, deleteStatementTailNoOutput);
-            gb.Prod(deleteStatementTail).Is(deleteStatementTailNoOutput);
-            gb.Prod(deleteStatementTailNoOutput).Is(deleteSourceFromClause, deleteStatementTailNoFrom);
-            gb.Prod(deleteStatementTailNoOutput).Is(deleteStatementTailNoFrom);
-            gb.Prod(deleteStatementTailNoFrom).Is(deleteWhereClause, deleteOptionOpt);
-            gb.Prod(deleteStatementTailNoFrom).Is(deleteOptionOpt);
-            gb.Opt(deleteOptionOpt, queryOptionClause);
+            deleteStatementTail.CanBe(dmlOutputClause, deleteStatementTailNoOutput);
+            deleteStatementTail.CanBe(deleteStatementTailNoOutput);
+            deleteStatementTailNoOutput.CanBe(deleteSourceFromClause, deleteStatementTailNoFrom);
+            deleteStatementTailNoOutput.CanBe(deleteStatementTailNoFrom);
+            deleteStatementTailNoFrom.CanBe(deleteWhereClause, deleteOptionOpt);
+            deleteStatementTailNoFrom.CanBe(deleteOptionOpt);
+            deleteOptionOpt.CanBe(Optional(queryOptionClause));
 
-            gb.Prod(dmlOutputClause).Is("OUTPUT", selectItemList, gb.Optional("INTO", dmlOutputTarget, dmlOutputIntoColumnListOpt));
-            gb.Prod(dmlOutputTarget).Is(dmlQualifiedName);
-            gb.Prod(dmlOutputTarget).Is(variableReference);
-            gb.Opt(dmlOutputIntoColumnListOpt, "(", dmlIdentifierList, ")");
+            dmlOutputClause.CanBe("OUTPUT", selectItemList, Optional("INTO", dmlOutputTarget, dmlOutputIntoColumnListOpt));
+            dmlOutputTarget.CanBe(dmlQualifiedName);
+            dmlOutputTarget.CanBe(variableReference);
+            dmlOutputIntoColumnListOpt.CanBe(Optional("(", dmlIdentifierList, ")"));
 
-            gb.Prod(deleteSourceFromClause).Is("FROM", tableSourceList);
+            deleteSourceFromClause.CanBe("FROM", tableSourceList);
 
-            gb.Rule(deleteWhereClause)
+            deleteWhereClause
                 .CanBe("WHERE", searchCondition)
                 .Or("WHERE", "CURRENT", "OF", dmlIdentifierTerm)
                 .Or("WHERE", "CURRENT", "OF", variableReference)
                 .Or("WHERE", "CURRENT", "OF", "GLOBAL", dmlIdentifierTerm)
                 .Or("WHERE", "CURRENT", "OF", "GLOBAL", variableReference);
 
-            gb.Prod(queryOptionClause).Is("OPTION", "(", queryHintList, ")");
-            gb.Rule(queryHintList).SeparatedBy(",", queryHint);
-            gb.Prod(queryHint).Is("MAXDOP", gb.Optional("="), expression);
-            gb.Prod(queryHint).Is("MAXRECURSION", gb.Optional("="), expression);
-            gb.Prod(queryHint).Is("QUERYTRACEON", expression);
-            gb.Prod(queryHint).Is(gb.Choice("MIN_GRANT_PERCENT", "MAX_GRANT_PERCENT", "LABEL"), "=", expression);
-            gb.Prod(queryHint).Is("USE", "HINT", "(", expressionList, ")");
-            gb.Prod(queryHint).Is(gb.Choice("HASH", "MERGE", "LOOP"), "JOIN");
-            gb.Prod(queryHint).Is(gb.Choice("HASH", "ORDER"), "GROUP");
-            gb.Prod(queryHint).Is(gb.Choice("MERGE", "HASH", "CONCAT"), "UNION");
-            gb.Prod(queryHint).Is("FORCE", "ORDER");
-            gb.Prod(queryHint).Is(gb.Choice("KEEP", "KEEPFIXED", "ROBUST"), "PLAN");
-            gb.Rule(queryHint)
-                .Keywords("RECOMPILE", "IGNORE_NONCLUSTERED_COLUMNSTORE_INDEX");
+            queryOptionClause.CanBe("OPTION", "(", queryHintList, ")");
+            queryHintList.Repeat(SeparatedBy(",", queryHint));
+            queryHint.CanBe("MAXDOP", Optional("="), expression);
+            queryHint.CanBe("MAXRECURSION", Optional("="), expression);
+            queryHint.CanBe("QUERYTRACEON", expression);
+            queryHint.CanBe(Choice("MIN_GRANT_PERCENT", "MAX_GRANT_PERCENT", "LABEL"), "=", expression);
+            queryHint.CanBe("USE", "HINT", "(", expressionList, ")");
+            queryHint.CanBe(Choice("HASH", "MERGE", "LOOP"), "JOIN");
+            queryHint.CanBe(Choice("HASH", "ORDER"), "GROUP");
+            queryHint.CanBe(Choice("MERGE", "HASH", "CONCAT"), "UNION");
+            queryHint.CanBe("FORCE", "ORDER");
+            queryHint.CanBe(Choice("KEEP", "KEEPFIXED", "ROBUST"), "PLAN");
+            queryHint
+                .OneOf("RECOMPILE", "IGNORE_NONCLUSTERED_COLUMNSTORE_INDEX");
 
-            gb.Prod(optionClause).Is("OPTION", "(", queryHintList, ")");
+            optionClause.CanBe("OPTION", "(", queryHintList, ")");
         }
     }
 }

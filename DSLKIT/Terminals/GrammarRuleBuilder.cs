@@ -1,102 +1,82 @@
 using System;
+using System.Collections.Generic;
+using DSLKIT.Ast;
+using DSLKIT.NonTerminals;
+using DSLKIT.Parser;
 
-namespace DSLKIT.Terminals
+namespace DSLKIT.Terminals;
+
+/// <summary>A named grammar rule that can also appear on the right-hand side of another rule.</summary>
+public sealed class GrammarRuleBuilder : INonTerminal
 {
-    public sealed class GrammarRuleBuilder
+    private readonly GrammarBuilder _grammarBuilder;
+    private IReadOnlyList<Production> _lastAlternatives = [];
+
+    internal GrammarRuleBuilder(GrammarBuilder grammarBuilder, INonTerminal symbol)
     {
-        private readonly GrammarBuilder _grammarBuilder;
-        private readonly string _ruleName;
-
-        public GrammarRuleBuilder(GrammarBuilder grammarBuilder, string ruleName)
-        {
-            _grammarBuilder = grammarBuilder ?? throw new ArgumentNullException(nameof(grammarBuilder));
-            _ruleName = string.IsNullOrWhiteSpace(ruleName)
-                ? throw new ArgumentException("Rule name must be specified.", nameof(ruleName))
-                : ruleName;
-        }
-
-        public GrammarRuleBuilder CanBe(params object[] terms)
-        {
-            AddAlternative(terms);
-            return this;
-        }
-
-        public GrammarRuleBuilder Or(params object[] terms)
-        {
-            AddAlternative(terms);
-            return this;
-        }
-
-        public GrammarRuleBuilder OneOf(params object[] alternatives)
-        {
-            if (alternatives == null || alternatives.Length == 0)
-            {
-                throw new ArgumentException("At least one alternative must be specified.", nameof(alternatives));
-            }
-
-            foreach (var alternative in alternatives)
-            {
-                switch (alternative)
-                {
-                    case null:
-                        throw new ArgumentException("Alternatives must not contain null values.", nameof(alternatives));
-                    case RulePattern pattern:
-                        AddAlternative(pattern.Terms);
-                        break;
-                    default:
-                        AddAlternative(alternative);
-                        break;
-                }
-            }
-
-            return this;
-        }
-
-        public GrammarRuleBuilder Keywords(params string[] keywords)
-        {
-            if (keywords == null || keywords.Length == 0)
-            {
-                throw new ArgumentException("At least one keyword must be specified.", nameof(keywords));
-            }
-
-            foreach (var keyword in keywords)
-            {
-                AddAlternative(keyword);
-            }
-
-            return this;
-        }
-
-        public GrammarRuleBuilder OrKeywords(params string[] keywords)
-        {
-            return Keywords(keywords);
-        }
-
-        public GrammarRuleBuilder Plus(object repeatedTerm)
-        {
-            _grammarBuilder.Plus(_ruleName, repeatedTerm);
-            return this;
-        }
-
-        public GrammarRuleBuilder SeparatedBy(object delimiter, object repeatedTerm)
-        {
-            _grammarBuilder.SeparatedBy(_ruleName, repeatedTerm, delimiter);
-            return this;
-        }
-
-        public GrammarBuilder Done()
-        {
-            return _grammarBuilder;
-        }
-
-        private void AddAlternative(params object[] terms)
-        {
-            if (terms == null)
-            {
-                throw new ArgumentNullException(nameof(terms));
-            }
-
-            _grammarBuilder.Prod(_ruleName).Is(terms);
-        }
+        _grammarBuilder = grammarBuilder;
+        Symbol = symbol;
     }
+
+    internal INonTerminal Symbol { get; }
+    public string Name => Symbol.Name;
+    public string DictionaryKey => Symbol.DictionaryKey;
+
+    public GrammarRuleBuilder CanBe(params object[] terms)
+    {
+        _lastAlternatives = _grammarBuilder.Define(Symbol, terms);
+        return this;
+    }
+
+    public GrammarRuleBuilder Or(params object[] terms) => CanBe(terms);
+
+    public GrammarRuleBuilder OneOf(params object[] alternatives)
+    {
+        ArgumentNullException.ThrowIfNull(alternatives);
+        if (alternatives.Length == 0 || Array.Exists(alternatives, alternative => alternative == null))
+            throw new ArgumentException("At least one non-null alternative is required.", nameof(alternatives));
+
+        var productions = new List<Production>();
+        foreach (var alternative in alternatives)
+            productions.AddRange(_grammarBuilder.Define(Symbol, [alternative]));
+        _lastAlternatives = productions;
+        return this;
+    }
+
+    /// <summary>Defines a named list, preserving the rule name in the parse tree.</summary>
+    public GrammarRuleBuilder Repeat(RepetitionRulePattern pattern)
+    {
+        _lastAlternatives = _grammarBuilder.DefineRepetition(Symbol, pattern);
+        return this;
+    }
+
+    /// <summary>Sets the default AST binding for all alternatives of this rule.</summary>
+    public GrammarRuleBuilder Ast<TAst>() where TAst : IAstNode
+    {
+        _grammarBuilder.BindAst(Symbol, new AstNodeBinding(typeof(TAst)));
+        return this;
+    }
+
+    public GrammarRuleBuilder Ast(Func<AstBuildContext, IAstNode> factory)
+    {
+        _grammarBuilder.BindAst(Symbol, new AstNodeBinding(factory));
+        return this;
+    }
+
+    /// <summary>Sets the AST binding only on the alternatives defined by the previous CanBe, Or or OneOf.</summary>
+    public GrammarRuleBuilder As<TAst>() where TAst : IAstNode => BindAlternatives(new AstNodeBinding(typeof(TAst)));
+
+    public GrammarRuleBuilder As(Func<AstBuildContext, IAstNode> factory) => BindAlternatives(new AstNodeBinding(factory));
+
+    private GrammarRuleBuilder BindAlternatives(AstNodeBinding binding)
+    {
+        if (_lastAlternatives.Count == 0)
+            throw new InvalidOperationException("Define an alternative before assigning its AST binding.");
+
+        foreach (var production in _lastAlternatives)
+            _grammarBuilder.BindAst(production, binding);
+        return this;
+    }
+
+    public override string ToString() => Name;
 }

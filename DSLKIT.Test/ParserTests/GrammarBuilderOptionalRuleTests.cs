@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System;
 using System.Linq;
 using DSLKIT.SpecialTerms;
@@ -15,12 +16,12 @@ namespace DSLKIT.Test.ParserTests
             var grammarBuilder = new GrammarBuilder()
                 .WithGrammarName("opt-single-term");
 
-            var whereClause = grammarBuilder.NT("WhereClause");
-            var whereOpt = grammarBuilder.NT("WhereOpt");
+            var whereClause = grammarBuilder.Rule("WhereClause");
+            var whereOpt = grammarBuilder.Rule("WhereOpt");
 
-            grammarBuilder.Prod("Start").Is(whereOpt);
-            grammarBuilder.Prod("WhereClause").Is("WHERE", "x", "=", "1");
-            grammarBuilder.Opt(whereOpt, whereClause);
+            grammarBuilder.Rule("Start").CanBe(whereOpt);
+            grammarBuilder.Rule("WhereClause").CanBe("WHERE", "x", "=", "1");
+            whereOpt.CanBe(Optional(whereClause));
 
             var grammar = grammarBuilder.BuildGrammar("Start");
             var whereOptProductions = grammar.Productions
@@ -42,14 +43,14 @@ namespace DSLKIT.Test.ParserTests
             var grammarBuilder = new GrammarBuilder()
                 .WithGrammarName("opt-sequence");
 
-            var orderByClause = grammarBuilder.NT("OrderByClause");
-            var offsetFetchClause = grammarBuilder.NT("OffsetFetchClause");
-            var orderByAndOffsetOpt = grammarBuilder.NT("OrderByAndOffsetOpt");
+            var orderByClause = grammarBuilder.Rule("OrderByClause");
+            var offsetFetchClause = grammarBuilder.Rule("OffsetFetchClause");
+            var orderByAndOffsetOpt = grammarBuilder.Rule("OrderByAndOffsetOpt");
 
-            grammarBuilder.Prod("Start").Is(orderByAndOffsetOpt);
-            grammarBuilder.Prod("OrderByClause").Is("ORDER", "BY", "x");
-            grammarBuilder.Prod("OffsetFetchClause").Is("OFFSET", "1", "ROWS");
-            grammarBuilder.Opt(orderByAndOffsetOpt, orderByClause, offsetFetchClause);
+            grammarBuilder.Rule("Start").CanBe(orderByAndOffsetOpt);
+            grammarBuilder.Rule("OrderByClause").CanBe("ORDER", "BY", "x");
+            grammarBuilder.Rule("OffsetFetchClause").CanBe("OFFSET", "1", "ROWS");
+            orderByAndOffsetOpt.CanBe(Optional(orderByClause, offsetFetchClause));
 
             var grammar = grammarBuilder.BuildGrammar("Start");
             var productions = grammar.Productions
@@ -72,7 +73,7 @@ namespace DSLKIT.Test.ParserTests
             var grammarBuilder = new GrammarBuilder()
                 .WithGrammarName("opt-invalid");
 
-            var act = () => grammarBuilder.Opt("WhereOpt");
+            var act = () => grammarBuilder.Rule("WhereOpt").CanBe(Optional());
 
             act.Should().Throw<ArgumentException>();
         }

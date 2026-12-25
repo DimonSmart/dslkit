@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -82,38 +83,30 @@ namespace DSLKIT.GrammarExamples.Ini
                 .AddTerminal(number)
                 .AddTerminal(quotedString);
 
-            var document = gb.NT("Document").Ast<IniDocumentAstNode>();
-            var lineList = gb.NT("LineList");
-            var line = gb.NT("Line");
-            var sectionLine = gb.NT("SectionLine");
-            var sectionHeader = gb.NT("SectionHeader");
-            var propertyLine = gb.NT("PropertyLine");
-            var property = gb.NT("Property");
-            var value = gb.NT("Value");
+            var document = gb.Rule("Document").Ast<IniDocumentAstNode>();
+            var lineList = gb.Rule("LineList");
+            var line = gb.Rule("Line");
+            var sectionLine = gb.Rule("SectionLine");
+            var sectionHeader = gb.Rule("SectionHeader");
+            var propertyLine = gb.Rule("PropertyLine");
+            var property = gb.Rule("Property");
+            var value = gb.Rule("Value");
 
-            gb.Prod("Document").Is(lineList);
-            gb.Star(lineList, line);
+            document.CanBe(lineList, Optional(line));
+            lineList.Repeat(Many(Optional(line), newLine));
+            line.OneOf(sectionLine, propertyLine);
 
-            gb.Prod("Line").Is(newLine);
-            gb.Prod("Line").Is(sectionLine);
-            gb.Prod("Line").Is(propertyLine);
+            sectionLine.CanBe(sectionHeader);
+            sectionHeader.CanBe("[", word, "]");
+            propertyLine.CanBe(property);
 
-            gb.Prod("SectionLine").Is(sectionHeader);
-            gb.Prod("SectionLine").Is(sectionHeader, newLine);
-            gb.Prod("SectionHeader").Is("[", word, "]");
+            property.CanBe(word, "=", value)
+                // Recovery for the common typo "key value" instead of "key=value".
+                .Or(word, value);
 
-            gb.Prod("PropertyLine").Is(property);
-            gb.Prod("PropertyLine").Is(property, newLine);
+            value.OneOf(number, quotedString, word);
 
-            gb.Prod("Property").Is(word, "=", value);
-            // Recovery production for common typo: "key value" instead of "key=value".
-            gb.Prod("Property").Is(word, value);
-
-            gb.Prod("Value").Is(number);
-            gb.Prod("Value").Is(quotedString);
-            gb.Prod("Value").Is(word);
-
-            return gb.BuildGrammar("Document");
+            return gb.BuildGrammar(document);
         }
 
         private static IniDocument BuildDocument(ParseTreeNode root, ICollection<IniDiagnostic> diagnostics)

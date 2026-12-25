@@ -44,6 +44,24 @@ namespace DSLKIT.Test.GrammarExamples
                 .BeTrue($"file '{fileName}' should contain at least one recovered property.");
         }
 
+        [Theory]
+        [InlineData("a=1 b=2")]
+        [InlineData("[section] a=1")]
+        public void ParseDocument_RejectsMultipleDeclarationsOnOneLine(string source)
+        {
+            IniGrammarExample.ParseDocument(source).ParseResult.IsSuccess.Should().BeFalse();
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("a=1")]
+        [InlineData("a=1\nb=2")]
+        [InlineData("[section]\n\na=1\n")]
+        public void ParseDocument_AcceptsOptionalFinalNewline(string source)
+        {
+            IniGrammarExample.ParseDocument(source).ParseResult.IsSuccess.Should().BeTrue();
+        }
+
         public static IEnumerable<object[]> ValidIniFiles()
         {
             return ReadIniFiles("Valid");

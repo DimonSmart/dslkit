@@ -33,34 +33,42 @@ Key test suites:
 - `DSLKIT.Test/ParserTests/FollowCalculatorTests.cs`
 - `DSLKIT.Test/ParserTests/SyntaxParserTests.cs`
 
-## Inline Grammar Patterns
+## Declaring a Grammar in C#
 
-Fluent grammar rules support nested EBNF-like patterns:
+Use named rules as ordinary C# values. No separate start production or textual
+grammar parser is required.
 
 ```csharp
+using DSLKIT.Terminals;
+using static DSLKIT.Terminals.GrammarPatterns;
+
 var gb = new GrammarBuilder();
-var expression = gb.NT("Expression");
-var table = gb.NT("Table");
+var select = gb.Rule("Select");
+var expression = gb.Rule("Expression");
+var table = gb.Rule("Table");
 
-gb.Rule("Start").CanBe(
-    "SELECT",
-    gb.Choice("ALL", "DISTINCT"),
-    gb.SeparatedBy(",", expression),
-    gb.Optional("FROM", table));
+select.CanBe("SELECT", Optional(Choice("ALL", "DISTINCT")),
+    SeparatedBy(",", expression), Optional("FROM", table));
+expression.CanBe("x");
+table.CanBe("t");
 
-gb.Rule(expression).CanBe("x");
-gb.Rule(table).CanBe("t");
-
-// Other examples: gb.Many("JOIN", table), gb.OneOrMore(expression)
+var grammar = gb.BuildGrammar(select);
 ```
 
-`Seq(...)` groups terms; `Choice(...)` and `Optional(...)` expand into ordinary
-productions without additional non-terminals. `Many(...)`, `OneOrMore(...)`,
-and inline `SeparatedBy(delimiter, item)` create internal recursive non-terminals
-when used in a production. Repeated expressions and separators must not be
-nullable; `Optional(SeparatedBy(...))` allows an empty separated list.
-Generated repetition nodes appear in the parse tree. The existing named
-`Opt`, `Star`, `Plus`, and `SeparatedBy` APIs remain available.
+- `CanBe(...).Or(...)` declares alternative sequences; `OneOf(...)` is shorthand
+  for a set of alternatives. Use `Seq(...)` for a multi-term alternative.
+- `Choice(...)` and `Optional(...)` expand directly into productions, preserving
+  the authored parse-tree structure. Prefer reusable named rules for large
+  independent combinations to avoid exponential expansion.
+- `Many(...)`, `OneOrMore(...)`, and `SeparatedBy(delimiter, item, minimumOccurrences: 0/1)`
+  define repetitions. Inline repetitions materialize an internal recursive rule;
+  `items.Repeat(SeparatedBy(",", item))` defines a named list. Repeated items and
+  separators must not be nullable.
+- `rule.Ast<Node>()` binds a default AST node type to a rule.
+  `rule.CanBe(...).As<Node>().Or(...)` binds only the first alternative,
+  including all its expanded productions.
+- `BuildGrammar(rule)` accepts any authored rule, including recursive rules and
+  rules with an empty alternative. The augmented start rule is internal.
 
 ## Build And Test
 

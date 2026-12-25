@@ -117,20 +117,20 @@ namespace DSLKIT.Test.ParserTests
         {
             var e = new NonTerminal("E");
 
-            var grammarWithoutPrecedence = new GrammarBuilder()
-                .WithGrammarName("conflict_without_precedence")
-                .AddProduction("S").Is(e)
-                .AddProduction("E").Is(e, "+", e)
-                .AddProduction("E").Is("x")
-                .BuildGrammar();
+            var withoutPrecedence = new GrammarBuilder()
+                .WithGrammarName("conflict_without_precedence");
+            withoutPrecedence.Rule("S").CanBe(e);
+            withoutPrecedence.Rule("E").CanBe(e, "+", e);
+            withoutPrecedence.Rule("E").CanBe("x");
+            var grammarWithoutPrecedence = withoutPrecedence.BuildGrammar();
 
-            var grammarWithPrecedence = new GrammarBuilder()
+            var withPrecedence = new GrammarBuilder()
                 .WithGrammarName("conflict_with_precedence")
-                .Precedence(Assoc.Left, "+")
-                .AddProduction("S").Is(e)
-                .AddProduction("E").Is(e, "+", e)
-                .AddProduction("E").Is("x")
-                .BuildGrammar();
+                .Precedence(Assoc.Left, "+");
+            withPrecedence.Rule("S").CanBe(e);
+            withPrecedence.Rule("E").CanBe(e, "+", e);
+            withPrecedence.Rule("E").CanBe("x");
+            var grammarWithPrecedence = withPrecedence.BuildGrammar();
 
             var reduceOnPlusWithoutPrecedence = CountReduceActionsForTerminal(grammarWithoutPrecedence, "+");
             var reduceOnPlusWithPrecedence = CountReduceActionsForTerminal(grammarWithPrecedence, "+");
@@ -145,20 +145,20 @@ namespace DSLKIT.Test.ParserTests
         {
             var e = new NonTerminal("E");
 
-            var grammarWithoutLocalRule = new GrammarBuilder()
-                .WithGrammarName("sr_default_shift")
-                .AddProduction("S").Is(e)
-                .AddProduction("E").Is(e, "+", e)
-                .AddProduction("E").Is("x")
-                .BuildGrammar();
+            var withoutLocalRule = new GrammarBuilder()
+                .WithGrammarName("sr_default_shift");
+            withoutLocalRule.Rule("S").CanBe(e);
+            withoutLocalRule.Rule("E").CanBe(e, "+", e);
+            withoutLocalRule.Rule("E").CanBe("x");
+            var grammarWithoutLocalRule = withoutLocalRule.BuildGrammar();
 
-            var grammarWithLocalRule = new GrammarBuilder()
+            var withLocalRule = new GrammarBuilder()
                 .WithGrammarName("sr_force_reduce")
-                .OnShiftReduce("E", "+", Resolve.Reduce)
-                .AddProduction("S").Is(e)
-                .AddProduction("E").Is(e, "+", e)
-                .AddProduction("E").Is("x")
-                .BuildGrammar();
+                .OnShiftReduce("E", "+", Resolve.Reduce);
+            withLocalRule.Rule("S").CanBe(e);
+            withLocalRule.Rule("E").CanBe(e, "+", e);
+            withLocalRule.Rule("E").CanBe("x");
+            var grammarWithLocalRule = withLocalRule.BuildGrammar();
 
             var reduceOnPlusWithoutRule = CountReduceActionsForTerminal(grammarWithoutLocalRule, "+");
             var reduceOnPlusWithRule = CountReduceActionsForTerminal(grammarWithLocalRule, "+");

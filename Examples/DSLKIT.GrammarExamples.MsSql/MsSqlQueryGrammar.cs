@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using DSLKIT.SpecialTerms;
 
 namespace DSLKIT.GrammarExamples.MsSql
@@ -7,158 +8,158 @@ namespace DSLKIT.GrammarExamples.MsSql
         public static void Build(MsSqlGrammarContext context)
         {
             var gb = context.Gb;
-            var expression = gb.NT("Expression");
-            var expressionList = gb.NT("ExpressionList");
-            var forClause = gb.NT("ForClause");
-            var forJsonMode = gb.NT("ForJsonMode");
-            var forJsonOption = gb.NT("ForJsonOption");
-            var forJsonOptionList = gb.NT("ForJsonOptionList");
-            var forXmlMode = gb.NT("ForXmlMode");
-            var forXmlOption = gb.NT("ForXmlOption");
-            var forXmlOptionList = gb.NT("ForXmlOptionList");
-            var groupingSetList = gb.NT("GroupingSetList");
-            var implicitQueryExpression = gb.NT("ImplicitQueryExpression");
-            var implicitQueryIntersectExpression = gb.NT("ImplicitQueryIntersectExpression");
-            var implicitQueryUnionExpression = gb.NT("ImplicitQueryUnionExpression");
-            var optionClause = gb.NT("OptionClause");
-            var orderByClause = gb.NT("OrderByClause");
-            var offsetFetchClause = gb.NT("OffsetFetchClause");
-            var qualifiedName = gb.NT("QualifiedName");
-            var queryExpression = gb.NT("QueryExpression");
-            var queryExpressionForOpt = gb.NT("QueryExpressionForOpt");
-            var queryExpressionOptionOpt = gb.NT("QueryExpressionOptionOpt");
-            var queryExpressionOrderByAndOffsetOpt = gb.NT("QueryExpressionOrderByAndOffsetOpt");
-            var queryExpressionTail = gb.NT("QueryExpressionTail");
-            var queryIntersectExpression = gb.NT("QueryIntersectExpression");
-            var queryPrimary = gb.NT("QueryPrimary");
-            var querySpecification = gb.NT("QuerySpecification");
-            var querySpecificationGroupByClause = gb.NT("QuerySpecificationGroupByClause");
-            var querySpecificationGroupByExpressionList = gb.NT("QuerySpecificationGroupByExpressionList");
-            var querySpecificationGroupByGroupingSets = gb.NT("QuerySpecificationGroupByGroupingSets");
-            var querySpecificationGroupByWithOpt = gb.NT("QuerySpecificationGroupByWithOpt");
-            var querySpecificationHavingOpt = gb.NT("QuerySpecificationHavingOpt");
-            var querySpecificationWhereClause = gb.NT("QuerySpecificationWhereClause");
-            var queryUnionExpression = gb.NT("QueryUnionExpression");
-            var searchCondition = gb.NT("SearchCondition");
-            var selectCore = gb.NT("SelectCore");
-            var selectCoreIntoClause = gb.NT("SelectCoreIntoClause");
-            var selectCorePrefix = gb.NT("SelectCorePrefix");
-            var selectCoreTail = gb.NT("SelectCoreTail");
-            var selectItem = gb.NT("SelectItem");
-            var selectItemList = gb.NT("SelectItemList");
-            var selectList = gb.NT("SelectList");
-            var setOperator = gb.NT("SetOperator");
-            var setQuantifier = gb.NT("SetQuantifier");
-            var strictIdentifierTerm = gb.NT("StrictIdentifierTerm");
-            var tableSourceList = gb.NT("TableSourceList");
-            var topClause = gb.NT("TopClause");
-            var topClauseTail = gb.NT("TopClauseTail");
-            var topValue = gb.NT("TopValue");
-            var variableReference = gb.NT("VariableReference");
-            var compoundAssignOp = gb.NT("CompoundAssignOp");
+            var expression = gb.Rule("Expression");
+            var expressionList = gb.Rule("ExpressionList");
+            var forClause = gb.Rule("ForClause");
+            var forJsonMode = gb.Rule("ForJsonMode");
+            var forJsonOption = gb.Rule("ForJsonOption");
+            var forJsonOptionList = gb.Rule("ForJsonOptionList");
+            var forXmlMode = gb.Rule("ForXmlMode");
+            var forXmlOption = gb.Rule("ForXmlOption");
+            var forXmlOptionList = gb.Rule("ForXmlOptionList");
+            var groupingSetList = gb.Rule("GroupingSetList");
+            var implicitQueryExpression = gb.Rule("ImplicitQueryExpression");
+            var implicitQueryIntersectExpression = gb.Rule("ImplicitQueryIntersectExpression");
+            var implicitQueryUnionExpression = gb.Rule("ImplicitQueryUnionExpression");
+            var optionClause = gb.Rule("OptionClause");
+            var orderByClause = gb.Rule("OrderByClause");
+            var offsetFetchClause = gb.Rule("OffsetFetchClause");
+            var qualifiedName = gb.Rule("QualifiedName");
+            var queryExpression = gb.Rule("QueryExpression");
+            var queryExpressionForOpt = gb.Rule("QueryExpressionForOpt");
+            var queryExpressionOptionOpt = gb.Rule("QueryExpressionOptionOpt");
+            var queryExpressionOrderByAndOffsetOpt = gb.Rule("QueryExpressionOrderByAndOffsetOpt");
+            var queryExpressionTail = gb.Rule("QueryExpressionTail");
+            var queryIntersectExpression = gb.Rule("QueryIntersectExpression");
+            var queryPrimary = gb.Rule("QueryPrimary");
+            var querySpecification = gb.Rule("QuerySpecification");
+            var querySpecificationGroupByClause = gb.Rule("QuerySpecificationGroupByClause");
+            var querySpecificationGroupByExpressionList = gb.Rule("QuerySpecificationGroupByExpressionList");
+            var querySpecificationGroupByGroupingSets = gb.Rule("QuerySpecificationGroupByGroupingSets");
+            var querySpecificationGroupByWithOpt = gb.Rule("QuerySpecificationGroupByWithOpt");
+            var querySpecificationHavingOpt = gb.Rule("QuerySpecificationHavingOpt");
+            var querySpecificationWhereClause = gb.Rule("QuerySpecificationWhereClause");
+            var queryUnionExpression = gb.Rule("QueryUnionExpression");
+            var searchCondition = gb.Rule("SearchCondition");
+            var selectCore = gb.Rule("SelectCore");
+            var selectCoreIntoClause = gb.Rule("SelectCoreIntoClause");
+            var selectCorePrefix = gb.Rule("SelectCorePrefix");
+            var selectCoreTail = gb.Rule("SelectCoreTail");
+            var selectItem = gb.Rule("SelectItem");
+            var selectItemList = gb.Rule("SelectItemList");
+            var selectList = gb.Rule("SelectList");
+            var setOperator = gb.Rule("SetOperator");
+            var setQuantifier = gb.Rule("SetQuantifier");
+            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
+            var tableSourceList = gb.Rule("TableSourceList");
+            var topClause = gb.Rule("TopClause");
+            var topClauseTail = gb.Rule("TopClauseTail");
+            var topValue = gb.Rule("TopValue");
+            var variableReference = gb.Rule("VariableReference");
+            var compoundAssignOp = gb.Rule("CompoundAssignOp");
             var number = context.NumberTerminal;
             var stringLiteral = context.StringLiteralTerminal;
-            var queryAliasTerm = gb.NT("QueryAliasTerm");
+            var queryAliasTerm = gb.Rule("QueryAliasTerm");
 
-            gb.Prod(implicitQueryExpression).Is(implicitQueryUnionExpression, queryExpressionTail);
-            gb.Prod(implicitQueryUnionExpression).Is(implicitQueryIntersectExpression);
-            gb.Prod(implicitQueryUnionExpression).Is(implicitQueryUnionExpression, setOperator, queryIntersectExpression);
-            gb.Prod(implicitQueryIntersectExpression).Is(querySpecification);
-            gb.Prod(implicitQueryIntersectExpression).Is(implicitQueryIntersectExpression, "INTERSECT", queryPrimary);
-            gb.Prod(queryExpression).Is(queryUnionExpression, queryExpressionTail);
-            gb.Prod(queryUnionExpression).Is(queryIntersectExpression);
-            gb.Prod(queryUnionExpression).Is(queryUnionExpression, setOperator, queryIntersectExpression);
-            gb.Prod(queryIntersectExpression).Is(queryPrimary);
-            gb.Prod(queryIntersectExpression).Is(queryIntersectExpression, "INTERSECT", queryPrimary);
+            implicitQueryExpression.CanBe(implicitQueryUnionExpression, queryExpressionTail);
+            implicitQueryUnionExpression.CanBe(implicitQueryIntersectExpression);
+            implicitQueryUnionExpression.CanBe(implicitQueryUnionExpression, setOperator, queryIntersectExpression);
+            implicitQueryIntersectExpression.CanBe(querySpecification);
+            implicitQueryIntersectExpression.CanBe(implicitQueryIntersectExpression, "INTERSECT", queryPrimary);
+            queryExpression.CanBe(queryUnionExpression, queryExpressionTail);
+            queryUnionExpression.CanBe(queryIntersectExpression);
+            queryUnionExpression.CanBe(queryUnionExpression, setOperator, queryIntersectExpression);
+            queryIntersectExpression.CanBe(queryPrimary);
+            queryIntersectExpression.CanBe(queryIntersectExpression, "INTERSECT", queryPrimary);
 
-            gb.Rule(setOperator)
+            setOperator
                 .CanBe("UNION")
                 .Or("UNION", "ALL")
-                .OrKeywords("EXCEPT");
+                .OneOf("EXCEPT");
 
-            gb.Prod(queryExpressionTail).Is(queryExpressionOrderByAndOffsetOpt, queryExpressionForOpt, queryExpressionOptionOpt);
-            gb.Opt(queryExpressionOrderByAndOffsetOpt, orderByClause);
-            gb.Prod(queryExpressionOrderByAndOffsetOpt).Is(orderByClause, offsetFetchClause);
-            gb.Opt(queryExpressionForOpt, forClause);
-            gb.Opt(queryExpressionOptionOpt, optionClause);
-            gb.Prod(queryPrimary).Is(querySpecification);
-            gb.Prod(queryPrimary).Is("(", queryExpression, ")");
+            queryExpressionTail.CanBe(queryExpressionOrderByAndOffsetOpt, queryExpressionForOpt, queryExpressionOptionOpt);
+            queryExpressionOrderByAndOffsetOpt.CanBe(Optional(orderByClause));
+            queryExpressionOrderByAndOffsetOpt.CanBe(orderByClause, offsetFetchClause);
+            queryExpressionForOpt.CanBe(Optional(forClause));
+            queryExpressionOptionOpt.CanBe(Optional(optionClause));
+            queryPrimary.CanBe(querySpecification);
+            queryPrimary.CanBe("(", queryExpression, ")");
 
-            gb.Rule(forClause)
+            forClause
                 .CanBe("FOR", "BROWSE")
-                .Or("FOR", "JSON", forJsonMode, gb.Optional(",", forJsonOptionList))
-                .Or("FOR", "XML", forXmlMode, gb.Optional(",", forXmlOptionList));
+                .Or("FOR", "JSON", forJsonMode, Optional(",", forJsonOptionList))
+                .Or("FOR", "XML", forXmlMode, Optional(",", forXmlOptionList));
 
-            gb.Rule(forJsonMode).Keywords("AUTO", "PATH", "NONE");
+            forJsonMode.OneOf("AUTO", "PATH", "NONE");
 
-            gb.Rule(forJsonOptionList).SeparatedBy(",", forJsonOption);
-            gb.Rule(forJsonOption).Keywords("WITHOUT_ARRAY_WRAPPER", "INCLUDE_NULL_VALUES", "ROOT");
-            gb.Prod(forJsonOption).Is("ROOT", "(", expression, ")");
+            forJsonOptionList.Repeat(SeparatedBy(",", forJsonOption));
+            forJsonOption.OneOf("WITHOUT_ARRAY_WRAPPER", "INCLUDE_NULL_VALUES", "ROOT");
+            forJsonOption.CanBe("ROOT", "(", expression, ")");
 
-            gb.Rule(forXmlMode)
+            forXmlMode
                 .CanBe("AUTO")
-                .Or(gb.Choice("PATH", "RAW"), gb.Optional("(", expression, ")"))
+                .Or(Choice("PATH", "RAW"), Optional("(", expression, ")"))
                 .Or("EXPLICIT");
 
-            gb.Rule(forXmlOptionList).SeparatedBy(",", forXmlOption);
-            gb.Rule(forXmlOption)
+            forXmlOptionList.Repeat(SeparatedBy(",", forXmlOption));
+            forXmlOption
                 .CanBe("TYPE")
                 .Or("XMLDATA")
-                .Or("XMLSCHEMA", gb.Optional("(", expression, ")"))
-                .Or("ELEMENTS", gb.Optional(gb.Choice("XSINIL", "ABSENT")))
-                .Or("ROOT", gb.Optional("(", expression, ")"))
+                .Or("XMLSCHEMA", Optional("(", expression, ")"))
+                .Or("ELEMENTS", Optional(Choice("XSINIL", "ABSENT")))
+                .Or("ROOT", Optional("(", expression, ")"))
                 .Or("BINARY", "BASE64")
                 .Or("WITHOUT_ARRAY_WRAPPER");
 
-            gb.Rule(selectCorePrefix).OneOf(
+            selectCorePrefix.OneOf(
                 EmptyTerm.Empty,
                 setQuantifier,
                 topClause,
-                gb.Seq(setQuantifier, topClause));
-            gb.Rule(selectCoreTail).OneOf(
+                Seq(setQuantifier, topClause));
+            selectCoreTail.OneOf(
                 EmptyTerm.Empty,
-                gb.Seq("FROM", tableSourceList),
+                Seq("FROM", tableSourceList),
                 selectCoreIntoClause);
-            gb.Prod(selectCoreIntoClause).Is("INTO", qualifiedName, gb.Optional("FROM", tableSourceList));
-            gb.Prod(selectCore).Is("SELECT", selectCorePrefix, selectList, selectCoreTail);
+            selectCoreIntoClause.CanBe("INTO", qualifiedName, Optional("FROM", tableSourceList));
+            selectCore.CanBe("SELECT", selectCorePrefix, selectList, selectCoreTail);
 
-            gb.Prod(querySpecificationWhereClause).Is("WHERE", searchCondition);
-            gb.Opt(querySpecificationHavingOpt, "HAVING", searchCondition);
-            gb.Rule(querySpecificationGroupByWithOpt).OneOf(
+            querySpecificationWhereClause.CanBe("WHERE", searchCondition);
+            querySpecificationHavingOpt.CanBe(Optional("HAVING", searchCondition));
+            querySpecificationGroupByWithOpt.OneOf(
                 EmptyTerm.Empty,
-                gb.Seq("WITH", "ROLLUP"),
-                gb.Seq("WITH", "CUBE"));
-            gb.Prod(querySpecificationGroupByExpressionList).Is(expressionList, querySpecificationGroupByWithOpt);
-            gb.Prod(querySpecificationGroupByGroupingSets).Is("GROUPING", "SETS", "(", groupingSetList, ")");
-            gb.Rule(querySpecificationGroupByClause).OneOf(
-                gb.Seq("GROUP", "BY", querySpecificationGroupByExpressionList, querySpecificationHavingOpt),
-                gb.Seq("GROUP", "BY", querySpecificationGroupByGroupingSets, querySpecificationHavingOpt));
-            gb.Rule(querySpecification).OneOf(
+                Seq("WITH", "ROLLUP"),
+                Seq("WITH", "CUBE"));
+            querySpecificationGroupByExpressionList.CanBe(expressionList, querySpecificationGroupByWithOpt);
+            querySpecificationGroupByGroupingSets.CanBe("GROUPING", "SETS", "(", groupingSetList, ")");
+            querySpecificationGroupByClause.OneOf(
+                Seq("GROUP", "BY", querySpecificationGroupByExpressionList, querySpecificationHavingOpt),
+                Seq("GROUP", "BY", querySpecificationGroupByGroupingSets, querySpecificationHavingOpt));
+            querySpecification.OneOf(
                 selectCore,
-                gb.Seq(selectCore, querySpecificationWhereClause),
-                gb.Seq(selectCore, querySpecificationGroupByClause),
-                gb.Seq(selectCore, querySpecificationWhereClause, querySpecificationGroupByClause));
+                Seq(selectCore, querySpecificationWhereClause),
+                Seq(selectCore, querySpecificationGroupByClause),
+                Seq(selectCore, querySpecificationWhereClause, querySpecificationGroupByClause));
 
-            gb.Rule(setQuantifier).Keywords("ALL", "DISTINCT");
+            setQuantifier.OneOf("ALL", "DISTINCT");
 
-            gb.Rule(topClauseTail).OneOf(
+            topClauseTail.OneOf(
                 EmptyTerm.Empty,
                 "PERCENT",
-                gb.Seq("WITH", "TIES"),
-                gb.Seq("PERCENT", "WITH", "TIES"));
-            gb.Prod(topClause).Is("TOP", topValue, topClauseTail);
-            gb.Prod(topValue).Is(number);
-            gb.Prod(topValue).Is("(", expression, ")");
+                Seq("WITH", "TIES"),
+                Seq("PERCENT", "WITH", "TIES"));
+            topClause.CanBe("TOP", topValue, topClauseTail);
+            topValue.CanBe(number);
+            topValue.CanBe("(", expression, ")");
 
-            gb.Rule(selectList).CanBe(selectItemList);
-            gb.Rule(selectItemList).SeparatedBy(",", selectItem);
-            gb.Rule(queryAliasTerm).OneOf(strictIdentifierTerm);
-            gb.Prod(selectItem).Is("*");
-            gb.Prod(selectItem).Is(expression, "AS", gb.Choice(queryAliasTerm, stringLiteral));
-            gb.Prod(selectItem).Is(expression, gb.Choice(queryAliasTerm, stringLiteral));
-            gb.Prod(selectItem).Is(expression);
-            gb.Prod(selectItem).Is(qualifiedName, ".", "*");
-            gb.Prod(selectItem).Is(variableReference, gb.Choice("=", compoundAssignOp), expression);
+            selectList.CanBe(selectItemList);
+            selectItemList.Repeat(SeparatedBy(",", selectItem));
+            queryAliasTerm.OneOf(strictIdentifierTerm);
+            selectItem.CanBe("*");
+            selectItem.CanBe(expression, "AS", Choice(queryAliasTerm, stringLiteral));
+            selectItem.CanBe(expression, Choice(queryAliasTerm, stringLiteral));
+            selectItem.CanBe(expression);
+            selectItem.CanBe(qualifiedName, ".", "*");
+            selectItem.CanBe(variableReference, Choice("=", compoundAssignOp), expression);
         }
     }
 }

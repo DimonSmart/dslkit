@@ -36,13 +36,11 @@ namespace DSLKIT.Test.ParserTests
             var first = new SameNameTestTerminal(dictionaryKeyA);
             var second = new SameNameTestTerminal(dictionaryKeyB);
 
-            var grammar = new GrammarBuilder()
-                .WithGrammarName("same-name-keys")
-                .AddProduction("Root")
-                .AddProductionDefinition(first)
-                .AddProduction("Root")
-                .AddProductionDefinition(second)
-                .BuildGrammar();
+            var gb = new GrammarBuilder()
+                .WithGrammarName("same-name-keys");
+            gb.Rule("Root").CanBe(first);
+            gb.Rule("Root").CanBe(second);
+            var grammar = gb.BuildGrammar();
 
             var sameNameTerminals = grammar.Terminals
                 .Where(t => t.Name == "SameName")
@@ -55,28 +53,23 @@ namespace DSLKIT.Test.ParserTests
 
         private static Grammar GetGrammarA()
         {
-            return new GrammarBuilder()
+            var gb = new GrammarBuilder()
                 .WithGrammarName("Test grammar")
                 .AddTerminal(new IntegerTerminal())
-                .AddTerminal(new StringTerminal())
-                .AddProduction("Root")
-                .AddProductionDefinition("=", "TEST", "(", "Value".AsNonTerminal(), ")")
-                .AddProduction("Value")
-                .AddProductionDefinition(Constants.Integer)
-                .AddProduction("Value")
-                .AddProductionDefinition(Constants.String)
-                .BuildGrammar();
+                .AddTerminal(new StringTerminal());
+            gb.Rule("Root").CanBe("=", "TEST", "(", "Value".AsNonTerminal(), ")");
+            gb.Rule("Value").CanBe(Constants.Integer);
+            gb.Rule("Value").CanBe(Constants.String);
+            return gb.BuildGrammar();
         }
 
         private static Grammar GetGrammarB()
         {
-            return new GrammarBuilder()
-                .WithGrammarName("Test grammar")
-                .AddProduction("Multiplication")
-                .AddProductionDefinition("MUL", "(", Constants.Integer, ",", Constants.Integer, ")")
-                .AddProduction("Division")
-                .AddProductionDefinition("DIV", "(", Constants.Integer, ",", Constants.Integer, ")")
-                .BuildGrammar();
+            var gb = new GrammarBuilder()
+                .WithGrammarName("Test grammar");
+            gb.Rule("Multiplication").CanBe("MUL", "(", Constants.Integer, ",", Constants.Integer, ")");
+            gb.Rule("Division").CanBe("DIV", "(", Constants.Integer, ",", Constants.Integer, ")");
+            return gb.BuildGrammar();
         }
 
         private sealed class SameNameTestTerminal(string dictionaryKey) : ITerminal

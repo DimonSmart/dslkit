@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -48,61 +49,46 @@ namespace DSLKIT.GrammarExamples
                 .AddTerminal(number)
                 .AddTerminal(identifier);
 
-            var program = gb.NT("Program").Ast<ProgramNode>();
-            var statements = gb.NT("Statements").Ast<StatementListNode>();
-            var nonEmptyStatements = gb.NT("NonEmptyStatements").Ast<StatementListNode>();
-            var statement = gb.NT("Statement");
-            var assignmentStmt = gb.NT("AssignmentStmt").Ast<AssignmentNode>();
+            var program = gb.Rule("Program").Ast<ProgramNode>();
+            var statements = gb.Rule("Statements").Ast<StatementListNode>();
+            var nonEmptyStatements = gb.Rule("NonEmptyStatements").Ast<StatementListNode>();
+            var statement = gb.Rule("Statement");
+            var assignmentStmt = gb.Rule("AssignmentStmt").Ast<AssignmentNode>();
 
-            var expr = gb.NT("Expr");
-            var addExpr = gb.NT("AddExpr");
-            var mulExpr = gb.NT("MulExpr");
-            var powExpr = gb.NT("PowExpr");
-            var unaryExpr = gb.NT("UnaryExpr");
-            var primary = gb.NT("Primary");
-            var numberLiteral = gb.NT("NumberLiteral").Ast<NumberNode>();
-            var idLiteral = gb.NT("IdLiteral").Ast<IdentifierNode>();
+            var expr = gb.Rule("Expr");
+            var addExpr = gb.Rule("AddExpr");
+            var mulExpr = gb.Rule("MulExpr");
+            var powExpr = gb.Rule("PowExpr");
+            var unaryExpr = gb.Rule("UnaryExpr");
+            var primary = gb.Rule("Primary");
+            var numberLiteral = gb.Rule("NumberLiteral").Ast<NumberNode>();
+            var idLiteral = gb.Rule("IdLiteral").Ast<IdentifierNode>();
 
-            gb.Prod("Program").Is(statements);
+            program.CanBe(statements);
+            statements.CanBe(Optional(nonEmptyStatements));
+            nonEmptyStatements.Repeat(SeparatedBy(";", statement));
 
-            gb.Opt(statements, nonEmptyStatements);
-            gb.SeparatedBy(nonEmptyStatements, statement, ";");
+            statement.OneOf(assignmentStmt, expr);
+            assignmentStmt.CanBe(idLiteral, "=", expr);
+            expr.CanBe(addExpr);
 
-            gb.Prod("Statement").Is(assignmentStmt);
-            gb.Prod("Statement").Is(expr);
-            gb.Prod("AssignmentStmt").Is(idLiteral, "=", expr);
+            addExpr.CanBe(addExpr, Choice("+", "-"), mulExpr).As<BinaryNode>()
+                .Or(mulExpr);
+            mulExpr.CanBe(mulExpr, Choice("*", "/"), powExpr).As<BinaryNode>()
+                .Or(powExpr);
+            powExpr.CanBe(unaryExpr, "**", powExpr).As<BinaryNode>()
+                .Or(unaryExpr);
+            unaryExpr.CanBe(Choice("-", "+"), unaryExpr).As<UnaryNode>()
+                .Or(Choice("sin", "cos", "tg", "ctg", "round", "trunc"), "(", expr, ")").As<UnaryNode>()
+                .Or(primary);
 
-            gb.Prod("Expr").Is(addExpr);
+            primary.OneOf(numberLiteral, idLiteral)
+                .Or("(", expr, ")").As(context => context.AstChild<IAstNode>(1));
 
-            gb.Prod("AddExpr").Ast<BinaryNode>().Is(addExpr, "+", mulExpr);
-            gb.Prod("AddExpr").Ast<BinaryNode>().Is(addExpr, "-", mulExpr);
-            gb.Prod("AddExpr").Is(mulExpr);
+            numberLiteral.CanBe(number);
+            idLiteral.CanBe(identifier);
 
-            gb.Prod("MulExpr").Ast<BinaryNode>().Is(mulExpr, "*", powExpr);
-            gb.Prod("MulExpr").Ast<BinaryNode>().Is(mulExpr, "/", powExpr);
-            gb.Prod("MulExpr").Is(powExpr);
-
-            gb.Prod("PowExpr").Ast<BinaryNode>().Is(unaryExpr, "**", powExpr);
-            gb.Prod("PowExpr").Is(unaryExpr);
-
-            gb.Prod("UnaryExpr").Ast<UnaryNode>().Is("-", unaryExpr);
-            gb.Prod("UnaryExpr").Ast<UnaryNode>().Is("+", unaryExpr);
-            gb.Prod("UnaryExpr").Ast<UnaryNode>().Is("sin", "(", expr, ")");
-            gb.Prod("UnaryExpr").Ast<UnaryNode>().Is("cos", "(", expr, ")");
-            gb.Prod("UnaryExpr").Ast<UnaryNode>().Is("tg", "(", expr, ")");
-            gb.Prod("UnaryExpr").Ast<UnaryNode>().Is("ctg", "(", expr, ")");
-            gb.Prod("UnaryExpr").Ast<UnaryNode>().Is("round", "(", expr, ")");
-            gb.Prod("UnaryExpr").Ast<UnaryNode>().Is("trunc", "(", expr, ")");
-            gb.Prod("UnaryExpr").Is(primary);
-
-            gb.Prod("Primary").Is(numberLiteral);
-            gb.Prod("Primary").Is(idLiteral);
-            gb.Prod("Primary").Ast(context => context.AstChild<IAstNode>(1)).Is("(", expr, ")");
-
-            gb.Prod("NumberLiteral").Is(number);
-            gb.Prod("IdLiteral").Is(identifier);
-
-            return gb.BuildGrammar("Program");
+            return gb.BuildGrammar(program);
         }
 
         public static LexerSettings CreateLexerSettings(IGrammar grammar)

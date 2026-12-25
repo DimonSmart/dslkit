@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using DSLKIT.Ast;
 using DSLKIT.Base;
 using DSLKIT.NonTerminals;
 using DSLKIT.Parser;
@@ -8,124 +7,22 @@ using DSLKIT.SpecialTerms;
 
 namespace DSLKIT.Terminals
 {
-    public class ProductionBuilder
+    internal sealed class ProductionBuilder(GrammarBuilder grammarBuilder)
     {
-        private readonly GrammarBuilder _grammarBuilder;
-        private readonly string _leftNonTerminalName;
-        private AstNodeBinding? _pendingAstBinding;
-        private readonly List<Production> _definedProductions = new List<Production>();
-
-        public ProductionBuilder(GrammarBuilder grammarBuilder, string leftNonTerminalName)
+        internal IReadOnlyList<Production> Define(INonTerminal leftNonTerminal, object[] terms)
         {
-            _grammarBuilder = grammarBuilder;
-            _leftNonTerminalName = leftNonTerminalName;
-        }
-
-        public ProductionBuilder(GrammarBuilder grammarBuilder) : this(grammarBuilder, $"NT_{Guid.NewGuid()}")
-        {
-        }
-
-        public Production? Production { get; private set; }
-
-        public ProductionBuilder Ast(Type nodeType)
-        {
-            return Ast(new AstNodeBinding(nodeType));
-        }
-
-        public ProductionBuilder Ast<TAst>()
-            where TAst : IAstNode
-        {
-            return Ast(typeof(TAst));
-        }
-
-        public ProductionBuilder Ast(Func<AstBuildContext, IAstNode> factory)
-        {
-            return Ast(new AstNodeBinding(factory));
-        }
-
-        public ProductionBuilder Ast(AstNodeBinding binding)
-        {
-            if (Production != null)
-            {
-                foreach (var production in _definedProductions)
-                {
-                    _grammarBuilder.BindAst(production, binding);
-                }
-            }
-            else
-            {
-                _pendingAstBinding = binding;
-            }
-
-            return this;
-        }
-
-        /// <summary>
-        /// Defines a production and returns grammar builder for fluent grammar declarations.
-        /// </summary>
-        public GrammarBuilder Is(params object[] terms)
-        {
-            Define(terms);
-            return Done();
-        }
-
-        public GrammarBuilder AddProductionDefinition(params object[] terms)
-        {
-            return Is(terms);
-        }
-
-        /// <summary>
-        /// Defines a production and keeps the production builder for further configuration.
-        /// </summary>
-        public ProductionBuilder Define(params object[] terms)
-        {
-            if (Production != null)
-            {
-                throw new InvalidOperationException("Production has already been defined for this builder instance.");
-            }
-
-            if (terms == null)
-            {
-                throw new ArgumentNullException(nameof(terms));
-            }
-
-            var leftNonTerminal = _grammarBuilder.GetOrAddNonTerminal(_leftNonTerminalName);
+            ArgumentNullException.ThrowIfNull(terms);
             var uniqueProductions = new HashSet<Production>();
-
+            var defined = new List<Production>();
             foreach (var expandedTerms in ExpandInlinePatterns(terms))
             {
                 var definition = BuildRuleDefinition(
-                    expandedTerms.Length == 0
-                        ? new object[] { EmptyTerm.Empty }
-                        : expandedTerms);
+                    expandedTerms.Length == 0 ? [EmptyTerm.Empty] : expandedTerms);
                 var production = new Production(leftNonTerminal, definition);
-                if (!uniqueProductions.Add(production))
-                {
-                    continue;
-                }
-
-                Production ??= production;
-                _definedProductions.Add(production);
-                _grammarBuilder.AddProduction(production);
-
-                if (_pendingAstBinding != null)
-                {
-                    _grammarBuilder.BindAst(production, _pendingAstBinding);
-                }
+                if (uniqueProductions.Add(production))
+                    defined.Add(production);
             }
-
-            _pendingAstBinding = null;
-            return this;
-        }
-
-        public GrammarBuilder Done()
-        {
-            if (Production == null)
-            {
-                throw new InvalidOperationException("Production is not defined. Call Is(...) or Define(...) before Done().");
-            }
-
-            return _grammarBuilder;
+            return defined;
         }
 
         private List<object[]> ExpandInlinePatterns(object[] terms)
@@ -154,7 +51,7 @@ namespace DSLKIT.Terminals
                     case RepetitionRulePattern repetition:
                         variants = new List<object[]>
                         {
-                            new object[] { _grammarBuilder.MaterializeRepetition(repetition) }
+                            new object[] { grammarBuilder.MaterializeRepetition(repetition) }
                         };
                         break;
                     case EmptyTerm _:
@@ -198,13 +95,13 @@ namespace DSLKIT.Terminals
                         }
                         break;
                     case string keyword:
-                        ruleDefinition.Add(_grammarBuilder.GetOrAddKeywordTerminal(keyword));
+                        ruleDefinition.Add(grammarBuilder.GetOrAddKeywordTerminal(keyword));
                         break;
                     case ITerminal terminal:
-                        ruleDefinition.Add(_grammarBuilder.AddTerminalBody(terminal));
+                        ruleDefinition.Add(grammarBuilder.AddTerminalBody(terminal));
                         break;
                     case INonTerminal nonTerminal:
-                        ruleDefinition.Add(_grammarBuilder.AddNonTerminal(nonTerminal));
+                        ruleDefinition.Add(grammarBuilder.AddNonTerminal(nonTerminal));
                         break;
                     case EmptyTerm _:
                         ruleDefinition.Add(EmptyTerm.Empty);

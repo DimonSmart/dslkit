@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System.Linq;
 using DSLKIT.Lexer;
 using DSLKIT.Parser;
@@ -16,12 +17,12 @@ namespace DSLKIT.Test.ParserTests
             var grammarBuilder = new GrammarBuilder()
                 .WithGrammarName("star-no-delimiter");
 
-            var item = grammarBuilder.NT("Item");
-            var list = grammarBuilder.NT("List");
+            var item = grammarBuilder.Rule("Item");
+            var list = grammarBuilder.Rule("List");
 
-            grammarBuilder.Prod("Start").Is(list);
-            grammarBuilder.Prod("Item").Is("x");
-            grammarBuilder.Star(list, item);
+            grammarBuilder.Rule("Start").CanBe(list);
+            grammarBuilder.Rule("Item").CanBe("x");
+            list.Repeat(Many(item));
 
             var grammar = grammarBuilder.BuildGrammar("Start");
             var listProductions = grammar.Productions
@@ -48,10 +49,10 @@ namespace DSLKIT.Test.ParserTests
         public void Star_WithDelimiter_ShouldRequireItemsBetweenSeparators(string source, bool expected)
         {
             var gb = new GrammarBuilder();
-            var item = gb.NT("Item");
-            var list = gb.NT("List");
-            gb.Prod(item).Is("x");
-            gb.Star(list, item, ",");
+            var item = gb.Rule("Item");
+            var list = gb.Rule("List");
+            item.CanBe("x");
+            list.Repeat(SeparatedBy(",", item, 0));
             var grammar = gb.BuildGrammar("List");
             var settings = new LexerSettings();
             foreach (var terminal in grammar.Terminals)

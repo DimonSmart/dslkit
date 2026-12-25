@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System.Linq;
 using DSLKIT.Lexer;
 using DSLKIT.Parser;
@@ -17,13 +18,13 @@ public class GrammarCorrectnessTests
     public void FollowIncludesEntireNullableSuffix(string source)
     {
         var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
-        var a = gb.NT("A");
-        var b = gb.NT("B");
-        var d = gb.NT("D");
-        gb.Prod("Start").Is(a, b, d, "c");
-        gb.Prod(a).Is("a");
-        gb.Opt(b, "b");
-        gb.Opt(d, "d");
+        var a = gb.Rule("A");
+        var b = gb.Rule("B");
+        var d = gb.Rule("D");
+        gb.Rule("Start").CanBe(a, b, d, "c");
+        a.CanBe("a");
+        b.CanBe(Optional("b"));
+        d.CanBe(Optional("d"));
         Assert.True(Parses(gb.BuildGrammar(), source));
     }
 
@@ -31,11 +32,11 @@ public class GrammarCorrectnessTests
     public void FirstDoesNotContainEpsilonWhenOnlyPrefixIsNullable()
     {
         var gb = new GrammarBuilder();
-        var prefix = gb.NT("Prefix");
-        var item = gb.NT("Item");
-        gb.Prod("Start").Is(item);
-        gb.Prod(item).Is(prefix, "end");
-        gb.Opt(prefix, "x");
+        var prefix = gb.Rule("Prefix");
+        var item = gb.Rule("Item");
+        gb.Rule("Start").CanBe(item);
+        item.CanBe(prefix, "end");
+        prefix.CanBe(Optional("x"));
 
         var firsts = gb.BuildGrammar().Firsts
             .Where(pair => pair.Key.NonTerminal.Name == "Item")
@@ -50,9 +51,9 @@ public class GrammarCorrectnessTests
     public void EmptySequenceDefinesEpsilon()
     {
         var gb = new GrammarBuilder();
-        var item = gb.NT("Item");
-        gb.Prod("Start").Is(item, "end");
-        gb.Prod(item).Is();
+        var item = gb.Rule("Item");
+        gb.Rule("Start").CanBe(item, "end");
+        item.CanBe();
         Assert.True(Parses(gb.BuildGrammar(), "end"));
     }
 
@@ -60,9 +61,9 @@ public class GrammarCorrectnessTests
     public void BuildingAgainDoesNotChangeEarlierGrammar()
     {
         var gb = new GrammarBuilder();
-        gb.Prod("Start").Is("x");
+        gb.Rule("Start").CanBe("x");
         var first = gb.BuildGrammar();
-        gb.Prod("Start").Is("y");
+        gb.Rule("Start").CanBe("y");
         var second = gb.BuildGrammar();
 
         Assert.Single(first.Productions);
@@ -79,9 +80,9 @@ public class GrammarCorrectnessTests
     public void RecursiveRootIsReducedNormally(string source)
     {
         var gb = new GrammarBuilder();
-        var expr = gb.NT("Expr");
-        gb.Prod(expr).Is(expr, "+", "x");
-        gb.Prod(expr).Is("x");
+        var expr = gb.Rule("Expr");
+        expr.CanBe(expr, "+", "x");
+        expr.CanBe("x");
         var grammar = gb.BuildGrammar("Expr");
         var result = Parse(grammar, source);
         Assert.True(result.IsSuccess);
@@ -94,7 +95,7 @@ public class GrammarCorrectnessTests
     public void EmptyRootIsAccepted()
     {
         var gb = new GrammarBuilder();
-        gb.Prod("Root").Is();
+        gb.Rule("Root").CanBe();
         var result = Parse(gb.BuildGrammar(), "");
         Assert.True(result.IsSuccess);
         Assert.Equal("Root", result.ParseTree.Term.Name);
@@ -106,15 +107,15 @@ public class GrammarCorrectnessTests
     public void RepetitionRejectsIndirectlyNullableItem(bool named)
     {
         var gb = new GrammarBuilder();
-        var item = gb.NT("Item");
-        var inner = gb.NT("Inner");
-        var list = gb.NT("List");
+        var item = gb.Rule("Item");
+        var inner = gb.Rule("Inner");
+        var list = gb.Rule("List");
         if (named)
-            gb.Star(list, item);
+            list.Repeat(Many(item));
         else
-            gb.Prod(list).Is(gb.Many(item));
-        gb.Prod(item).Is(inner);
-        gb.Opt(inner, "x");
+            list.CanBe(Many(item));
+        item.CanBe(inner);
+        inner.CanBe(Optional("x"));
         Assert.Throws<System.InvalidOperationException>(() => gb.BuildGrammar("List"));
     }
 
@@ -122,9 +123,9 @@ public class GrammarCorrectnessTests
     public void RepetitionRejectsNullableSeparator()
     {
         var gb = new GrammarBuilder();
-        var separator = gb.NT("Separator");
-        gb.Rule("List").CanBe(gb.SeparatedBy(separator, "x"));
-        gb.Opt(separator, ",");
+        var separator = gb.Rule("Separator");
+        gb.Rule("List").CanBe(SeparatedBy(separator, "x"));
+        separator.CanBe(Optional(","));
         Assert.Throws<System.InvalidOperationException>(() => gb.BuildGrammar("List"));
     }
 

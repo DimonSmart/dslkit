@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System.Linq;
 using DSLKIT.Lexer;
 using DSLKIT.Parser;
@@ -15,17 +16,17 @@ namespace DSLKIT.Test.ParserTests
             var grammarBuilder = new GrammarBuilder()
                 .WithGrammarName("fluent-one-of");
 
-            var statement = grammarBuilder.NT("Statement");
-            var setQuantifier = grammarBuilder.NT("SetQuantifier");
+            var statement = grammarBuilder.Rule("Statement");
+            var setQuantifier = grammarBuilder.Rule("SetQuantifier");
 
             grammarBuilder.Rule("Start").CanBe(statement);
-            grammarBuilder.Rule(statement)
+            statement
                 .CanBe("SELECT")
-                .Or(grammarBuilder.Seq("INSERT", "INTO"))
+                .Or(Seq("INSERT", "INTO"))
                 .Or("DELETE");
-            grammarBuilder.Rule(setQuantifier)
+            setQuantifier
                 .CanBe("ALL")
-                .OrKeywords("DISTINCT");
+                .OneOf("DISTINCT");
 
             var grammar = grammarBuilder.BuildGrammar("Start");
 
@@ -51,14 +52,14 @@ namespace DSLKIT.Test.ParserTests
             var grammarBuilder = new GrammarBuilder()
                 .WithGrammarName("fluent-lists");
 
-            var item = grammarBuilder.NT("Item");
-            var list = grammarBuilder.NT("List");
-            var delimitedList = grammarBuilder.NT("DelimitedList");
+            var item = grammarBuilder.Rule("Item");
+            var list = grammarBuilder.Rule("List");
+            var delimitedList = grammarBuilder.Rule("DelimitedList");
 
             grammarBuilder.Rule("Start").CanBe(list);
-            grammarBuilder.Rule(item).CanBe("x");
-            grammarBuilder.Rule(list).Plus(item);
-            grammarBuilder.Rule(delimitedList).SeparatedBy(",", item);
+            item.CanBe("x");
+            list.Repeat(OneOrMore(item));
+            delimitedList.Repeat(SeparatedBy(",", item));
 
             var grammar = grammarBuilder.BuildGrammar("Start");
 

@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System.Collections.Generic;
 using DSLKIT.SpecialTerms;
 
@@ -12,102 +13,102 @@ namespace DSLKIT.GrammarExamples.MsSql
             IReadOnlyCollection<object> implicitStatementNoLeadingWithAlternatives)
         {
             var gb = context.Gb;
-            var script = gb.NT("Script");
-            var statementList = gb.NT("StatementList");
-            var statementListOpt = gb.NT("StatementListOpt");
-            var statementSeparator = gb.NT("StatementSeparator");
-            var statementSeparatorList = gb.NT("StatementSeparatorList");
-            var statement = gb.NT("Statement");
-            var statementNoLeadingWith = gb.NT("StatementNoLeadingWith");
-            var implicitStatementNoLeadingWith = gb.NT("ImplicitStatementNoLeadingWith");
-            var leadingWithStatement = gb.NT("LeadingWithStatement");
-            var queryStatement = gb.NT("QueryStatement");
-            var queryStatementNoLeadingWith = gb.NT("QueryStatementNoLeadingWith");
-            var implicitQueryStatementNoLeadingWith = gb.NT("ImplicitQueryStatementNoLeadingWith");
-            var withXmlNamespacesClause = gb.NT("WithXmlNamespacesClause");
-            var xmlNamespaceItemList = gb.NT("XmlNamespaceItemList");
-            var xmlNamespaceItem = gb.NT("XmlNamespaceItem");
-            var withClause = gb.NT("WithClause");
-            var cteDefinitionList = gb.NT("CteDefinitionList");
-            var cteDefinition = gb.NT("CteDefinition");
-            var updateStatement = gb.NT("UpdateStatement");
-            var insertStatement = gb.NT("InsertStatement");
-            var deleteStatement = gb.NT("DeleteStatement");
-            var queryExpression = gb.NT("QueryExpression");
-            var implicitQueryExpression = gb.NT("ImplicitQueryExpression");
-            var optionClause = gb.NT("OptionClause");
-            var expression = gb.NT("Expression");
-            var contextualIdentifierTerm = gb.NT("ContextualIdentifierTerm");
-            var strictIdentifierTerm = gb.NT("StrictIdentifierTerm");
-            var strictQualifiedName = gb.NT("StrictQualifiedName");
-            var qualifiedName = gb.NT("QualifiedName");
+            var script = gb.Rule("Script");
+            var statementList = gb.Rule("StatementList");
+            var statementListOpt = gb.Rule("StatementListOpt");
+            var statementSeparator = gb.Rule("StatementSeparator");
+            var statementSeparatorList = gb.Rule("StatementSeparatorList");
+            var statement = gb.Rule("Statement");
+            var statementNoLeadingWith = gb.Rule("StatementNoLeadingWith");
+            var implicitStatementNoLeadingWith = gb.Rule("ImplicitStatementNoLeadingWith");
+            var leadingWithStatement = gb.Rule("LeadingWithStatement");
+            var queryStatement = gb.Rule("QueryStatement");
+            var queryStatementNoLeadingWith = gb.Rule("QueryStatementNoLeadingWith");
+            var implicitQueryStatementNoLeadingWith = gb.Rule("ImplicitQueryStatementNoLeadingWith");
+            var withXmlNamespacesClause = gb.Rule("WithXmlNamespacesClause");
+            var xmlNamespaceItemList = gb.Rule("XmlNamespaceItemList");
+            var xmlNamespaceItem = gb.Rule("XmlNamespaceItem");
+            var withClause = gb.Rule("WithClause");
+            var cteDefinitionList = gb.Rule("CteDefinitionList");
+            var cteDefinition = gb.Rule("CteDefinition");
+            var updateStatement = gb.Rule("UpdateStatement");
+            var insertStatement = gb.Rule("InsertStatement");
+            var deleteStatement = gb.Rule("DeleteStatement");
+            var queryExpression = gb.Rule("QueryExpression");
+            var implicitQueryExpression = gb.Rule("ImplicitQueryExpression");
+            var optionClause = gb.Rule("OptionClause");
+            var expression = gb.Rule("Expression");
+            var contextualIdentifierTerm = gb.Rule("ContextualIdentifierTerm");
+            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
+            var strictQualifiedName = gb.Rule("StrictQualifiedName");
+            var qualifiedName = gb.Rule("QualifiedName");
             var graphColumnRef = context.GraphColumnRefTerminal;
-            var cteIdentifierTerm = gb.NT("CteIdentifierTerm");
-            var cteIdentifierList = gb.NT("CteIdentifierList");
-            var xmlNamespaceAliasTerm = gb.NT("XmlNamespaceAliasTerm");
+            var cteIdentifierTerm = gb.Rule("CteIdentifierTerm");
+            var cteIdentifierList = gb.Rule("CteIdentifierList");
+            var xmlNamespaceAliasTerm = gb.Rule("XmlNamespaceAliasTerm");
 
-            gb.Rule(script).OneOf(
+            script.OneOf(
                 statementList,
-                gb.Seq(statementList, statementSeparatorList),
-                gb.Seq(statementSeparatorList, statementList),
-                gb.Seq(statementSeparatorList, statementList, statementSeparatorList),
+                Seq(statementList, statementSeparatorList),
+                Seq(statementSeparatorList, statementList),
+                Seq(statementSeparatorList, statementList, statementSeparatorList),
                 statementSeparatorList,
                 EmptyTerm.Empty);
-            gb.Rule(statementList).OneOf(
+            statementList.OneOf(
                 statement,
-                gb.Seq(statementList, statementSeparatorList, statement),
-                gb.Seq(statementList, implicitStatementNoLeadingWith));
-            gb.Rule(statementListOpt).OneOf(
+                Seq(statementList, statementSeparatorList, statement),
+                Seq(statementList, implicitStatementNoLeadingWith));
+            statementListOpt.OneOf(
                 EmptyTerm.Empty,
                 statementList,
-                gb.Seq(statementList, statementSeparatorList));
-            gb.Rule(statementSeparatorList).Plus(statementSeparator);
-            gb.Rule(statementSeparator).OneOf(";");
-            gb.Rule(statement).OneOf(statementNoLeadingWith, leadingWithStatement);
-            gb.Rule(statementNoLeadingWith).OneOf([.. statementNoLeadingWithAlternatives]);
-            gb.Rule(implicitStatementNoLeadingWith).OneOf([.. implicitStatementNoLeadingWithAlternatives]);
+                Seq(statementList, statementSeparatorList));
+            statementSeparatorList.Repeat(OneOrMore(statementSeparator));
+            statementSeparator.OneOf(";");
+            statement.OneOf(statementNoLeadingWith, leadingWithStatement);
+            statementNoLeadingWith.OneOf([.. statementNoLeadingWithAlternatives]);
+            implicitStatementNoLeadingWith.OneOf([.. implicitStatementNoLeadingWithAlternatives]);
             var leadingWithAlternatives = new List<object>
             {
-                gb.Seq(withClause, queryExpression),
-                gb.Seq(withClause, queryExpression, optionClause),
-                gb.Seq(withClause, updateStatement),
-                gb.Seq(withClause, insertStatement),
-                gb.Seq(withClause, deleteStatement),
-                gb.Seq(withXmlNamespacesClause, updateStatement),
-                gb.Seq(withXmlNamespacesClause, insertStatement),
-                gb.Seq(withXmlNamespacesClause, deleteStatement),
-                gb.Seq(withXmlNamespacesClause, queryStatement)
+                Seq(withClause, queryExpression),
+                Seq(withClause, queryExpression, optionClause),
+                Seq(withClause, updateStatement),
+                Seq(withClause, insertStatement),
+                Seq(withClause, deleteStatement),
+                Seq(withXmlNamespacesClause, updateStatement),
+                Seq(withXmlNamespacesClause, insertStatement),
+                Seq(withXmlNamespacesClause, deleteStatement),
+                Seq(withXmlNamespacesClause, queryStatement)
             };
             leadingWithAlternatives.AddRange(additionalWithClauseLeadingAlternatives);
-            gb.Rule(leadingWithStatement).OneOf([.. leadingWithAlternatives]);
+            leadingWithStatement.OneOf([.. leadingWithAlternatives]);
 
-            gb.Rule(queryStatement).OneOf(
+            queryStatement.OneOf(
                 queryExpression,
-                gb.Seq(withClause, queryExpression));
-            gb.Rule(queryStatementNoLeadingWith).OneOf(queryExpression);
-            gb.Rule(implicitQueryStatementNoLeadingWith).OneOf(implicitQueryExpression);
+                Seq(withClause, queryExpression));
+            queryStatementNoLeadingWith.OneOf(queryExpression);
+            implicitQueryStatementNoLeadingWith.OneOf(implicitQueryExpression);
 
-            gb.Prod(withXmlNamespacesClause).Is("WITH", "XMLNAMESPACES", "(", xmlNamespaceItemList, ")");
-            gb.Rule(xmlNamespaceItemList).SeparatedBy(",", xmlNamespaceItem);
-            gb.Rule(xmlNamespaceAliasTerm).OneOf(strictIdentifierTerm);
-            gb.Prod(xmlNamespaceItem).Is(expression, "AS", xmlNamespaceAliasTerm);
-            gb.Prod(xmlNamespaceItem).Is("DEFAULT", expression);
+            withXmlNamespacesClause.CanBe("WITH", "XMLNAMESPACES", "(", xmlNamespaceItemList, ")");
+            xmlNamespaceItemList.Repeat(SeparatedBy(",", xmlNamespaceItem));
+            xmlNamespaceAliasTerm.OneOf(strictIdentifierTerm);
+            xmlNamespaceItem.CanBe(expression, "AS", xmlNamespaceAliasTerm);
+            xmlNamespaceItem.CanBe("DEFAULT", expression);
 
-            gb.Prod(withClause).Is("WITH", cteDefinitionList);
-            gb.Rule(cteDefinitionList).SeparatedBy(",", cteDefinition);
-            gb.Rule(cteIdentifierTerm).OneOf(strictIdentifierTerm);
-            gb.Rule(cteIdentifierList).SeparatedBy(",", cteIdentifierTerm);
-            gb.Prod(cteDefinition).Is(cteIdentifierTerm, gb.Optional("(", cteIdentifierList, ")"), "AS", "(", queryExpression, ")");
+            withClause.CanBe("WITH", cteDefinitionList);
+            cteDefinitionList.Repeat(SeparatedBy(",", cteDefinition));
+            cteIdentifierTerm.OneOf(strictIdentifierTerm);
+            cteIdentifierList.Repeat(SeparatedBy(",", cteIdentifierTerm));
+            cteDefinition.CanBe(cteIdentifierTerm, Optional("(", cteIdentifierList, ")"), "AS", "(", queryExpression, ")");
 
-            gb.Rule(strictQualifiedName).SeparatedBy(".", strictIdentifierTerm);
-            gb.Prod(strictQualifiedName).Is(strictQualifiedName, ".", ".", strictIdentifierTerm);
-            gb.Rule(qualifiedName).SeparatedBy(".", contextualIdentifierTerm);
+            strictQualifiedName.Repeat(SeparatedBy(".", strictIdentifierTerm));
+            strictQualifiedName.CanBe(strictQualifiedName, ".", ".", strictIdentifierTerm);
+            qualifiedName.Repeat(SeparatedBy(".", contextualIdentifierTerm));
             if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
-                gb.Prod(qualifiedName).Is(qualifiedName, ".", graphColumnRef);
+                qualifiedName.CanBe(qualifiedName, ".", graphColumnRef);
             }
 
-            gb.Prod(qualifiedName).Is(qualifiedName, ".", ".", contextualIdentifierTerm);
+            qualifiedName.CanBe(qualifiedName, ".", ".", contextualIdentifierTerm);
         }
     }
 }

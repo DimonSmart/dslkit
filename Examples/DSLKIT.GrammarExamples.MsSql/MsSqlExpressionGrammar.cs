@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using DSLKIT.SpecialTerms;
 
 namespace DSLKIT.GrammarExamples.MsSql
@@ -7,54 +8,54 @@ namespace DSLKIT.GrammarExamples.MsSql
         public static void Build(MsSqlGrammarContext context)
         {
             var gb = context.Gb;
-            var additiveExpression = gb.NT("AdditiveExpression");
-            var booleanAndExpression = gb.NT("BooleanAndExpression");
-            var booleanNotExpression = gb.NT("BooleanNotExpression");
-            var booleanOrExpression = gb.NT("BooleanOrExpression");
-            var booleanPrimary = gb.NT("BooleanPrimary");
-            var caseExpression = gb.NT("CaseExpression");
-            var caseWhen = gb.NT("CaseWhen");
-            var caseWhenList = gb.NT("CaseWhenList");
-            var collateExpression = gb.NT("CollateExpression");
-            var comparisonOperator = gb.NT("ComparisonOperator");
-            var createTableKeyColumnList = gb.NT("CreateTableKeyColumnList");
-            var expression = gb.NT("Expression");
-            var expressionList = gb.NT("ExpressionList");
-            var frameBoundary = gb.NT("FrameBoundary");
-            var frameClause = gb.NT("FrameClause");
-            var functionArgumentList = gb.NT("FunctionArgumentList");
-            var functionCall = gb.NT("FunctionCall");
-            var graphWithinGroupClause = gb.NT("GraphWithinGroupClause");
-            var groupingSet = gb.NT("GroupingSet");
-            var groupingSetList = gb.NT("GroupingSetList");
-            var contextualIdentifierTerm = gb.NT("ContextualIdentifierTerm");
-            var iifArgumentList = gb.NT("IifArgumentList");
-            var inPredicateValue = gb.NT("InPredicateValue");
-            var literal = gb.NT("Literal");
-            var matchGraphPattern = gb.NT("MatchGraphPattern");
-            var multiplicativeExpression = gb.NT("MultiplicativeExpression");
-            var namedOptionValue = gb.NT("NamedOptionValue");
-            var openRowsetBulk = gb.NT("OpenRowsetBulk");
-            var openRowsetBulkOption = gb.NT("OpenRowsetBulkOption");
-            var openRowsetBulkOptionList = gb.NT("OpenRowsetBulkOptionList");
-            var orderByClause = gb.NT("OrderByClause");
-            var orderItem = gb.NT("OrderItem");
-            var orderItemList = gb.NT("OrderItemList");
-            var offsetFetchClause = gb.NT("OffsetFetchClause");
-            var overClause = gb.NT("OverClause");
-            var overFrameExtentOpt = gb.NT("OverFrameExtentOpt");
-            var overOrderClause = gb.NT("OverOrderClause");
-            var overPartitionClause = gb.NT("OverPartitionClause");
-            var overSpec = gb.NT("OverSpec");
-            var primaryExpression = gb.NT("PrimaryExpression");
-            var qualifiedName = gb.NT("QualifiedName");
-            var queryExpression = gb.NT("QueryExpression");
-            var searchCondition = gb.NT("SearchCondition");
-            var strictIdentifierTerm = gb.NT("StrictIdentifierTerm");
-            var typeSpec = gb.NT("TypeSpec");
-            var unaryExpression = gb.NT("UnaryExpression");
-            var unicodeStringLiteral = gb.NT("UnicodeStringLiteral");
-            var variableReference = gb.NT("VariableReference");
+            var additiveExpression = gb.Rule("AdditiveExpression");
+            var booleanAndExpression = gb.Rule("BooleanAndExpression");
+            var booleanNotExpression = gb.Rule("BooleanNotExpression");
+            var booleanOrExpression = gb.Rule("BooleanOrExpression");
+            var booleanPrimary = gb.Rule("BooleanPrimary");
+            var caseExpression = gb.Rule("CaseExpression");
+            var caseWhen = gb.Rule("CaseWhen");
+            var caseWhenList = gb.Rule("CaseWhenList");
+            var collateExpression = gb.Rule("CollateExpression");
+            var comparisonOperator = gb.Rule("ComparisonOperator");
+            var createTableKeyColumnList = gb.Rule("CreateTableKeyColumnList");
+            var expression = gb.Rule("Expression");
+            var expressionList = gb.Rule("ExpressionList");
+            var frameBoundary = gb.Rule("FrameBoundary");
+            var frameClause = gb.Rule("FrameClause");
+            var functionArgumentList = gb.Rule("FunctionArgumentList");
+            var functionCall = gb.Rule("FunctionCall");
+            var graphWithinGroupClause = gb.Rule("GraphWithinGroupClause");
+            var groupingSet = gb.Rule("GroupingSet");
+            var groupingSetList = gb.Rule("GroupingSetList");
+            var contextualIdentifierTerm = gb.Rule("ContextualIdentifierTerm");
+            var iifArgumentList = gb.Rule("IifArgumentList");
+            var inPredicateValue = gb.Rule("InPredicateValue");
+            var literal = gb.Rule("Literal");
+            var matchGraphPattern = gb.Rule("MatchGraphPattern");
+            var multiplicativeExpression = gb.Rule("MultiplicativeExpression");
+            var namedOptionValue = gb.Rule("NamedOptionValue");
+            var openRowsetBulk = gb.Rule("OpenRowsetBulk");
+            var openRowsetBulkOption = gb.Rule("OpenRowsetBulkOption");
+            var openRowsetBulkOptionList = gb.Rule("OpenRowsetBulkOptionList");
+            var orderByClause = gb.Rule("OrderByClause");
+            var orderItem = gb.Rule("OrderItem");
+            var orderItemList = gb.Rule("OrderItemList");
+            var offsetFetchClause = gb.Rule("OffsetFetchClause");
+            var overClause = gb.Rule("OverClause");
+            var overFrameExtentOpt = gb.Rule("OverFrameExtentOpt");
+            var overOrderClause = gb.Rule("OverOrderClause");
+            var overPartitionClause = gb.Rule("OverPartitionClause");
+            var overSpec = gb.Rule("OverSpec");
+            var primaryExpression = gb.Rule("PrimaryExpression");
+            var qualifiedName = gb.Rule("QualifiedName");
+            var queryExpression = gb.Rule("QueryExpression");
+            var searchCondition = gb.Rule("SearchCondition");
+            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
+            var typeSpec = gb.Rule("TypeSpec");
+            var unaryExpression = gb.Rule("UnaryExpression");
+            var unicodeStringLiteral = gb.Rule("UnicodeStringLiteral");
+            var variableReference = gb.Rule("VariableReference");
             var graphColumnRef = context.GraphColumnRefTerminal;
             var hasGraphExtensions = context.HasFeature(MsSqlDialectFeatures.GraphExtensions);
             var number = context.NumberTerminal;
@@ -65,45 +66,45 @@ namespace DSLKIT.GrammarExamples.MsSql
             var bracketIdentifier = context.BracketIdentifierTerminal;
             var quotedIdentifier = context.QuotedIdentifierTerminal;
             var tempIdentifier = context.TempIdentifierTerminal;
-            var contextualIdentifierList = gb.NT("ContextualIdentifierList");
+            var contextualIdentifierList = gb.Rule("ContextualIdentifierList");
 
-            gb.Prod(orderByClause).Is("ORDER", "BY", orderItemList);
-            gb.Rule(orderItemList).SeparatedBy(",", orderItem);
-            gb.Prod(orderItem).Is(expression, gb.Optional(gb.Choice("ASC", "DESC")));
+            orderByClause.CanBe("ORDER", "BY", orderItemList);
+            orderItemList.Repeat(SeparatedBy(",", orderItem));
+            orderItem.CanBe(expression, Optional(Choice("ASC", "DESC")));
 
-            gb.Prod(offsetFetchClause).Is("OFFSET", expression, "ROWS",
-                gb.Optional("FETCH", "NEXT", expression, "ROWS", "ONLY"));
+            offsetFetchClause.CanBe("OFFSET", expression, "ROWS",
+                Optional("FETCH", "NEXT", expression, "ROWS", "ONLY"));
 
-            gb.Prod(searchCondition).Is(booleanOrExpression);
+            searchCondition.CanBe(booleanOrExpression);
 
-            gb.Prod(expression).Is(additiveExpression);
+            expression.CanBe(additiveExpression);
 
-            gb.Prod(booleanOrExpression).Is(booleanAndExpression);
-            gb.Prod(booleanOrExpression).Is(booleanOrExpression, "OR", booleanAndExpression);
+            booleanOrExpression.CanBe(booleanAndExpression);
+            booleanOrExpression.CanBe(booleanOrExpression, "OR", booleanAndExpression);
 
-            gb.Prod(booleanAndExpression).Is(booleanNotExpression);
-            gb.Prod(booleanAndExpression).Is(booleanAndExpression, "AND", booleanNotExpression);
+            booleanAndExpression.CanBe(booleanNotExpression);
+            booleanAndExpression.CanBe(booleanAndExpression, "AND", booleanNotExpression);
 
-            gb.Prod(booleanNotExpression).Is(booleanPrimary);
-            gb.Prod(booleanNotExpression).Is("NOT", booleanNotExpression);
+            booleanNotExpression.CanBe(booleanPrimary);
+            booleanNotExpression.CanBe("NOT", booleanNotExpression);
 
-            gb.Prod(booleanPrimary).Is("(", searchCondition, ")");
-            gb.Prod(booleanPrimary).Is(additiveExpression, comparisonOperator, additiveExpression);
-            gb.Prod(booleanPrimary).Is(
-                additiveExpression, gb.Optional("NOT"), "LIKE", additiveExpression,
-                gb.Optional("ESCAPE", additiveExpression));
-            gb.Prod(booleanPrimary).Is(additiveExpression, gb.Optional("NOT"), "IN", inPredicateValue);
-            gb.Prod(booleanPrimary).Is(additiveExpression, "IS", gb.Optional("NOT"), "NULL");
-            gb.Prod(booleanPrimary).Is(additiveExpression, gb.Optional("NOT"), "BETWEEN", additiveExpression, "AND", additiveExpression);
-            gb.Prod(booleanPrimary).Is("EXISTS", "(", queryExpression, ")");
+            booleanPrimary.CanBe("(", searchCondition, ")");
+            booleanPrimary.CanBe(additiveExpression, comparisonOperator, additiveExpression);
+            booleanPrimary.CanBe(
+                additiveExpression, Optional("NOT"), "LIKE", additiveExpression,
+                Optional("ESCAPE", additiveExpression));
+            booleanPrimary.CanBe(additiveExpression, Optional("NOT"), "IN", inPredicateValue);
+            booleanPrimary.CanBe(additiveExpression, "IS", Optional("NOT"), "NULL");
+            booleanPrimary.CanBe(additiveExpression, Optional("NOT"), "BETWEEN", additiveExpression, "AND", additiveExpression);
+            booleanPrimary.CanBe("EXISTS", "(", queryExpression, ")");
             if (hasGraphExtensions)
             {
-                gb.Prod(booleanPrimary).Is("MATCH", "(", matchGraphPattern, ")");
+                booleanPrimary.CanBe("MATCH", "(", matchGraphPattern, ")");
             }
 
-            gb.Prod(inPredicateValue).Is("(", gb.Choice(expressionList, queryExpression), ")");
+            inPredicateValue.CanBe("(", Choice(expressionList, queryExpression), ")");
 
-            gb.Rule(comparisonOperator)
+            comparisonOperator
                 .CanBe("=")
                 .Or("<>")
                 .Or("!=")
@@ -112,107 +113,107 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or(">")
                 .Or(">=");
 
-            gb.Prod(additiveExpression).Is(multiplicativeExpression);
-            gb.Prod(additiveExpression).Is(additiveExpression, gb.Choice("+", "-", "&", "|", "^"), multiplicativeExpression);
+            additiveExpression.CanBe(multiplicativeExpression);
+            additiveExpression.CanBe(additiveExpression, Choice("+", "-", "&", "|", "^"), multiplicativeExpression);
 
-            gb.Prod(multiplicativeExpression).Is(unaryExpression);
-            gb.Prod(multiplicativeExpression).Is(multiplicativeExpression, gb.Choice("*", "/", "%"), unaryExpression);
+            multiplicativeExpression.CanBe(unaryExpression);
+            multiplicativeExpression.CanBe(multiplicativeExpression, Choice("*", "/", "%"), unaryExpression);
 
-            gb.Prod(unaryExpression).Is(collateExpression);
-            gb.Prod(unaryExpression).Is(gb.Choice("+", "-", "~"), unaryExpression);
+            unaryExpression.CanBe(collateExpression);
+            unaryExpression.CanBe(Choice("+", "-", "~"), unaryExpression);
 
-            gb.Prod(collateExpression).Is(primaryExpression);
-            gb.Prod(collateExpression).Is(collateExpression, "COLLATE", strictIdentifierTerm);
+            collateExpression.CanBe(primaryExpression);
+            collateExpression.CanBe(collateExpression, "COLLATE", strictIdentifierTerm);
 
-            gb.Prod(primaryExpression).Is(literal);
-            gb.Prod(primaryExpression).Is(unicodeStringLiteral);
-            gb.Prod(primaryExpression).Is(variableReference);
+            primaryExpression.CanBe(literal);
+            primaryExpression.CanBe(unicodeStringLiteral);
+            primaryExpression.CanBe(variableReference);
             if (hasGraphExtensions)
             {
-                gb.Prod(primaryExpression).Is(graphColumnRef);
+                primaryExpression.CanBe(graphColumnRef);
             }
-            gb.Prod(primaryExpression).Is(qualifiedName);
-            gb.Prod(primaryExpression).Is(functionCall, gb.Optional(overClause));
-            gb.Prod(primaryExpression).Is(functionCall, graphWithinGroupClause);
-            gb.Prod(primaryExpression).Is("CAST", "(", expression, "AS", typeSpec, ")");
-            gb.Prod(primaryExpression).Is("(", gb.Choice(expression, queryExpression), ")");
-            gb.Prod(primaryExpression).Is(caseExpression);
-            gb.Prod(primaryExpression).Is("LANGUAGE", primaryExpression);
+            primaryExpression.CanBe(qualifiedName);
+            primaryExpression.CanBe(functionCall, Optional(overClause));
+            primaryExpression.CanBe(functionCall, graphWithinGroupClause);
+            primaryExpression.CanBe("CAST", "(", expression, "AS", typeSpec, ")");
+            primaryExpression.CanBe("(", Choice(expression, queryExpression), ")");
+            primaryExpression.CanBe(caseExpression);
+            primaryExpression.CanBe("LANGUAGE", primaryExpression);
 
-            gb.Prod(functionCall).Is(qualifiedName, "(", gb.Optional("*"), ")");
-            gb.Prod(functionCall).Is(qualifiedName, "(", gb.Optional("DISTINCT"), functionArgumentList, ")");
-            gb.Prod(functionCall).Is(qualifiedName, "(", "ALL", functionArgumentList, ")");
-            gb.Prod(functionCall).Is(qualifiedName, "(", functionArgumentList, ",", "*", ",", functionArgumentList, ")");
-            gb.Prod(functionCall).Is(qualifiedName, ".", contextualIdentifierTerm, "(", gb.Optional(functionArgumentList), ")");
-            gb.Prod(functionCall).Is(variableReference, ".", contextualIdentifierTerm, "(", gb.Optional(functionArgumentList), ")");
-            gb.Prod(functionCall).Is(gb.Choice("LEFT", "RIGHT", "COALESCE", "NULLIF"), "(", functionArgumentList, ")");
-            gb.Prod(functionCall).Is("IIF", "(", iifArgumentList, ")");
-            gb.Prod(functionCall).Is("UPDATE", "(", functionArgumentList, ")");
-            gb.Prod(functionCall).Is("NEXT", contextualIdentifierTerm, "FOR", qualifiedName);
-            gb.Prod(functionCall).Is("OPENROWSET", "(", openRowsetBulk, ")");
-            gb.Prod(openRowsetBulk).Is("BULK", expression, ",", openRowsetBulkOptionList);
-            gb.Rule(openRowsetBulkOptionList).SeparatedBy(",", openRowsetBulkOption);
-            gb.Rule(openRowsetBulkOption).Keywords("SINGLE_BLOB", "SINGLE_CLOB", "SINGLE_NCLOB");
-            gb.Prod(openRowsetBulkOption).Is(
-                gb.Choice(
+            functionCall.CanBe(qualifiedName, "(", Optional("*"), ")");
+            functionCall.CanBe(qualifiedName, "(", Optional("DISTINCT"), functionArgumentList, ")");
+            functionCall.CanBe(qualifiedName, "(", "ALL", functionArgumentList, ")");
+            functionCall.CanBe(qualifiedName, "(", functionArgumentList, ",", "*", ",", functionArgumentList, ")");
+            functionCall.CanBe(qualifiedName, ".", contextualIdentifierTerm, "(", Optional(functionArgumentList), ")");
+            functionCall.CanBe(variableReference, ".", contextualIdentifierTerm, "(", Optional(functionArgumentList), ")");
+            functionCall.CanBe(Choice("LEFT", "RIGHT", "COALESCE", "NULLIF"), "(", functionArgumentList, ")");
+            functionCall.CanBe("IIF", "(", iifArgumentList, ")");
+            functionCall.CanBe("UPDATE", "(", functionArgumentList, ")");
+            functionCall.CanBe("NEXT", contextualIdentifierTerm, "FOR", qualifiedName);
+            functionCall.CanBe("OPENROWSET", "(", openRowsetBulk, ")");
+            openRowsetBulk.CanBe("BULK", expression, ",", openRowsetBulkOptionList);
+            openRowsetBulkOptionList.Repeat(SeparatedBy(",", openRowsetBulkOption));
+            openRowsetBulkOption.OneOf("SINGLE_BLOB", "SINGLE_CLOB", "SINGLE_NCLOB");
+            openRowsetBulkOption.CanBe(
+                Choice(
                     "DATA_SOURCE", "CODEPAGE", "DATAFILETYPE", "FORMAT", "FORMATFILE", "FORMATFILE_DATA_SOURCE",
                     "FIELDTERMINATOR", "FIELDQUOTE", "ROWTERMINATOR", "FIRSTROW", "LASTROW", "MAXERRORS",
                     "ERRORFILE", "ERRORFILE_DATA_SOURCE", "ROWS_PER_BATCH"),
                 "=", namedOptionValue);
-            gb.Prod(openRowsetBulkOption).Is("ORDER", "(", createTableKeyColumnList, ")");
-            gb.Rule(functionArgumentList).SeparatedBy(",", expression);
-            gb.Prod(iifArgumentList).Is(searchCondition, ",", expression, ",", expression);
+            openRowsetBulkOption.CanBe("ORDER", "(", createTableKeyColumnList, ")");
+            functionArgumentList.Repeat(SeparatedBy(",", expression));
+            iifArgumentList.CanBe(searchCondition, ",", expression, ",", expression);
             if (hasGraphExtensions)
             {
-                gb.Prod(graphWithinGroupClause).Is("WITHIN", "GROUP", "(", "GRAPH", "PATH", ")");
+                graphWithinGroupClause.CanBe("WITHIN", "GROUP", "(", "GRAPH", "PATH", ")");
             }
-            gb.Prod(graphWithinGroupClause).Is("WITHIN", "GROUP", "(", "ORDER", "BY", orderItemList, ")");
+            graphWithinGroupClause.CanBe("WITHIN", "GROUP", "(", "ORDER", "BY", orderItemList, ")");
 
-            gb.Prod(overClause).Is("OVER", "(", overSpec, ")");
-            gb.Prod(overPartitionClause).Is("PARTITION", "BY", expressionList);
-            gb.Rule(overFrameExtentOpt).OneOf(
+            overClause.CanBe("OVER", "(", overSpec, ")");
+            overPartitionClause.CanBe("PARTITION", "BY", expressionList);
+            overFrameExtentOpt.OneOf(
                 EmptyTerm.Empty,
-                gb.Seq("ROWS", frameClause),
-                gb.Seq("RANGE", frameClause));
-            gb.Prod(overOrderClause).Is("ORDER", "BY", orderItemList, overFrameExtentOpt);
-            gb.Rule(overSpec).OneOf(
+                Seq("ROWS", frameClause),
+                Seq("RANGE", frameClause));
+            overOrderClause.CanBe("ORDER", "BY", orderItemList, overFrameExtentOpt);
+            overSpec.OneOf(
                 EmptyTerm.Empty,
                 overPartitionClause,
                 overOrderClause,
-                gb.Seq(overPartitionClause, overOrderClause));
+                Seq(overPartitionClause, overOrderClause));
 
-            gb.Prod(frameClause).Is(frameBoundary);
-            gb.Prod(frameClause).Is("BETWEEN", frameBoundary, "AND", frameBoundary);
+            frameClause.CanBe(frameBoundary);
+            frameClause.CanBe("BETWEEN", frameBoundary, "AND", frameBoundary);
 
-            gb.Prod(frameBoundary).Is("UNBOUNDED", gb.Choice("PRECEDING", "FOLLOWING"));
-            gb.Prod(frameBoundary).Is("CURRENT", "ROW");
-            gb.Prod(frameBoundary).Is(number, gb.Choice("PRECEDING", "FOLLOWING"));
+            frameBoundary.CanBe("UNBOUNDED", Choice("PRECEDING", "FOLLOWING"));
+            frameBoundary.CanBe("CURRENT", "ROW");
+            frameBoundary.CanBe(number, Choice("PRECEDING", "FOLLOWING"));
 
-            gb.Prod(literal).Is(number);
-            gb.Prod(literal).Is(stringLiteral);
-            gb.Prod(literal).Is("NULL");
-            gb.Prod(unicodeStringLiteral).Is("N", stringLiteral);
-            gb.Prod(variableReference).Is(variable);
+            literal.CanBe(number);
+            literal.CanBe(stringLiteral);
+            literal.CanBe("NULL");
+            unicodeStringLiteral.CanBe("N", stringLiteral);
+            variableReference.CanBe(variable);
 
-            gb.Prod(caseExpression).Is("CASE", caseWhenList, gb.Optional("ELSE", expression), "END");
-            gb.Prod(caseExpression).Is("CASE", expression, caseWhenList, gb.Optional("ELSE", expression), "END");
-            gb.Rule(caseWhenList).Plus(caseWhen);
-            gb.Prod(caseWhen).Is("WHEN", gb.Choice(searchCondition, expression), "THEN", expression);
+            caseExpression.CanBe("CASE", caseWhenList, Optional("ELSE", expression), "END");
+            caseExpression.CanBe("CASE", expression, caseWhenList, Optional("ELSE", expression), "END");
+            caseWhenList.Repeat(OneOrMore(caseWhen));
+            caseWhen.CanBe("WHEN", Choice(searchCondition, expression), "THEN", expression);
 
-            gb.Rule(expressionList).SeparatedBy(",", expression);
-            gb.Rule(groupingSetList).SeparatedBy(",", groupingSet);
-            gb.Prod(groupingSet).Is("(", expressionList, ")");
-            gb.Prod(groupingSet).Is("(", ")");
-            gb.Rule(contextualIdentifierList).SeparatedBy(",", contextualIdentifierTerm);
+            expressionList.Repeat(SeparatedBy(",", expression));
+            groupingSetList.Repeat(SeparatedBy(",", groupingSet));
+            groupingSet.CanBe("(", expressionList, ")");
+            groupingSet.CanBe("(", ")");
+            contextualIdentifierList.Repeat(SeparatedBy(",", contextualIdentifierTerm));
 
-            gb.Rule(strictIdentifierTerm).OneOf(
+            strictIdentifierTerm.OneOf(
                 identifier,
                 bracketIdentifier,
                 quotedIdentifier,
                 tempIdentifier,
                 sqlcmdVariable);
-            gb.Rule(contextualIdentifierTerm).OneOf(strictIdentifierTerm);
-            gb.Rule(contextualIdentifierTerm).Keywords(
+            contextualIdentifierTerm.OneOf(strictIdentifierTerm);
+            contextualIdentifierTerm.OneOf(
                 "TYPE",
                 "OPENQUERY",
                 "OPENROWSET",

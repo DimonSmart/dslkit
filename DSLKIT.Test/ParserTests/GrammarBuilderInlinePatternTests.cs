@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using System;
 using System.Linq;
 using DSLKIT.Lexer;
@@ -17,8 +18,8 @@ namespace DSLKIT.Test.ParserTests
             var gb = new GrammarBuilder();
             gb.Rule("Start").CanBe(
                 "SELECT",
-                gb.Choice("ALL", "DISTINCT"),
-                gb.Optional("FROM", "t"));
+                Choice("ALL", "DISTINCT"),
+                Optional("FROM", "t"));
 
             var grammar = gb.BuildGrammar();
             var definitions = grammar.Productions
@@ -38,7 +39,7 @@ namespace DSLKIT.Test.ParserTests
         {
             var gb = new GrammarBuilder();
             gb.Rule("Start").OneOf(
-                gb.Seq("a", gb.Choice("b", gb.Seq("c", gb.Optional("d")))),
+                Seq("a", Choice("b", Seq("c", Optional("d")))),
                 "e");
 
             var definitions = gb.BuildGrammar().Productions
@@ -51,9 +52,7 @@ namespace DSLKIT.Test.ParserTests
         public void Choice_ExpandedProductions_ShouldPreserveAstBinding()
         {
             var gb = new GrammarBuilder();
-            gb.Prod("Start")
-                .Ast(_ => throw new InvalidOperationException())
-                .Define("a", gb.Choice("b", "c"));
+            gb.Rule("Start").CanBe("a", Choice("b", "c")).As(_ => throw new InvalidOperationException());
 
             var grammar = gb.BuildGrammar();
             grammar.Productions.Should().HaveCount(2);
@@ -72,7 +71,7 @@ namespace DSLKIT.Test.ParserTests
         public void Many_ShouldRepeatWholeSequence(string input, bool expected)
         {
             var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
-            gb.Rule("Start").CanBe("begin", gb.Many("x", "y"), "end");
+            gb.Rule("Start").CanBe("begin", Many("x", "y"), "end");
 
             var grammar = gb.BuildGrammar();
             grammar.Root.Name.Should().Be("Start");
@@ -88,7 +87,7 @@ namespace DSLKIT.Test.ParserTests
         public void OneOrMore_ShouldRepeatInlineAlternatives(string input, bool expected)
         {
             var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
-            gb.Rule("Start").CanBe(gb.OneOrMore(gb.Choice("red", "blue")), "stop");
+            gb.Rule("Start").CanBe(OneOrMore(Choice("red", "blue")), "stop");
 
             var grammar = gb.BuildGrammar();
             grammar.Root.Name.Should().Be("Start");
@@ -103,7 +102,7 @@ namespace DSLKIT.Test.ParserTests
         public void SeparatedBy_ShouldRequireItemsBetweenDelimiters(string input, bool expected)
         {
             var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
-            gb.Rule("Start").CanBe("items", gb.SeparatedBy(",", gb.Seq("x", "y")));
+            gb.Rule("Start").CanBe("items", SeparatedBy(",", Seq("x", "y")));
 
             var grammar = gb.BuildGrammar();
             Parses(grammar, input).Should().Be(expected);
@@ -117,7 +116,7 @@ namespace DSLKIT.Test.ParserTests
         public void SeparatedBy_WithinOptional_ShouldPermitEmptyList(string input, bool expected)
         {
             var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
-            gb.Rule("Start").CanBe("list", gb.Optional(gb.SeparatedBy(",", "x")));
+            gb.Rule("Start").CanBe("list", Optional(SeparatedBy(",", "x")));
 
             var grammar = gb.BuildGrammar();
             Parses(grammar, input).Should().Be(expected);
@@ -127,7 +126,7 @@ namespace DSLKIT.Test.ParserTests
         public void ReusingRepetitionPattern_ShouldReuseSingleGeneratedNonTerminal()
         {
             var gb = new GrammarBuilder();
-            var items = gb.Many("x");
+            var items = Many("x");
             gb.Rule("Start").CanBe(items, "middle", items);
 
             var grammar = gb.BuildGrammar();
@@ -141,10 +140,10 @@ namespace DSLKIT.Test.ParserTests
         {
             var gb = new GrammarBuilder();
 
-            Action empty = () => gb.Many();
-            Action optional = () => gb.OneOrMore(gb.Optional("x"));
-            Action emptyChoice = () => gb.Many(gb.Choice("x", gb.Seq()));
-            Action emptyDelimiter = () => gb.SeparatedBy(gb.Optional(","), "x");
+            Action empty = () => Many();
+            Action optional = () => OneOrMore(Optional("x"));
+            Action emptyChoice = () => Many(Choice("x", Seq()));
+            Action emptyDelimiter = () => SeparatedBy(Optional(","), "x");
 
             empty.Should().Throw<ArgumentException>();
             optional.Should().Throw<ArgumentException>();

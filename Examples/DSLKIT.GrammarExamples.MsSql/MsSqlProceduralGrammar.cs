@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 
 namespace DSLKIT.GrammarExamples.MsSql
 {
@@ -7,67 +8,67 @@ namespace DSLKIT.GrammarExamples.MsSql
             MsSqlGrammarContext context)
         {
             var gb = context.Gb;
-            var ifBranchStatement = gb.NT("IfBranchStatement");
-            var statement = gb.NT("Statement");
-            var statementListOpt = gb.NT("StatementListOpt");
-            var ifStatement = gb.NT("IfStatement");
-            var beginEndStatement = gb.NT("BeginEndStatement");
-            var whileStatement = gb.NT("WhileStatement");
-            var setOptionName = gb.NT("SetOptionName");
-            var setStatisticsOption = gb.NT("SetStatisticsOption");
-            var setStatement = gb.NT("SetStatement");
-            var setTransactionIsolationLevel = gb.NT("SetTransactionIsolationLevel");
-            var printStatement = gb.NT("PrintStatement");
-            var returnStatement = gb.NT("ReturnStatement");
-            var transactionStatement = gb.NT("TransactionStatement");
-            var raiserrorStatement = gb.NT("RaiserrorStatement");
-            var raiserrorArgList = gb.NT("RaiserrorArgList");
-            var raiserrorWithOptionList = gb.NT("RaiserrorWithOptionList");
-            var raiserrorWithOption = gb.NT("RaiserrorWithOption");
-            var throwStatement = gb.NT("ThrowStatement");
-            var loopControlStatement = gb.NT("LoopControlStatement");
-            var gotoStatement = gb.NT("GotoStatement");
-            var labelOnlyStatement = gb.NT("LabelOnlyStatement");
-            var labelStatement = gb.NT("LabelStatement");
-            var declareStatement = gb.NT("DeclareStatement");
-            var declareItemList = gb.NT("DeclareItemList");
-            var declareItem = gb.NT("DeclareItem");
-            var declareTableVariable = gb.NT("DeclareTableVariable");
-            var tableTypeDefinition = gb.NT("TableTypeDefinition");
-            var createTableElementList = gb.NT("CreateTableElementList");
-            var createTableOptions = gb.NT("CreateTableOptions");
-            var typeArgument = gb.NT("TypeArgument");
-            var procStatementList = gb.NT("ProcStatementList");
-            var statementSeparatorList = gb.NT("StatementSeparatorList");
-            var implicitStatementNoLeadingWith = gb.NT("ImplicitStatementNoLeadingWith");
-            var tryCatchStatement = gb.NT("TryCatchStatement");
-            var cursorReference = gb.NT("CursorReference");
-            var declareCursorStatement = gb.NT("DeclareCursorStatement");
-            var cursorOptionList = gb.NT("CursorOptionList");
-            var cursorOption = gb.NT("CursorOption");
-            var cursorOperationStatement = gb.NT("CursorOperationStatement");
-            var fetchStatement = gb.NT("FetchStatement");
-            var fetchDirection = gb.NT("FetchDirection");
-            var fetchTargetList = gb.NT("FetchTargetList");
-            var waitforTimeValue = gb.NT("WaitforTimeValue");
-            var waitforStatement = gb.NT("WaitforStatement");
-            var expression = gb.NT("Expression");
-            var qualifiedName = gb.NT("QualifiedName");
-            var queryExpression = gb.NT("QueryExpression");
-            var searchCondition = gb.NT("SearchCondition");
-            var strictIdentifierTerm = gb.NT("StrictIdentifierTerm");
-            var typeSpec = gb.NT("TypeSpec");
-            var unicodeStringLiteral = gb.NT("UnicodeStringLiteral");
-            var variableReference = gb.NT("VariableReference");
-            var compoundAssignOp = gb.NT("CompoundAssignOp");
+            var ifBranchStatement = gb.Rule("IfBranchStatement");
+            var statement = gb.Rule("Statement");
+            var statementListOpt = gb.Rule("StatementListOpt");
+            var ifStatement = gb.Rule("IfStatement");
+            var beginEndStatement = gb.Rule("BeginEndStatement");
+            var whileStatement = gb.Rule("WhileStatement");
+            var setOptionName = gb.Rule("SetOptionName");
+            var setStatisticsOption = gb.Rule("SetStatisticsOption");
+            var setStatement = gb.Rule("SetStatement");
+            var setTransactionIsolationLevel = gb.Rule("SetTransactionIsolationLevel");
+            var printStatement = gb.Rule("PrintStatement");
+            var returnStatement = gb.Rule("ReturnStatement");
+            var transactionStatement = gb.Rule("TransactionStatement");
+            var raiserrorStatement = gb.Rule("RaiserrorStatement");
+            var raiserrorArgList = gb.Rule("RaiserrorArgList");
+            var raiserrorWithOptionList = gb.Rule("RaiserrorWithOptionList");
+            var raiserrorWithOption = gb.Rule("RaiserrorWithOption");
+            var throwStatement = gb.Rule("ThrowStatement");
+            var loopControlStatement = gb.Rule("LoopControlStatement");
+            var gotoStatement = gb.Rule("GotoStatement");
+            var labelOnlyStatement = gb.Rule("LabelOnlyStatement");
+            var labelStatement = gb.Rule("LabelStatement");
+            var declareStatement = gb.Rule("DeclareStatement");
+            var declareItemList = gb.Rule("DeclareItemList");
+            var declareItem = gb.Rule("DeclareItem");
+            var declareTableVariable = gb.Rule("DeclareTableVariable");
+            var tableTypeDefinition = gb.Rule("TableTypeDefinition");
+            var createTableElementList = gb.Rule("CreateTableElementList");
+            var createTableOptions = gb.Rule("CreateTableOptions");
+            var typeArgument = gb.Rule("TypeArgument");
+            var procStatementList = gb.Rule("ProcStatementList");
+            var statementSeparatorList = gb.Rule("StatementSeparatorList");
+            var implicitStatementNoLeadingWith = gb.Rule("ImplicitStatementNoLeadingWith");
+            var tryCatchStatement = gb.Rule("TryCatchStatement");
+            var cursorReference = gb.Rule("CursorReference");
+            var declareCursorStatement = gb.Rule("DeclareCursorStatement");
+            var cursorOptionList = gb.Rule("CursorOptionList");
+            var cursorOption = gb.Rule("CursorOption");
+            var cursorOperationStatement = gb.Rule("CursorOperationStatement");
+            var fetchStatement = gb.Rule("FetchStatement");
+            var fetchDirection = gb.Rule("FetchDirection");
+            var fetchTargetList = gb.Rule("FetchTargetList");
+            var waitforTimeValue = gb.Rule("WaitforTimeValue");
+            var waitforStatement = gb.Rule("WaitforStatement");
+            var expression = gb.Rule("Expression");
+            var qualifiedName = gb.Rule("QualifiedName");
+            var queryExpression = gb.Rule("QueryExpression");
+            var searchCondition = gb.Rule("SearchCondition");
+            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
+            var typeSpec = gb.Rule("TypeSpec");
+            var unicodeStringLiteral = gb.Rule("UnicodeStringLiteral");
+            var variableReference = gb.Rule("VariableReference");
+            var compoundAssignOp = gb.Rule("CompoundAssignOp");
             var stringLiteral = context.StringLiteralTerminal;
 
-            gb.Prod(ifBranchStatement).Is(statement, gb.Optional(";"));
-            gb.Prod(ifStatement).Is("IF", searchCondition, gb.Optional(ifBranchStatement, "ELSE"), ifBranchStatement);
-            gb.Prod(beginEndStatement).Is("BEGIN", statementListOpt, "END");
-            gb.Prod(whileStatement).Is("WHILE", searchCondition, statement);
+            ifBranchStatement.CanBe(statement, Optional(";"));
+            ifStatement.CanBe("IF", searchCondition, Optional(ifBranchStatement, "ELSE"), ifBranchStatement);
+            beginEndStatement.CanBe("BEGIN", statementListOpt, "END");
+            whileStatement.CanBe("WHILE", searchCondition, statement);
 
-            gb.Rule(setOptionName).Keywords(
+            setOptionName.OneOf(
                 "ANSI_DEFAULTS",
                 "ANSI_NULL_DFLT_OFF",
                 "ANSI_NULL_DFLT_ON",
@@ -99,33 +100,33 @@ namespace DSLKIT.GrammarExamples.MsSql
                 "SHOWPLAN_XML",
                 "TEXTSIZE",
                 "XACT_ABORT");
-            gb.Rule(setStatisticsOption)
+            setStatisticsOption
                 .CanBe("STATISTICS", "IO")
                 .Or("STATISTICS", "TIME")
                 .Or("STATISTICS", "XML")
                 .Or("STATISTICS", "PROFILE");
-            gb.Prod(setStatement).Is("SET", variableReference, gb.Choice("=", compoundAssignOp), expression);
-            gb.Prod(setStatement).Is("SET", setOptionName, gb.Choice("ON", "OFF"));
-            gb.Prod(setStatement).Is("SET", setOptionName, "=", expression);
-            gb.Prod(setStatement).Is("SET", setOptionName, expression);
-            gb.Prod(setStatement).Is("SET", setStatisticsOption, gb.Choice("ON", "OFF"));
-            gb.Prod(setStatement).Is("SET", "IDENTITY_INSERT", qualifiedName, gb.Choice("ON", "OFF"));
-            gb.Prod(setStatement).Is("SET", "TRANSACTION", "ISOLATION", "LEVEL", setTransactionIsolationLevel);
+            setStatement.CanBe("SET", variableReference, Choice("=", compoundAssignOp), expression);
+            setStatement.CanBe("SET", setOptionName, Choice("ON", "OFF"));
+            setStatement.CanBe("SET", setOptionName, "=", expression);
+            setStatement.CanBe("SET", setOptionName, expression);
+            setStatement.CanBe("SET", setStatisticsOption, Choice("ON", "OFF"));
+            setStatement.CanBe("SET", "IDENTITY_INSERT", qualifiedName, Choice("ON", "OFF"));
+            setStatement.CanBe("SET", "TRANSACTION", "ISOLATION", "LEVEL", setTransactionIsolationLevel);
 
-            gb.Rule(setTransactionIsolationLevel)
+            setTransactionIsolationLevel
                 .CanBe("READ", "UNCOMMITTED")
                 .Or("READ", "COMMITTED")
                 .Or("REPEATABLE", "READ")
                 .Or("SNAPSHOT")
                 .Or("SERIALIZABLE");
 
-            gb.Prod(printStatement).Is("PRINT", expression);
+            printStatement.CanBe("PRINT", expression);
 
-            gb.Rule(returnStatement)
+            returnStatement
                 .CanBe("RETURN")
                 .Or("RETURN", expression);
 
-            gb.Rule(transactionStatement)
+            transactionStatement
                 .CanBe("BEGIN", "TRAN")
                 .Or("BEGIN", "TRANSACTION")
                 .Or("BEGIN", "TRAN", strictIdentifierTerm)
@@ -143,73 +144,73 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("ROLLBACK", "TRAN", strictIdentifierTerm)
                 .Or("ROLLBACK", "TRANSACTION", strictIdentifierTerm);
 
-            gb.Prod(raiserrorStatement).Is("RAISERROR", "(", raiserrorArgList, ")", gb.Optional("WITH", raiserrorWithOptionList));
-            gb.Rule(raiserrorArgList).SeparatedBy(",", expression);
-            gb.Rule(raiserrorWithOptionList).SeparatedBy(",", raiserrorWithOption);
-            gb.Rule(raiserrorWithOption).Keywords("LOG", "NOWAIT", "SETERROR");
+            raiserrorStatement.CanBe("RAISERROR", "(", raiserrorArgList, ")", Optional("WITH", raiserrorWithOptionList));
+            raiserrorArgList.Repeat(SeparatedBy(",", expression));
+            raiserrorWithOptionList.Repeat(SeparatedBy(",", raiserrorWithOption));
+            raiserrorWithOption.OneOf("LOG", "NOWAIT", "SETERROR");
 
-            gb.Rule(throwStatement)
+            throwStatement
                 .CanBe("THROW")
                 .Or("THROW", expression, ",", expression, ",", expression);
-            gb.Rule(loopControlStatement)
+            loopControlStatement
                 .CanBe("BREAK")
-                .OrKeywords("CONTINUE");
-            gb.Prod(gotoStatement).Is("GOTO", strictIdentifierTerm);
-            gb.Prod(labelOnlyStatement).Is(strictIdentifierTerm, ":");
-            gb.Prod(labelStatement).Is(labelOnlyStatement);
+                .OneOf("CONTINUE");
+            gotoStatement.CanBe("GOTO", strictIdentifierTerm);
+            labelOnlyStatement.CanBe(strictIdentifierTerm, ":");
+            labelStatement.CanBe(labelOnlyStatement);
 
-            gb.Prod(declareStatement).Is("DECLARE", gb.Choice(declareItemList, declareTableVariable));
-            gb.Rule(declareItemList).SeparatedBy(",", declareItem);
-            gb.Prod(declareItem).Is(variableReference, typeSpec, gb.Optional("=", expression));
-            gb.Prod(declareItem).Is(variableReference, typeSpec, "NOT", "NULL", gb.Optional("=", expression));
-            gb.Prod(declareItem).Is(variableReference, typeSpec, "NULL", gb.Optional("=", expression));
-            gb.Prod(declareItem).Is(variableReference, "AS", typeSpec, gb.Optional("=", expression));
-            gb.Prod(declareItem).Is(variableReference, "AS", typeSpec, "NOT", "NULL", gb.Optional("=", expression));
-            gb.Prod(declareTableVariable).Is(variableReference, gb.Optional("AS"), tableTypeDefinition);
-            gb.Prod(tableTypeDefinition).Is("TABLE", "(", createTableElementList, ")", gb.Optional(createTableOptions));
-            gb.Rule(typeArgument)
+            declareStatement.CanBe("DECLARE", Choice(declareItemList, declareTableVariable));
+            declareItemList.Repeat(SeparatedBy(",", declareItem));
+            declareItem.CanBe(variableReference, typeSpec, Optional("=", expression));
+            declareItem.CanBe(variableReference, typeSpec, "NOT", "NULL", Optional("=", expression));
+            declareItem.CanBe(variableReference, typeSpec, "NULL", Optional("=", expression));
+            declareItem.CanBe(variableReference, "AS", typeSpec, Optional("=", expression));
+            declareItem.CanBe(variableReference, "AS", typeSpec, "NOT", "NULL", Optional("=", expression));
+            declareTableVariable.CanBe(variableReference, Optional("AS"), tableTypeDefinition);
+            tableTypeDefinition.CanBe("TABLE", "(", createTableElementList, ")", Optional(createTableOptions));
+            typeArgument
                 .CanBe(expression);
-            gb.Prod(typeSpec).Is(qualifiedName, gb.Optional("(", typeArgument, ")"));
-            gb.Prod(typeSpec).Is(qualifiedName, "(", typeArgument, ",", typeArgument, ")");
+            typeSpec.CanBe(qualifiedName, Optional("(", typeArgument, ")"));
+            typeSpec.CanBe(qualifiedName, "(", typeArgument, ",", typeArgument, ")");
 
-            gb.Prod(procStatementList).Is(gb.Optional(statementSeparatorList), statement);
-            gb.Prod(procStatementList).Is(procStatementList, ";", statement);
-            gb.Prod(procStatementList).Is(procStatementList, implicitStatementNoLeadingWith);
+            procStatementList.CanBe(Optional(statementSeparatorList), statement);
+            procStatementList.CanBe(procStatementList, ";", statement);
+            procStatementList.CanBe(procStatementList, implicitStatementNoLeadingWith);
 
-            gb.Prod(tryCatchStatement).Is(
+            tryCatchStatement.CanBe(
                 "BEGIN", "TRY",
                 procStatementList,
                 "END", "TRY",
                 "BEGIN", "CATCH",
                 "END", "CATCH");
-            gb.Prod(tryCatchStatement).Is(
+            tryCatchStatement.CanBe(
                 "BEGIN", "TRY",
                 procStatementList,
                 "END", "TRY",
                 "BEGIN", "CATCH",
                 procStatementList,
                 "END", "CATCH");
-            gb.Prod(tryCatchStatement).Is(
+            tryCatchStatement.CanBe(
                 "BEGIN", "TRY",
                 procStatementList, statementSeparatorList,
                 "END", "TRY",
                 "BEGIN", "CATCH",
                 "END", "CATCH");
-            gb.Prod(tryCatchStatement).Is(
+            tryCatchStatement.CanBe(
                 "BEGIN", "TRY",
                 procStatementList, statementSeparatorList,
                 "END", "TRY",
                 "BEGIN", "CATCH",
                 procStatementList,
                 "END", "CATCH");
-            gb.Prod(tryCatchStatement).Is(
+            tryCatchStatement.CanBe(
                 "BEGIN", "TRY",
                 procStatementList, statementSeparatorList,
                 "END", "TRY",
                 "BEGIN", "CATCH",
                 procStatementList, statementSeparatorList,
                 "END", "CATCH");
-            gb.Prod(tryCatchStatement).Is(
+            tryCatchStatement.CanBe(
                 "BEGIN", "TRY",
                 procStatementList,
                 "END", "TRY",
@@ -217,12 +218,12 @@ namespace DSLKIT.GrammarExamples.MsSql
                 procStatementList, statementSeparatorList,
                 "END", "CATCH");
 
-            gb.Rule(cursorReference).CanBe(strictIdentifierTerm);
-            gb.Rule(declareCursorStatement).OneOf(
-                gb.Seq("DECLARE", strictIdentifierTerm, "CURSOR", "FOR", queryExpression),
-                gb.Seq("DECLARE", strictIdentifierTerm, "CURSOR", cursorOptionList, "FOR", queryExpression));
-            gb.Rule(cursorOptionList).Plus(cursorOption);
-            gb.Rule(cursorOption).Keywords(
+            cursorReference.CanBe(strictIdentifierTerm);
+            declareCursorStatement.OneOf(
+                Seq("DECLARE", strictIdentifierTerm, "CURSOR", "FOR", queryExpression),
+                Seq("DECLARE", strictIdentifierTerm, "CURSOR", cursorOptionList, "FOR", queryExpression));
+            cursorOptionList.Repeat(OneOrMore(cursorOption));
+            cursorOption.OneOf(
                 "LOCAL",
                 "GLOBAL",
                 "FORWARD_ONLY",
@@ -236,34 +237,34 @@ namespace DSLKIT.GrammarExamples.MsSql
                 "OPTIMISTIC",
                 "TYPE_WARNING",
                 "INSENSITIVE");
-            gb.Rule(cursorOperationStatement).OneOf(
-                gb.Seq("OPEN", cursorReference),
-                gb.Seq("CLOSE", cursorReference),
-                gb.Seq("DEALLOCATE", cursorReference),
+            cursorOperationStatement.OneOf(
+                Seq("OPEN", cursorReference),
+                Seq("CLOSE", cursorReference),
+                Seq("DEALLOCATE", cursorReference),
                 fetchStatement);
-            gb.Rule(fetchStatement).OneOf(
-                gb.Seq("FETCH", "FROM", cursorReference),
-                gb.Seq("FETCH", "FROM", cursorReference, "INTO", fetchTargetList),
-                gb.Seq("FETCH", fetchDirection, "FROM", cursorReference),
-                gb.Seq("FETCH", fetchDirection, "FROM", cursorReference, "INTO", fetchTargetList),
-                gb.Seq("FETCH", cursorReference),
-                gb.Seq("FETCH", cursorReference, "INTO", fetchTargetList));
-            gb.Rule(fetchDirection).OneOf(
+            fetchStatement.OneOf(
+                Seq("FETCH", "FROM", cursorReference),
+                Seq("FETCH", "FROM", cursorReference, "INTO", fetchTargetList),
+                Seq("FETCH", fetchDirection, "FROM", cursorReference),
+                Seq("FETCH", fetchDirection, "FROM", cursorReference, "INTO", fetchTargetList),
+                Seq("FETCH", cursorReference),
+                Seq("FETCH", cursorReference, "INTO", fetchTargetList));
+            fetchDirection.OneOf(
                 "NEXT",
                 "PRIOR",
                 "FIRST",
                 "LAST",
-                gb.Seq("ABSOLUTE", expression),
-                gb.Seq("RELATIVE", expression));
-            gb.Rule(fetchTargetList).SeparatedBy(",", variableReference);
+                Seq("ABSOLUTE", expression),
+                Seq("RELATIVE", expression));
+            fetchTargetList.Repeat(SeparatedBy(",", variableReference));
 
-            gb.Rule(waitforTimeValue).OneOf(
+            waitforTimeValue.OneOf(
                 stringLiteral,
                 unicodeStringLiteral,
                 variableReference);
-            gb.Rule(waitforStatement).OneOf(
-                gb.Seq("WAITFOR", "DELAY", waitforTimeValue),
-                gb.Seq("WAITFOR", "TIME", waitforTimeValue));
+            waitforStatement.OneOf(
+                Seq("WAITFOR", "DELAY", waitforTimeValue),
+                Seq("WAITFOR", "TIME", waitforTimeValue));
         }
     }
 }

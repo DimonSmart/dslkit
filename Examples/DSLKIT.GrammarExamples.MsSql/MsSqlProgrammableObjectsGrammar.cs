@@ -1,3 +1,4 @@
+using static DSLKIT.Terminals.GrammarPatterns;
 using DSLKIT.SpecialTerms;
 using DSLKIT.Terminals;
 
@@ -12,111 +13,111 @@ namespace DSLKIT.GrammarExamples.MsSql
             object[] createFunctionImplicitPreludeStatementNoLeadingWithAlternatives)
         {
             var gb = context.Gb;
-            var createProcKeyword = gb.NT("CreateProcKeyword");
-            var createProcHead = gb.NT("CreateProcHead");
-            var createProcName = gb.NT("CreateProcName");
-            var createProcSignature = gb.NT("CreateProcSignature");
-            var createProcSignatureParameterListOpt = gb.NT("CreateProcSignatureParameterListOpt");
-            var createProcSignatureWithClauseOpt = gb.NT("CreateProcSignatureWithClauseOpt");
-            var createProcSignatureForReplicationOpt = gb.NT("CreateProcSignatureForReplicationOpt");
-            var createProcParameterList = gb.NT("CreateProcParameterList");
-            var createProcParameter = gb.NT("CreateProcParameter");
-            var createProcParameterOptionList = gb.NT("CreateProcParameterOptionList");
-            var createProcParameterOption = gb.NT("CreateProcParameterOption");
-            var createProcWithClause = gb.NT("CreateProcWithClause");
-            var createProcOptionList = gb.NT("CreateProcOptionList");
-            var createProcOption = gb.NT("CreateProcOption");
-            var createProcExecuteAsClause = gb.NT("CreateProcExecuteAsClause");
-            var createProcForReplicationClause = gb.NT("CreateProcForReplicationClause");
-            var createProcBody = gb.NT("CreateProcBody");
-            var createProcBodyBlock = gb.NT("CreateProcBodyBlock");
-            var createProcNativeWithClause = gb.NT("CreateProcNativeWithClause");
-            var createProcNativeAtomicOptionList = gb.NT("CreateProcNativeAtomicOptionList");
-            var createProcNativeAtomicOption = gb.NT("CreateProcNativeAtomicOption");
-            var setTransactionIsolationLevel = gb.NT("SetTransactionIsolationLevel");
-            var createProcExternalName = gb.NT("CreateProcExternalName");
-            var createProcStatement = gb.NT("CreateProcStatement");
-            var createFunctionHead = gb.NT("CreateFunctionHead");
-            var createFunctionName = gb.NT("CreateFunctionName");
-            var createFunctionSignature = gb.NT("CreateFunctionSignature");
-            var createFunctionSignatureParameterListOpt = gb.NT("CreateFunctionSignatureParameterListOpt");
-            var createFunctionParameterList = gb.NT("CreateFunctionParameterList");
-            var createFunctionParameter = gb.NT("CreateFunctionParameter");
-            var createFunctionParameterOptionList = gb.NT("CreateFunctionParameterOptionList");
-            var createFunctionParameterOption = gb.NT("CreateFunctionParameterOption");
-            var createFunctionScalarReturnsClause = gb.NT("CreateFunctionScalarReturnsClause");
-            var createFunctionInlineTableReturnsClause = gb.NT("CreateFunctionInlineTableReturnsClause");
-            var createFunctionTableVariableReturnsClause = gb.NT("CreateFunctionTableVariableReturnsClause");
-            var createFunctionTableReturnDefinition = gb.NT("CreateFunctionTableReturnDefinition");
-            var createFunctionTableReturnItemList = gb.NT("CreateFunctionTableReturnItemList");
-            var createFunctionTableReturnItem = gb.NT("CreateFunctionTableReturnItem");
-            var createFunctionWithClause = gb.NT("CreateFunctionWithClause");
-            var createFunctionOptionList = gb.NT("CreateFunctionOptionList");
-            var createFunctionOption = gb.NT("CreateFunctionOption");
-            var createFunctionPreludeStatement = gb.NT("CreateFunctionPreludeStatement");
-            var createFunctionPreludeStatementNoLeadingWith = gb.NT("CreateFunctionPreludeStatementNoLeadingWith");
-            var createFunctionImplicitPreludeStatementNoLeadingWith = gb.NT("CreateFunctionImplicitPreludeStatementNoLeadingWith");
-            var createFunctionPreludeStatementList = gb.NT("CreateFunctionPreludeStatementList");
-            var createFunctionPreludeBeforeReturnOpt = gb.NT("CreateFunctionPreludeBeforeReturnOpt");
-            var createFunctionBodyTrailingSeparatorsOpt = gb.NT("CreateFunctionBodyTrailingSeparatorsOpt");
-            var createFunctionScalarReturnStatement = gb.NT("CreateFunctionScalarReturnStatement");
-            var createFunctionTableVariableReturnStatement = gb.NT("CreateFunctionTableVariableReturnStatement");
-            var createFunctionScalarBody = gb.NT("CreateFunctionScalarBody");
-            var createFunctionInlineTableBody = gb.NT("CreateFunctionInlineTableBody");
-            var createFunctionTableVariableBody = gb.NT("CreateFunctionTableVariableBody");
-            var createFunctionStatement = gb.NT("CreateFunctionStatement");
-            var createViewHead = gb.NT("CreateViewHead");
-            var createViewColumnList = gb.NT("CreateViewColumnList");
-            var createViewOptionClause = gb.NT("CreateViewOptionClause");
-            var createViewQuery = gb.NT("CreateViewQuery");
-            var createViewBody = gb.NT("CreateViewBody");
-            var createViewCheckOptionOpt = gb.NT("CreateViewCheckOptionOpt");
-            var createViewOptionList = gb.NT("CreateViewOptionList");
-            var createViewOption = gb.NT("CreateViewOption");
-            var createViewStatement = gb.NT("CreateViewStatement");
-            var createTableColumnDefinition = gb.NT("CreateTableColumnDefinition");
-            var createTableComputedColumn = gb.NT("CreateTableComputedColumn");
-            var createTableConstraint = gb.NT("CreateTableConstraint");
-            var createTableTableIndex = gb.NT("CreateTableTableIndex");
-            var leadingWithStatement = gb.NT("LeadingWithStatement");
-            var statementList = gb.NT("StatementList");
-            var statementSeparatorList = gb.NT("StatementSeparatorList");
-            var withClause = gb.NT("WithClause");
-            var expression = gb.NT("Expression");
-            var qualifiedName = gb.NT("QualifiedName");
-            var queryExpression = gb.NT("QueryExpression");
-            var strictIdentifierTerm = gb.NT("StrictIdentifierTerm");
-            var typeSpec = gb.NT("TypeSpec");
-            var unicodeStringLiteral = gb.NT("UnicodeStringLiteral");
-            var variableReference = gb.NT("VariableReference");
+            var createProcKeyword = gb.Rule("CreateProcKeyword");
+            var createProcHead = gb.Rule("CreateProcHead");
+            var createProcName = gb.Rule("CreateProcName");
+            var createProcSignature = gb.Rule("CreateProcSignature");
+            var createProcSignatureParameterListOpt = gb.Rule("CreateProcSignatureParameterListOpt");
+            var createProcSignatureWithClauseOpt = gb.Rule("CreateProcSignatureWithClauseOpt");
+            var createProcSignatureForReplicationOpt = gb.Rule("CreateProcSignatureForReplicationOpt");
+            var createProcParameterList = gb.Rule("CreateProcParameterList");
+            var createProcParameter = gb.Rule("CreateProcParameter");
+            var createProcParameterOptionList = gb.Rule("CreateProcParameterOptionList");
+            var createProcParameterOption = gb.Rule("CreateProcParameterOption");
+            var createProcWithClause = gb.Rule("CreateProcWithClause");
+            var createProcOptionList = gb.Rule("CreateProcOptionList");
+            var createProcOption = gb.Rule("CreateProcOption");
+            var createProcExecuteAsClause = gb.Rule("CreateProcExecuteAsClause");
+            var createProcForReplicationClause = gb.Rule("CreateProcForReplicationClause");
+            var createProcBody = gb.Rule("CreateProcBody");
+            var createProcBodyBlock = gb.Rule("CreateProcBodyBlock");
+            var createProcNativeWithClause = gb.Rule("CreateProcNativeWithClause");
+            var createProcNativeAtomicOptionList = gb.Rule("CreateProcNativeAtomicOptionList");
+            var createProcNativeAtomicOption = gb.Rule("CreateProcNativeAtomicOption");
+            var setTransactionIsolationLevel = gb.Rule("SetTransactionIsolationLevel");
+            var createProcExternalName = gb.Rule("CreateProcExternalName");
+            var createProcStatement = gb.Rule("CreateProcStatement");
+            var createFunctionHead = gb.Rule("CreateFunctionHead");
+            var createFunctionName = gb.Rule("CreateFunctionName");
+            var createFunctionSignature = gb.Rule("CreateFunctionSignature");
+            var createFunctionSignatureParameterListOpt = gb.Rule("CreateFunctionSignatureParameterListOpt");
+            var createFunctionParameterList = gb.Rule("CreateFunctionParameterList");
+            var createFunctionParameter = gb.Rule("CreateFunctionParameter");
+            var createFunctionParameterOptionList = gb.Rule("CreateFunctionParameterOptionList");
+            var createFunctionParameterOption = gb.Rule("CreateFunctionParameterOption");
+            var createFunctionScalarReturnsClause = gb.Rule("CreateFunctionScalarReturnsClause");
+            var createFunctionInlineTableReturnsClause = gb.Rule("CreateFunctionInlineTableReturnsClause");
+            var createFunctionTableVariableReturnsClause = gb.Rule("CreateFunctionTableVariableReturnsClause");
+            var createFunctionTableReturnDefinition = gb.Rule("CreateFunctionTableReturnDefinition");
+            var createFunctionTableReturnItemList = gb.Rule("CreateFunctionTableReturnItemList");
+            var createFunctionTableReturnItem = gb.Rule("CreateFunctionTableReturnItem");
+            var createFunctionWithClause = gb.Rule("CreateFunctionWithClause");
+            var createFunctionOptionList = gb.Rule("CreateFunctionOptionList");
+            var createFunctionOption = gb.Rule("CreateFunctionOption");
+            var createFunctionPreludeStatement = gb.Rule("CreateFunctionPreludeStatement");
+            var createFunctionPreludeStatementNoLeadingWith = gb.Rule("CreateFunctionPreludeStatementNoLeadingWith");
+            var createFunctionImplicitPreludeStatementNoLeadingWith = gb.Rule("CreateFunctionImplicitPreludeStatementNoLeadingWith");
+            var createFunctionPreludeStatementList = gb.Rule("CreateFunctionPreludeStatementList");
+            var createFunctionPreludeBeforeReturnOpt = gb.Rule("CreateFunctionPreludeBeforeReturnOpt");
+            var createFunctionBodyTrailingSeparatorsOpt = gb.Rule("CreateFunctionBodyTrailingSeparatorsOpt");
+            var createFunctionScalarReturnStatement = gb.Rule("CreateFunctionScalarReturnStatement");
+            var createFunctionTableVariableReturnStatement = gb.Rule("CreateFunctionTableVariableReturnStatement");
+            var createFunctionScalarBody = gb.Rule("CreateFunctionScalarBody");
+            var createFunctionInlineTableBody = gb.Rule("CreateFunctionInlineTableBody");
+            var createFunctionTableVariableBody = gb.Rule("CreateFunctionTableVariableBody");
+            var createFunctionStatement = gb.Rule("CreateFunctionStatement");
+            var createViewHead = gb.Rule("CreateViewHead");
+            var createViewColumnList = gb.Rule("CreateViewColumnList");
+            var createViewOptionClause = gb.Rule("CreateViewOptionClause");
+            var createViewQuery = gb.Rule("CreateViewQuery");
+            var createViewBody = gb.Rule("CreateViewBody");
+            var createViewCheckOptionOpt = gb.Rule("CreateViewCheckOptionOpt");
+            var createViewOptionList = gb.Rule("CreateViewOptionList");
+            var createViewOption = gb.Rule("CreateViewOption");
+            var createViewStatement = gb.Rule("CreateViewStatement");
+            var createTableColumnDefinition = gb.Rule("CreateTableColumnDefinition");
+            var createTableComputedColumn = gb.Rule("CreateTableComputedColumn");
+            var createTableConstraint = gb.Rule("CreateTableConstraint");
+            var createTableTableIndex = gb.Rule("CreateTableTableIndex");
+            var leadingWithStatement = gb.Rule("LeadingWithStatement");
+            var statementList = gb.Rule("StatementList");
+            var statementSeparatorList = gb.Rule("StatementSeparatorList");
+            var withClause = gb.Rule("WithClause");
+            var expression = gb.Rule("Expression");
+            var qualifiedName = gb.Rule("QualifiedName");
+            var queryExpression = gb.Rule("QueryExpression");
+            var strictIdentifierTerm = gb.Rule("StrictIdentifierTerm");
+            var typeSpec = gb.Rule("TypeSpec");
+            var unicodeStringLiteral = gb.Rule("UnicodeStringLiteral");
+            var variableReference = gb.Rule("VariableReference");
             var number = context.NumberTerminal;
             var stringLiteral = context.StringLiteralTerminal;
-            var procExecuteAsIdentifierTerm = gb.NT("ProcExecuteAsIdentifierTerm");
-            var nativeAtomicOnOffValue = gb.NT("NativeAtomicOnOffValue");
-            var viewColumnIdentifierList = gb.NT("ViewColumnIdentifierList");
-            var viewColumnDefinition = gb.NT("ViewColumnDefinition");
-            var viewColumnDefinitionList = gb.NT("ViewColumnDefinitionList");
-            var viewColumnComment = gb.NT("ViewColumnComment");
-            var viewColumnCommentOpt = gb.NT("ViewColumnCommentOpt");
+            var procExecuteAsIdentifierTerm = gb.Rule("ProcExecuteAsIdentifierTerm");
+            var nativeAtomicOnOffValue = gb.Rule("NativeAtomicOnOffValue");
+            var viewColumnIdentifierList = gb.Rule("ViewColumnIdentifierList");
+            var viewColumnDefinition = gb.Rule("ViewColumnDefinition");
+            var viewColumnDefinitionList = gb.Rule("ViewColumnDefinitionList");
+            var viewColumnComment = gb.Rule("ViewColumnComment");
+            var viewColumnCommentOpt = gb.Rule("ViewColumnCommentOpt");
 
-            gb.Rule(createProcKeyword).Keywords("PROC", "PROCEDURE");
+            createProcKeyword.OneOf("PROC", "PROCEDURE");
 
-            gb.Prod(createProcHead).Is("CREATE", gb.Optional("OR", "ALTER"), createProcKeyword);
-            gb.Prod(createProcHead).Is("ALTER", createProcKeyword);
+            createProcHead.CanBe("CREATE", Optional("OR", "ALTER"), createProcKeyword);
+            createProcHead.CanBe("ALTER", createProcKeyword);
 
-            gb.Prod(createProcName).Is(qualifiedName, gb.Optional(";", number));
+            createProcName.CanBe(qualifiedName, Optional(";", number));
 
-            gb.Opt(createProcSignatureParameterListOpt, createProcParameterList);
-            gb.Opt(createProcSignatureWithClauseOpt, createProcWithClause);
-            gb.Opt(createProcSignatureForReplicationOpt, createProcForReplicationClause);
-            gb.Rule(createProcSignature).OneOf(
-                gb.Seq(createProcName, createProcSignatureParameterListOpt, createProcSignatureWithClauseOpt, createProcSignatureForReplicationOpt));
+            createProcSignatureParameterListOpt.CanBe(Optional(createProcParameterList));
+            createProcSignatureWithClauseOpt.CanBe(Optional(createProcWithClause));
+            createProcSignatureForReplicationOpt.CanBe(Optional(createProcForReplicationClause));
+            createProcSignature.OneOf(
+                Seq(createProcName, createProcSignatureParameterListOpt, createProcSignatureWithClauseOpt, createProcSignatureForReplicationOpt));
 
-            gb.Rule(createProcParameterList).SeparatedBy(",", createProcParameter);
-            gb.Prod(createProcParameter).Is(variableReference, typeSpec, gb.Optional(createProcParameterOptionList));
-            gb.Prod(createProcParameter).Is(variableReference, "AS", typeSpec, gb.Optional(createProcParameterOptionList));
-            gb.Rule(createProcParameterOptionList).Plus(createProcParameterOption);
-            gb.Rule(createProcParameterOption)
+            createProcParameterList.Repeat(SeparatedBy(",", createProcParameter));
+            createProcParameter.CanBe(variableReference, typeSpec, Optional(createProcParameterOptionList));
+            createProcParameter.CanBe(variableReference, "AS", typeSpec, Optional(createProcParameterOptionList));
+            createProcParameterOptionList.Repeat(OneOrMore(createProcParameterOption));
+            createProcParameterOption
                 .CanBe("VARYING")
                 .Or("NULL")
                 .Or("NOT", "NULL")
@@ -125,14 +126,14 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("OUTPUT")
                 .Or("READONLY");
 
-            gb.Prod(createProcWithClause).Is("WITH", createProcOptionList);
-            gb.Rule(createProcOptionList).SeparatedBy(",", createProcOption);
-            gb.Rule(createProcOption)
+            createProcWithClause.CanBe("WITH", createProcOptionList);
+            createProcOptionList.Repeat(SeparatedBy(",", createProcOption));
+            createProcOption
                 .CanBe(createProcExecuteAsClause)
-                .OrKeywords("ENCRYPTION", "RECOMPILE", "NATIVE_COMPILATION", "SCHEMABINDING");
+                .OneOf("ENCRYPTION", "RECOMPILE", "NATIVE_COMPILATION", "SCHEMABINDING");
 
-            gb.Rule(procExecuteAsIdentifierTerm).OneOf(strictIdentifierTerm);
-            gb.Rule(createProcExecuteAsClause)
+            procExecuteAsIdentifierTerm.OneOf(strictIdentifierTerm);
+            createProcExecuteAsClause
                 .CanBe("EXECUTE", "AS", "CALLER")
                 .Or("EXECUTE", "AS", "SELF")
                 .Or("EXECUTE", "AS", "OWNER")
@@ -140,101 +141,101 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or("EXECUTE", "AS", unicodeStringLiteral)
                 .Or("EXECUTE", "AS", procExecuteAsIdentifierTerm);
 
-            gb.Prod(createProcForReplicationClause).Is("FOR", "REPLICATION");
+            createProcForReplicationClause.CanBe("FOR", "REPLICATION");
 
-            gb.Prod(createProcBody).Is("AS", createProcBodyBlock);
-            gb.Prod(createProcBody).Is("AS", "EXTERNAL", "NAME", createProcExternalName);
-            gb.Prod(createProcBody).Is(
+            createProcBody.CanBe("AS", createProcBodyBlock);
+            createProcBody.CanBe("AS", "EXTERNAL", "NAME", createProcExternalName);
+            createProcBody.CanBe(
                 createProcNativeWithClause, "AS", "BEGIN", "ATOMIC", "WITH", "(", createProcNativeAtomicOptionList, ")",
-                statementList, gb.Optional(statementSeparatorList), "END");
+                statementList, Optional(statementSeparatorList), "END");
 
-            gb.Prod(createProcNativeWithClause).Is("WITH", "NATIVE_COMPILATION", ",", "SCHEMABINDING", gb.Optional(",", createProcExecuteAsClause));
+            createProcNativeWithClause.CanBe("WITH", "NATIVE_COMPILATION", ",", "SCHEMABINDING", Optional(",", createProcExecuteAsClause));
 
-            gb.Rule(createProcNativeAtomicOptionList).SeparatedBy(",", createProcNativeAtomicOption);
-            gb.Rule(nativeAtomicOnOffValue).Keywords("ON", "OFF");
-            gb.Prod(createProcNativeAtomicOption).Is("LANGUAGE", "=", expression);
-            gb.Prod(createProcNativeAtomicOption).Is("DELAYED_DURABILITY", "=", nativeAtomicOnOffValue);
-            gb.Prod(createProcNativeAtomicOption).Is("TRANSACTION", "ISOLATION", "LEVEL", "=", setTransactionIsolationLevel);
+            createProcNativeAtomicOptionList.Repeat(SeparatedBy(",", createProcNativeAtomicOption));
+            nativeAtomicOnOffValue.OneOf("ON", "OFF");
+            createProcNativeAtomicOption.CanBe("LANGUAGE", "=", expression);
+            createProcNativeAtomicOption.CanBe("DELAYED_DURABILITY", "=", nativeAtomicOnOffValue);
+            createProcNativeAtomicOption.CanBe("TRANSACTION", "ISOLATION", "LEVEL", "=", setTransactionIsolationLevel);
 
-            gb.Prod(createProcExternalName).Is(qualifiedName);
+            createProcExternalName.CanBe(qualifiedName);
 
-            gb.Prod(createProcBodyBlock).Is(statementList, gb.Optional(statementSeparatorList));
-            gb.Prod(createProcBodyBlock).Is(statementSeparatorList, statementList, gb.Optional(statementSeparatorList));
-            gb.Prod(createProcBodyBlock).Is("BEGIN", statementList, gb.Optional(statementSeparatorList), "END");
-            gb.Prod(createProcBodyBlock).Is(
+            createProcBodyBlock.CanBe(statementList, Optional(statementSeparatorList));
+            createProcBodyBlock.CanBe(statementSeparatorList, statementList, Optional(statementSeparatorList));
+            createProcBodyBlock.CanBe("BEGIN", statementList, Optional(statementSeparatorList), "END");
+            createProcBodyBlock.CanBe(
                 "BEGIN", "ATOMIC", "WITH", "(", createProcNativeAtomicOptionList, ")", statementList,
-                gb.Optional(statementSeparatorList), "END");
+                Optional(statementSeparatorList), "END");
 
-            gb.Prod(createProcStatement).Is(createProcHead, createProcSignature, createProcBody);
+            createProcStatement.CanBe(createProcHead, createProcSignature, createProcBody);
 
-            gb.Prod(createFunctionHead).Is("CREATE", gb.Optional("OR", "ALTER"), "FUNCTION");
-            gb.Prod(createFunctionHead).Is("ALTER", "FUNCTION");
-            gb.Prod(createFunctionName).Is(qualifiedName);
+            createFunctionHead.CanBe("CREATE", Optional("OR", "ALTER"), "FUNCTION");
+            createFunctionHead.CanBe("ALTER", "FUNCTION");
+            createFunctionName.CanBe(qualifiedName);
 
-            gb.Opt(createFunctionSignatureParameterListOpt, createFunctionParameterList);
-            gb.Prod(createFunctionSignature).Is(
+            createFunctionSignatureParameterListOpt.CanBe(Optional(createFunctionParameterList));
+            createFunctionSignature.CanBe(
                 createFunctionName,
                 "(",
                 createFunctionSignatureParameterListOpt,
                 ")");
 
-            gb.Rule(createFunctionParameterList).SeparatedBy(",", createFunctionParameter);
-            gb.Prod(createFunctionParameter).Is(variableReference, gb.Optional("AS"), typeSpec);
-            gb.Prod(createFunctionParameter).Is(variableReference, gb.Optional("AS"), typeSpec, createFunctionParameterOptionList);
-            gb.Rule(createFunctionParameterOptionList).Plus(createFunctionParameterOption);
-            gb.Rule(createFunctionParameterOption)
+            createFunctionParameterList.Repeat(SeparatedBy(",", createFunctionParameter));
+            createFunctionParameter.CanBe(variableReference, Optional("AS"), typeSpec);
+            createFunctionParameter.CanBe(variableReference, Optional("AS"), typeSpec, createFunctionParameterOptionList);
+            createFunctionParameterOptionList.Repeat(OneOrMore(createFunctionParameterOption));
+            createFunctionParameterOption
                 .CanBe("NULL")
                 .Or("NOT", "NULL")
                 .Or("=", expression)
                 .Or("READONLY");
 
-            gb.Prod(createFunctionScalarReturnsClause).Is("RETURNS", typeSpec);
-            gb.Prod(createFunctionInlineTableReturnsClause).Is("RETURNS", "TABLE");
-            gb.Prod(createFunctionTableVariableReturnsClause).Is("RETURNS", createFunctionTableReturnDefinition);
-            gb.Prod(createFunctionTableReturnDefinition).Is(variableReference, "TABLE", "(", createFunctionTableReturnItemList, ")");
-            gb.Rule(createFunctionTableReturnItemList).SeparatedBy(",", createFunctionTableReturnItem);
-            gb.Prod(createFunctionTableReturnItem).Is(createTableColumnDefinition);
-            gb.Prod(createFunctionTableReturnItem).Is(createTableComputedColumn);
-            gb.Prod(createFunctionTableReturnItem).Is(createTableConstraint);
-            gb.Prod(createFunctionTableReturnItem).Is(createTableTableIndex);
+            createFunctionScalarReturnsClause.CanBe("RETURNS", typeSpec);
+            createFunctionInlineTableReturnsClause.CanBe("RETURNS", "TABLE");
+            createFunctionTableVariableReturnsClause.CanBe("RETURNS", createFunctionTableReturnDefinition);
+            createFunctionTableReturnDefinition.CanBe(variableReference, "TABLE", "(", createFunctionTableReturnItemList, ")");
+            createFunctionTableReturnItemList.Repeat(SeparatedBy(",", createFunctionTableReturnItem));
+            createFunctionTableReturnItem.CanBe(createTableColumnDefinition);
+            createFunctionTableReturnItem.CanBe(createTableComputedColumn);
+            createFunctionTableReturnItem.CanBe(createTableConstraint);
+            createFunctionTableReturnItem.CanBe(createTableTableIndex);
 
-            gb.Prod(createFunctionWithClause).Is("WITH", createFunctionOptionList);
-            gb.Rule(createFunctionOptionList).SeparatedBy(",", createFunctionOption);
-            gb.Rule(createFunctionOption)
+            createFunctionWithClause.CanBe("WITH", createFunctionOptionList);
+            createFunctionOptionList.Repeat(SeparatedBy(",", createFunctionOption));
+            createFunctionOption
                 .CanBe(createProcExecuteAsClause)
-                .OrKeywords("ENCRYPTION", "SCHEMABINDING")
+                .OneOf("ENCRYPTION", "SCHEMABINDING")
                 .Or("RETURNS", "NULL", "ON", "NULL", "INPUT")
                 .Or("CALLED", "ON", "NULL", "INPUT")
                 .Or("INLINE", "=", "ON")
                 .Or("INLINE", "=", "OFF");
 
-            gb.Rule(createFunctionPreludeStatement).OneOf(
+            createFunctionPreludeStatement.OneOf(
                 createFunctionPreludeStatementNoLeadingWith,
                 leadingWithStatement);
-            gb.Rule(createFunctionPreludeStatementNoLeadingWith).OneOf(createFunctionPreludeStatementNoLeadingWithAlternatives);
-            gb.Rule(createFunctionImplicitPreludeStatementNoLeadingWith).OneOf(createFunctionImplicitPreludeStatementNoLeadingWithAlternatives);
-            gb.Rule(createFunctionPreludeStatementList).OneOf(
+            createFunctionPreludeStatementNoLeadingWith.OneOf(createFunctionPreludeStatementNoLeadingWithAlternatives);
+            createFunctionImplicitPreludeStatementNoLeadingWith.OneOf(createFunctionImplicitPreludeStatementNoLeadingWithAlternatives);
+            createFunctionPreludeStatementList.OneOf(
                 createFunctionPreludeStatement,
-                gb.Seq(createFunctionPreludeStatementList, statementSeparatorList, createFunctionPreludeStatement),
-                gb.Seq(createFunctionPreludeStatementList, createFunctionImplicitPreludeStatementNoLeadingWith));
-            gb.Rule(createFunctionPreludeBeforeReturnOpt).OneOf(
+                Seq(createFunctionPreludeStatementList, statementSeparatorList, createFunctionPreludeStatement),
+                Seq(createFunctionPreludeStatementList, createFunctionImplicitPreludeStatementNoLeadingWith));
+            createFunctionPreludeBeforeReturnOpt.OneOf(
                 EmptyTerm.Empty,
                 createFunctionPreludeStatementList,
-                gb.Seq(createFunctionPreludeStatementList, statementSeparatorList));
-            gb.Opt(createFunctionBodyTrailingSeparatorsOpt, statementSeparatorList);
-            gb.Prod(createFunctionScalarReturnStatement).Is("RETURN", expression);
-            gb.Prod(createFunctionTableVariableReturnStatement).Is("RETURN");
+                Seq(createFunctionPreludeStatementList, statementSeparatorList));
+            createFunctionBodyTrailingSeparatorsOpt.CanBe(Optional(statementSeparatorList));
+            createFunctionScalarReturnStatement.CanBe("RETURN", expression);
+            createFunctionTableVariableReturnStatement.CanBe("RETURN");
 
-            gb.Prod(createFunctionScalarBody).Is(
+            createFunctionScalarBody.CanBe(
                 "AS",
                 "BEGIN",
                 createFunctionPreludeBeforeReturnOpt,
                 createFunctionScalarReturnStatement,
                 createFunctionBodyTrailingSeparatorsOpt,
                 "END");
-            gb.Prod(createFunctionInlineTableBody).Is("AS", "RETURN", queryExpression);
-            gb.Prod(createFunctionInlineTableBody).Is("AS", "RETURN", "(", withClause, queryExpression, ")");
-            gb.Prod(createFunctionTableVariableBody).Is(
+            createFunctionInlineTableBody.CanBe("AS", "RETURN", queryExpression);
+            createFunctionInlineTableBody.CanBe("AS", "RETURN", "(", withClause, queryExpression, ")");
+            createFunctionTableVariableBody.CanBe(
                 "AS",
                 "BEGIN",
                 createFunctionPreludeBeforeReturnOpt,
@@ -242,34 +243,34 @@ namespace DSLKIT.GrammarExamples.MsSql
                 createFunctionBodyTrailingSeparatorsOpt,
                 "END");
 
-            gb.Prod(createFunctionStatement).Is(
+            createFunctionStatement.CanBe(
                 createFunctionHead,
                 createFunctionSignature,
                 createFunctionScalarReturnsClause,
                 createFunctionScalarBody);
-            gb.Prod(createFunctionStatement).Is(
+            createFunctionStatement.CanBe(
                 createFunctionHead,
                 createFunctionSignature,
                 createFunctionScalarReturnsClause,
                 createFunctionWithClause,
                 createFunctionScalarBody);
-            gb.Prod(createFunctionStatement).Is(
+            createFunctionStatement.CanBe(
                 createFunctionHead,
                 createFunctionSignature,
                 createFunctionInlineTableReturnsClause,
                 createFunctionInlineTableBody);
-            gb.Prod(createFunctionStatement).Is(
+            createFunctionStatement.CanBe(
                 createFunctionHead,
                 createFunctionSignature,
                 createFunctionInlineTableReturnsClause,
                 createFunctionWithClause,
                 createFunctionInlineTableBody);
-            gb.Prod(createFunctionStatement).Is(
+            createFunctionStatement.CanBe(
                 createFunctionHead,
                 createFunctionSignature,
                 createFunctionTableVariableReturnsClause,
                 createFunctionTableVariableBody);
-            gb.Prod(createFunctionStatement).Is(
+            createFunctionStatement.CanBe(
                 createFunctionHead,
                 createFunctionSignature,
                 createFunctionTableVariableReturnsClause,
@@ -278,34 +279,34 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
             {
-                gb.Prod(viewColumnComment).Is("COMMENT", gb.Choice(stringLiteral, unicodeStringLiteral));
-                gb.Opt(viewColumnCommentOpt, viewColumnComment);
-                gb.Prod(viewColumnDefinition).Is(strictIdentifierTerm, viewColumnCommentOpt);
-                gb.Rule(viewColumnDefinitionList).SeparatedBy(",", viewColumnDefinition);
-                gb.Prod(createViewColumnList).Is("(", viewColumnDefinitionList, ")");
+                viewColumnComment.CanBe("COMMENT", Choice(stringLiteral, unicodeStringLiteral));
+                viewColumnCommentOpt.CanBe(Optional(viewColumnComment));
+                viewColumnDefinition.CanBe(strictIdentifierTerm, viewColumnCommentOpt);
+                viewColumnDefinitionList.Repeat(SeparatedBy(",", viewColumnDefinition));
+                createViewColumnList.CanBe("(", viewColumnDefinitionList, ")");
             }
             else
             {
-                gb.Rule(viewColumnIdentifierList).SeparatedBy(",", strictIdentifierTerm);
-                gb.Prod(createViewColumnList).Is("(", viewColumnIdentifierList, ")");
+                viewColumnIdentifierList.Repeat(SeparatedBy(",", strictIdentifierTerm));
+                createViewColumnList.CanBe("(", viewColumnIdentifierList, ")");
             }
 
-            gb.Prod(createViewOptionClause).Is("WITH", createViewOptionList);
+            createViewOptionClause.CanBe("WITH", createViewOptionList);
             if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
             {
-                gb.Prod(createViewOptionClause).Is(createViewOption);
+                createViewOptionClause.CanBe(createViewOption);
             }
 
-            gb.Prod(createViewQuery).Is(gb.Optional(withClause), queryExpression);
-            gb.Prod(createViewBody).Is("AS", createViewQuery, createViewCheckOptionOpt);
-            gb.Opt(createViewCheckOptionOpt, withCheckOptionStart, "CHECK", "OPTION");
-            gb.Prod(createViewStatement).Is(createViewHead, qualifiedName, gb.Optional(createViewColumnList), createViewBody);
-            gb.Prod(createViewStatement).Is(createViewHead, qualifiedName, gb.Optional(createViewColumnList), createViewOptionClause, createViewBody);
-            gb.Rule(createViewOptionList).SeparatedBy(",", createViewOption);
-            gb.Rule(createViewOption).Keywords("ENCRYPTION", "SCHEMABINDING", "VIEW_METADATA");
+            createViewQuery.CanBe(Optional(withClause), queryExpression);
+            createViewBody.CanBe("AS", createViewQuery, createViewCheckOptionOpt);
+            createViewCheckOptionOpt.CanBe(Optional(withCheckOptionStart, "CHECK", "OPTION"));
+            createViewStatement.CanBe(createViewHead, qualifiedName, Optional(createViewColumnList), createViewBody);
+            createViewStatement.CanBe(createViewHead, qualifiedName, Optional(createViewColumnList), createViewOptionClause, createViewBody);
+            createViewOptionList.Repeat(SeparatedBy(",", createViewOption));
+            createViewOption.OneOf("ENCRYPTION", "SCHEMABINDING", "VIEW_METADATA");
             if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
             {
-                gb.Prod(createViewOption).Is("COMMENT", "=", gb.Choice(stringLiteral, unicodeStringLiteral));
+                createViewOption.CanBe("COMMENT", "=", Choice(stringLiteral, unicodeStringLiteral));
             }
         }
     }
