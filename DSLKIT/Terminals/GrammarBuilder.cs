@@ -52,6 +52,7 @@ namespace DSLKIT.Terminals
         private int _precedenceLevel;
         private bool _keywordWholeWord;
         private bool _keywordIgnoreCase;
+        private bool _strictConflicts;
 
         internal INonTerminal GetOrAddNonTerminal(string nonTerminalName)
         {
@@ -173,6 +174,13 @@ namespace DSLKIT.Terminals
             return this;
         }
 
+        /// <summary>Rejects unresolved shift/reduce and reduce/reduce conflicts when compiling the grammar.</summary>
+        public GrammarBuilder WithStrictConflicts(bool enabled = true)
+        {
+            _strictConflicts = enabled;
+            return this;
+        }
+
         public Grammar BuildGrammar(INonTerminal root)
         {
             ArgumentNullException.ThrowIfNull(root);
@@ -209,6 +217,7 @@ namespace DSLKIT.Terminals
 
             var actionAndGotoTable = new ActionAndGotoTableBuilder(
                     start,
+                    _eof,
                     exProductions,
                     follows,
                     ruleSets,
@@ -218,6 +227,13 @@ namespace DSLKIT.Terminals
                     OnReductionStep0,
                     OnReductionStep1)
                 .Build();
+
+            if (_strictConflicts)
+            {
+                var unresolved = actionAndGotoTable.Conflicts.Where(conflict => conflict.Resolution == null).ToList();
+                if (unresolved.Count != 0)
+                    throw new GrammarConflictException(unresolved);
+            }
 
             var astBindings = new AstBindings(_productionAstBindings, _nonTerminalAstBindings);
 

@@ -145,6 +145,61 @@ public class GrammarCorrectnessTests
         Assert.Single(second.BuildGrammar(root).Productions);
     }
 
+    [Fact]
+    public void StrictModeRejectsUnresolvedShiftReduceConflicts()
+    {
+        var gb = new GrammarBuilder().WithStrictConflicts();
+        var expr = gb.Rule("Expr");
+        expr.CanBe(expr, "+", expr).Or("x");
+
+        var exception = Assert.Throws<GrammarConflictException>(() => gb.BuildGrammar(expr));
+        Assert.Contains(exception.Conflicts, conflict =>
+            conflict.Kind == ParserConflictKind.ShiftReduce && conflict.TerminalName == "+");
+        Assert.All(exception.Conflicts, conflict => Assert.Null(conflict.Resolution));
+
+        gb.Precedence(Assoc.Left, "+");
+        var grammar = gb.BuildGrammar(expr);
+        Assert.True(Parses(grammar, "x+x+x"));
+        Assert.All(grammar.ActionAndGotoTable.Conflicts, conflict => Assert.NotNull(conflict.Resolution));
+    }
+
+    [Fact]
+    public void StrictModeRejectsReduceReduceConflicts()
+    {
+        var gb = new GrammarBuilder().WithStrictConflicts();
+        var root = gb.Rule("Root");
+        var a = gb.Rule("A");
+        var b = gb.Rule("B");
+        root.OneOf(a, b);
+        a.CanBe("x");
+        b.CanBe("x");
+
+        var exception = Assert.Throws<GrammarConflictException>(() => gb.BuildGrammar(root));
+        Assert.Contains(exception.Conflicts, conflict => conflict.Kind == ParserConflictKind.ReduceReduce);
+    }
+
+    [Fact]
+    public void CustomEofIsUsedForAccept()
+    {
+        var gb = new GrammarBuilder().WithEof(new CustomEof());
+        var root = gb.Rule("Root").CanBe("x");
+        Assert.True(Parses(gb.BuildGrammar(root), "x"));
+    }
+
+    private sealed class CustomEof : IEofTerminal
+    {
+        public string Name => "CustomEof";
+        public TermFlags Flags => TermFlags.None;
+        public TerminalPriority Priority => TerminalPriority.High;
+        public bool CanStartWith(char c) => false;
+
+        public bool TryMatch(ISourceStream source, out DSLKIT.Tokens.IToken token)
+        {
+            token = null;
+            return false;
+        }
+    }
+
     private static bool Parses(Grammar grammar, string source) => Parse(grammar, source).IsSuccess;
 
     private static ParseResult Parse(Grammar grammar, string source)

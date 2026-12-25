@@ -79,6 +79,11 @@ gb.Rule(OrderItem).CanBe(Expression, Optional(Choice("ASC", "DESC")));
 gb.Rule(OrderItemList).Repeat(SeparatedBy(",", OrderItem));
 ```
 
+For unambiguous grammars, enable `gb.WithStrictConflicts()` to fail compilation
+on any unresolved shift/reduce or reduce/reduce conflict. Explicit precedence
+and local conflict resolutions still work. The SQL demonstration intentionally
+reports its remaining conflicts rather than treating all of them as fatal.
+
 ## Build And Test
 
 ```powershell

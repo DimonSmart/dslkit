@@ -10,15 +10,9 @@ using DSLKIT.SpecialTerms;
 namespace DSLKIT.Parser
 {
     /// <summary>
-    ///     Conventions: a, b, and c represent a terminal or non-terminal.
-    ///     a* represents zero or more terminals or non-terminals (possibly both).
-    ///     a+ represents one or more...
-    ///     D is a non-terminal.
-    ///     1. Place an End of Input token($) into the Root rule's follow set.
-    ///     2. Suppose we have a rule R → a* Db. Everything in First(b)(except ε) is added to Follow(D).
-    ///     2.1 If First(b) contains ε then everything in Follow(R) is put in Follow(D).
-    ///     3. Finally, if we have a rule R → a* D, then everything in Follow(R) is placed in Follow(D).
-    ///     4. The Follow set of a terminal is an empty set.
+    /// Computes FOLLOW sets of extended non-terminals. For A → α B β, add FIRST(β)
+    /// without epsilon to FOLLOW(B); if β is nullable, also add FOLLOW(A).
+    /// The augmented root starts with EOF and the rules are applied to a fixed point.
     /// </summary>
     public class FollowCalculator
     {

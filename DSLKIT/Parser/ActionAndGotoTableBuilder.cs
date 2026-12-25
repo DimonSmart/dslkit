@@ -15,6 +15,7 @@ namespace DSLKIT.Parser
         private readonly IReadOnlyList<ExProduction> _exProductions;
         private readonly IReadOnlyDictionary<IExNonTerminal, IReadOnlyCollection<ITerm>> _follows;
         private readonly INonTerminal _root;
+        private readonly IEofTerminal _eof;
         private readonly IEnumerable<RuleSet> _ruleSets;
         private readonly TranslationTable _translationTable;
         private readonly IReadOnlyDictionary<string, PrecedenceRule> _precedenceByTerminalName;
@@ -26,6 +27,7 @@ namespace DSLKIT.Parser
         public GrammarBuilder.ReductionStep1? OnReductionStep1 { get; }
 
         internal ActionAndGotoTableBuilder(INonTerminal root,
+            IEofTerminal eof,
             IReadOnlyList<ExProduction> exProductions,
             IReadOnlyDictionary<IExNonTerminal, IReadOnlyCollection<ITerm>> follows,
             IEnumerable<RuleSet> ruleSets,
@@ -37,6 +39,7 @@ namespace DSLKIT.Parser
         )
         {
             _root = root;
+            _eof = eof;
             _exProductions = exProductions;
             _follows = follows;
             _ruleSets = ruleSets;
@@ -138,7 +141,7 @@ namespace DSLKIT.Parser
             {
                 if (ContainStartingRuleWithPointerAtTheEnd(ruleSet))
                 {
-                    actionAndGotoTable.MutableActionTable[new KeyValuePair<ITerm, RuleSet>(EofTerminal.Instance, ruleSet)] =
+                    actionAndGotoTable.MutableActionTable[new KeyValuePair<ITerm, RuleSet>(_eof, ruleSet)] =
                         AcceptAction.Instance;
                 }
             }

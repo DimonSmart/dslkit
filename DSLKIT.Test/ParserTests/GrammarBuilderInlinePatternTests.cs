@@ -122,6 +122,19 @@ namespace DSLKIT.Test.ParserTests
             Parses(grammar, input).Should().Be(expected);
         }
 
+        [Theory]
+        [InlineData("list", true)]
+        [InlineData("list x", true)]
+        [InlineData("list x , x", true)]
+        [InlineData("list , x", false)]
+        [InlineData("list x ,", false)]
+        public void ZeroMinimumSeparatedBy_UsesTheSameListSemantics(string source, bool expected)
+        {
+            var gb = new GrammarBuilder().AddTerminal(new SpaceTerminal());
+            var root = gb.Rule("Root").CanBe("list", SeparatedBy(",", "x", minimumOccurrences: 0));
+            Parses(gb.BuildGrammar(root), source).Should().Be(expected);
+        }
+
         [Fact]
         public void ReusingRepetitionPattern_ShouldReuseSingleGeneratedNonTerminal()
         {
