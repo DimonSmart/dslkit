@@ -34,7 +34,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [CreateTableOptions, CreateTableOnClauseOpt, CreateTableTextImageClauseOpt, CreateTableFileStreamClauseOpt],
                 [CreateTableOnClause, CreateTableTextImageClauseOpt, CreateTableFileStreamClauseOpt],
                 [CreateTableTextImageClause, CreateTableFileStreamClauseOpt], [CreateIndexFileStreamClause]);
-            gb.Rule(CreateTablePeriodClauseOpt).CanBe(Optional(CreateTablePeriodClause));
+
             gb.Rule(CreateTableOptionsOpt).CanBe(Optional(CreateTableOptions));
             gb.Rule(CreateTableOnClauseOpt).CanBe(Optional(CreateTableOnClause));
             gb.Rule(CreateTableTextImageClauseOpt).CanBe(Optional(CreateTableTextImageClause));
@@ -172,7 +172,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [CreateIndexWhereClause, CreateIndexWithClauseOpt, CreateIndexStorageClauseOpt, CreateIndexFileStreamClauseOpt],
                 [CreateIndexWithClause, CreateIndexStorageClauseOpt, CreateIndexFileStreamClauseOpt],
                 [CreateIndexStorageClause, CreateIndexFileStreamClauseOpt], [CreateIndexFileStreamClause]);
-            gb.Rule(CreateIndexIncludeClauseOpt).CanBe(Optional(CreateIndexIncludeClause));
+
             gb.Rule(CreateIndexWhereClauseOpt).CanBe(Optional(CreateIndexWhereClause));
             gb.Rule(CreateIndexWithClauseOpt).CanBe(Optional(CreateIndexWithClause));
             gb.Rule(CreateIndexStorageClauseOpt).CanBe(Optional(CreateIndexStorageClause));

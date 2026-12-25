@@ -8,6 +8,15 @@ namespace DSLKIT.Test.GrammarExamples
 {
     public partial class MsSqlModernGrammarExampleTests
     {
+        [Theory]
+        [InlineData(SqlDialect.SqlServer)]
+        [InlineData(SqlDialect.Snowflake)]
+        public void Grammar_ShouldNotContainDuplicateProductions(SqlDialect dialect)
+        {
+            var grammar = ModernMsSqlGrammarExample.BuildGrammar(dialect);
+            grammar.Productions.Should().OnlyHaveUniqueItems();
+        }
+
         [Fact]
         public void ParseScript_ShouldKeepTriviaInsideSplitMultiKeywordConstructs()
         {

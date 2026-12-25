@@ -151,29 +151,24 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(GroupingSet)
                 .CanBe(Parens(ExpressionList))
                 .Or(Parens());
-            gb.Rule(ContextualIdentifierList).Repeat(SeparatedBy(",", ContextualIdentifierTerm));
+
 
             gb.Rule(StrictIdentifierTerm).CanBe(Choice(identifier, bracketIdentifier, quotedIdentifier, tempIdentifier, sqlcmdVariable));
             gb.Rule(ContextualIdentifierTerm).CanBe(StrictIdentifierTerm);
-            gb.Rule(ContextualIdentifierTerm).OneOf(
-                ["TYPE"], ["OPENQUERY"], ["OPENROWSET"], ["BINARY"], ["XML"], ["JSON"], ["MAX"], ["AUTO"], ["PATH"],
-                ["SIZE"], ["STATISTICS"], ["AT"], ["NEXT"], ["ROWS"], ["OBJECT"], ["SCHEMA"], ["FUNCTION"],
-                ["LOGIN"], ["DEFAULT"], ["PARTITION"], ["COLUMN"], ["CONSTRAINT"], ["HASH"], ["USER"], ["ROLE"],
-                ["MERGE"], ["AFTER"], ["SERVER"], ["INSTEAD"], ["SCOPED"], ["CONFIGURATION"], ["CLEAR"],
-                ["SCHEMABINDING"], ["CURRENT"], ["PARTITIONS"], ["NAME"], ["FILENAME"], ["LOOP"], ["EXTERNAL"],
-                ["LOG"], ["PAGE"], ["N"], ["WAITFOR"], ["BULK"], ["CURSOR"], ["DELAY"], ["TIME"], ["LOGIN"],
-                ["PASSWORD"], ["READ_ONLY"], ["ALL"], ["DATA_SOURCE"], ["SOURCE"], ["TARGET"], ["RESUME"],
-                ["INDEX"], ["MASKED"], ["ENCRYPTED"], ["CLUSTERED"], ["NONCLUSTERED"], ["COLUMNSTORE"], ["INCLUDE"],
-                ["MATCHED"], ["GOTO"], ["USER"], ["TYPE"], ["EXTERNAL"], ["ROWCOUNT"], ["PAGECOUNT"], ["MASTER"],
-                ["EDGE"], ["NODE"], ["PREDICT"], ["MODEL"], ["NATIVE"], ["SCHEMABINDING"], ["DISTRIBUTED"],
-                ["DATA"], ["SECURITY"], ["POLICY"], ["FILTER"], ["PREDICATE"], ["BLOCK"], ["GROUPING"], ["SETS"],
-                ["PIVOT"], ["UNPIVOT"], ["LABEL"], ["LANGUAGE"], ["GENERATED"], ["ALWAYS"], ["HIDDEN"],
-                ["TRANSACTION_ID"], ["SEQUENCE_NUMBER"], ["WINDOWS"], ["PROVIDER"], ["CERTIFICATE"], ["ASYMMETRIC"],
-                ["SID"], ["DEFAULT_DATABASE"], ["DEFAULT_LANGUAGE"], ["CHECK_EXPIRATION"], ["CHECK_POLICY"],
-                ["CREDENTIAL"], ["HASHED"], ["MUST_CHANGE"], ["OBJECT_ID"], ["SINGLE_BLOB"], ["SINGLE_CLOB"],
-                ["SINGLE_NCLOB"], ["CODEPAGE"], ["DATAFILETYPE"], ["FORMATFILE"], ["FORMATFILE_DATA_SOURCE"],
-                ["FIELDTERMINATOR"], ["FIELDQUOTE"], ["ROWTERMINATOR"], ["FIRSTROW"], ["LASTROW"], ["MAXERRORS"],
-                ["ERRORFILE"], ["ERRORFILE_DATA_SOURCE"], ["ROWS_PER_BATCH"], ["SECONDS"], ["MINUTES"], ["GRAPH"]);
+            gb.Rule(ContextualIdentifierTerm).CanBe(KeywordChoice("""
+                TYPE OPENQUERY OPENROWSET BINARY XML JSON MAX AUTO PATH SIZE STATISTICS AT NEXT ROWS OBJECT
+                SCHEMA FUNCTION LOGIN DEFAULT PARTITION COLUMN CONSTRAINT HASH USER ROLE MERGE AFTER SERVER
+                INSTEAD SCOPED CONFIGURATION CLEAR SCHEMABINDING CURRENT PARTITIONS NAME FILENAME LOOP
+                EXTERNAL LOG PAGE N WAITFOR BULK CURSOR DELAY TIME PASSWORD READ_ONLY ALL DATA_SOURCE SOURCE
+                TARGET RESUME INDEX MASKED ENCRYPTED CLUSTERED NONCLUSTERED COLUMNSTORE INCLUDE MATCHED GOTO
+                ROWCOUNT PAGECOUNT MASTER EDGE NODE PREDICT MODEL NATIVE DISTRIBUTED DATA SECURITY POLICY
+                FILTER PREDICATE BLOCK GROUPING SETS PIVOT UNPIVOT LABEL LANGUAGE GENERATED ALWAYS HIDDEN
+                TRANSACTION_ID SEQUENCE_NUMBER WINDOWS PROVIDER CERTIFICATE ASYMMETRIC SID DEFAULT_DATABASE
+                DEFAULT_LANGUAGE CHECK_EXPIRATION CHECK_POLICY CREDENTIAL HASHED MUST_CHANGE OBJECT_ID
+                SINGLE_BLOB SINGLE_CLOB SINGLE_NCLOB CODEPAGE DATAFILETYPE FORMATFILE FORMATFILE_DATA_SOURCE
+                FIELDTERMINATOR FIELDQUOTE ROWTERMINATOR FIRSTROW LASTROW MAXERRORS ERRORFILE
+                ERRORFILE_DATA_SOURCE ROWS_PER_BATCH SECONDS MINUTES GRAPH
+                """));
         }
     }
 }
