@@ -50,8 +50,7 @@ namespace DSLKIT.GrammarExamples
                 .AddTerminal(identifier);
 
             var program = gb.Rule("Program").Ast<ProgramNode>();
-            var statements = gb.Rule("Statements").Ast<StatementListNode>();
-            var nonEmptyStatements = gb.Rule("NonEmptyStatements").Ast<StatementListNode>();
+            var statements = gb.Rule("Statements");
             var statement = gb.Rule("Statement");
             var assignmentStmt = gb.Rule("AssignmentStmt").Ast<AssignmentNode>();
 
@@ -65,8 +64,7 @@ namespace DSLKIT.GrammarExamples
             var idLiteral = gb.Rule("IdLiteral").Ast<IdentifierNode>();
 
             program.CanBe(statements);
-            statements.CanBe(Optional(nonEmptyStatements));
-            nonEmptyStatements.Repeat(SeparatedBy(";", statement));
+            statements.Repeat<DemoAstNode>(SeparatedBy(";", statement, minimumOccurrences: 0));
 
             statement.CanBe(Choice(assignmentStmt, expr));
             assignmentStmt.CanBe(idLiteral, "=", expr);
@@ -154,10 +152,10 @@ namespace DSLKIT.GrammarExamples
 
         private sealed class ProgramNode : DemoAstNode
         {
-            public ProgramNode(AstBuildContext context, IReadOnlyList<IAstNode> children)
-                : base(context, BuildSemanticChildren(children))
+            public ProgramNode(AstBuildContext context)
+                : base(context, context.AstChild<AstListNode<DemoAstNode>>(0).Items)
             {
-                Statements = context.AstChild<StatementListNode>(0).Statements;
+                Statements = context.AstChild<AstListNode<DemoAstNode>>(0).Items;
             }
 
             public IReadOnlyList<DemoAstNode> Statements { get; }
@@ -167,54 +165,6 @@ namespace DSLKIT.GrammarExamples
             public override TResult Accept<TResult>(IAstVisitor<TResult> visitor)
             {
                 return visitor.VisitProgram(this);
-            }
-
-            private static IReadOnlyList<IAstNode> BuildSemanticChildren(IReadOnlyList<IAstNode> children)
-            {
-                if (children.Count == 1 && children[0] is StatementListNode statementListNode)
-                {
-                    return statementListNode.Statements.Cast<IAstNode>().ToList();
-                }
-
-                throw new InvalidOperationException("Unexpected program production shape.");
-            }
-        }
-
-        private sealed class StatementListNode : AstNodeBase
-        {
-            public StatementListNode(AstBuildContext context, IReadOnlyList<IAstNode> children)
-                : base(context, Array.Empty<IAstNode>())
-            {
-                Statements = BuildStatements(children);
-            }
-
-            public IReadOnlyList<DemoAstNode> Statements { get; }
-            public override AstChildrenDisplayMode ChildrenDisplayMode => AstChildrenDisplayMode.Hide;
-
-            private static IReadOnlyList<DemoAstNode> BuildStatements(IReadOnlyList<IAstNode> children)
-            {
-                if (children.Count == 0)
-                    return [];
-
-                if (children.Count == 1)
-                {
-                    if (children[0] is StatementListNode list)
-                        return list.Statements;
-
-                    if (children[0] is DemoAstNode statement)
-                    {
-                        return [statement];
-                    }
-                }
-
-                if (children.Count == 3 &&
-                    children[0] is StatementListNode prefix &&
-                    children[2] is DemoAstNode last)
-                {
-                    return prefix.Statements.Concat(new[] { last }).ToList();
-                }
-
-                throw new InvalidOperationException("Unexpected statement list production shape.");
             }
         }
 

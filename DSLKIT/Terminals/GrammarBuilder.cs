@@ -444,7 +444,7 @@ namespace DSLKIT.Terminals
             return this;
         }
 
-        internal INonTerminal MaterializeRepetition(RepetitionRulePattern pattern)
+        internal INonTerminal MaterializeRepetition(RepetitionRulePattern pattern, Action<Production, RepetitionProductionKind>? bind = null)
         {
             if (_inlineRepetitions.TryGetValue(pattern, out var existing))
             {
@@ -462,36 +462,46 @@ namespace DSLKIT.Terminals
             _inlineRepetitions.Add(pattern, repeated);
             _generatedRepetitionNames.Add(name);
 
-            DefineRepetition(repeated, pattern);
+            DefineRepetition(repeated, pattern, bind);
 
             return repeated;
         }
 
-        internal IReadOnlyList<Production> DefineRepetition(INonTerminal list, RepetitionRulePattern pattern)
+        internal IReadOnlyList<Production> DefineRepetition(INonTerminal list, RepetitionRulePattern pattern, Action<Production, RepetitionProductionKind>? bind = null)
         {
             ArgumentNullException.ThrowIfNull(pattern);
             _repetitions.Add(pattern);
             var alternatives = new List<Production>();
+
+            void Add(object[] terms, RepetitionProductionKind kind)
+            {
+                var defined = Define(list, terms);
+                alternatives.AddRange(defined);
+                if (bind != null)
+                    foreach (var production in defined)
+                        bind(production, kind);
+            }
+
             if (pattern.MinimumOccurrences == 0)
             {
-                alternatives.AddRange(Define(list, [Empty]));
+                Add([Empty], RepetitionProductionKind.Empty);
                 if (pattern.Delimiter != null)
                 {
                     // A nullable list cannot be the prefix of a delimited item.
-                    var nonEmptyList = MaterializeRepetition(new RepetitionRulePattern(1, pattern.Terms, pattern.Delimiter));
-                    alternatives.AddRange(Define(list, [nonEmptyList]));
+                    var nonEmptyList = MaterializeRepetition(new RepetitionRulePattern(1, pattern.Terms, pattern.Delimiter), bind);
+                    Add([nonEmptyList], RepetitionProductionKind.Forward);
                     return alternatives;
                 }
             }
             else
             {
-                alternatives.AddRange(Define(list, pattern.Terms));
+                Add(pattern.Terms, RepetitionProductionKind.Single);
             }
 
             var sequence = new RulePattern(pattern.Terms);
-            alternatives.AddRange(Define(list, pattern.Delimiter == null
+            Add(pattern.Delimiter == null
                 ? [list, sequence]
-                : [list, pattern.Delimiter, sequence]));
+                : [list, pattern.Delimiter, sequence], RepetitionProductionKind.Append);
             return alternatives;
         }
 
