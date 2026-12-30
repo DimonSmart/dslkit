@@ -86,6 +86,16 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [KeywordChoice("LEFT RIGHT COALESCE NULLIF"), Parens(FunctionArgumentList)],
                 ["IIF", Parens(IifArgumentList)], ["UPDATE", Parens(FunctionArgumentList)],
                 ["NEXT", ContextualIdentifierTerm, "FOR", QualifiedName], ["OPENROWSET", Parens(OpenRowsetBulk)]);
+            if (!context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
+            {
+                gb.Rule(NullTreatmentOpt).CanBe(Optional(Choice("IGNORE", "RESPECT"), "NULLS"));
+                gb.Rule(FunctionCall).OneOf(
+                    ["FIRST_VALUE", Parens(Expression), NullTreatmentOpt],
+                    ["LAST_VALUE", Parens(Expression), NullTreatmentOpt],
+                    ["LAG", Parens(Expression, Optional(",", Expression, Optional(",", Expression))), NullTreatmentOpt],
+                    ["LEAD", Parens(Expression, Optional(",", Expression, Optional(",", Expression))), NullTreatmentOpt]);
+                gb.Rule(ContextualIdentifierTerm).CanBe(KeywordChoice("FIRST_VALUE LAST_VALUE LAG LEAD WINDOW"));
+            }
             gb.Rule(OpenRowsetBulk).CanBe("BULK", Expression, ",", OpenRowsetBulkOptionList);
             gb.Rule(OpenRowsetBulkOptionList).Repeat(SeparatedBy(",", OpenRowsetBulkOption));
             gb.Rule(OpenRowsetBulkOption).CanBe(Choice("SINGLE_BLOB", "SINGLE_CLOB", "SINGLE_NCLOB"));
@@ -109,6 +119,12 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(OverFrameExtentOpt).CanBe(Optional(Choice("ROWS", "RANGE"), FrameClause));
             gb.Rule(OverOrderClause).CanBe("ORDER", "BY", OrderItemList, OverFrameExtentOpt);
             gb.Rule(OverSpec).OneOf([], [OverPartitionClause], [OverOrderClause], [OverPartitionClause, OverOrderClause]);
+            if (!context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
+            {
+                gb.Rule(OverClause).CanBe("OVER", StrictIdentifierTerm);
+                gb.Rule(OverSpec).CanBe(StrictIdentifierTerm, Optional(OverPartitionClause),
+                    Choice(OverOrderClause, OverFrameExtentOpt));
+            }
 
             gb.Rule(FrameClause).OneOf([FrameBoundary], ["BETWEEN", FrameBoundary, "AND", FrameBoundary]);
 
