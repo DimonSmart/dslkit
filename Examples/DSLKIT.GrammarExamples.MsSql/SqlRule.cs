@@ -185,7 +185,6 @@ internal enum SqlRule
     CreateTableOption,
     CreateTableOptionList,
     CreateTableOptions,
-    CreateTableOptionsOpt,
     CreateTablePeriodClause,
     CreateTableStatement,
     CreateTableTableConstraintBody,

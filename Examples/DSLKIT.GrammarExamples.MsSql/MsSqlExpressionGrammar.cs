@@ -25,8 +25,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(OrderItemList).Repeat(SeparatedBy(",", OrderItem));
             gb.Rule(OrderItem).CanBe(Expression, Optional(Choice("ASC", "DESC")));
 
-            gb.Rule(OffsetFetchClause).CanBe("OFFSET", Expression, "ROWS",
-                Optional("FETCH", "NEXT", Expression, "ROWS", "ONLY"));
+            gb.Rule(OffsetFetchClause).CanBe("OFFSET", Expression, Choice("ROW", "ROWS"),
+                Optional("FETCH", Choice("FIRST", "NEXT"), Expression, Choice("ROW", "ROWS"), "ONLY"));
 
             gb.Rule(SearchCondition).CanBe(BooleanOrExpression);
 
@@ -43,6 +43,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [AdditiveExpression, Optional("NOT"), "LIKE", AdditiveExpression, Optional("ESCAPE", AdditiveExpression)],
                 [AdditiveExpression, Optional("NOT"), "IN", InPredicateValue],
                 [AdditiveExpression, "IS", Optional("NOT"), "NULL"],
+                [AdditiveExpression, "IS", Optional("NOT"), "DISTINCT", "FROM", AdditiveExpression],
+                [AdditiveExpression, ComparisonOperator, Choice("ANY", "SOME", "ALL"), Parens(QueryExpression)],
                 [AdditiveExpression, Optional("NOT"), "BETWEEN", AdditiveExpression, "AND", AdditiveExpression],
                 ["EXISTS", Parens(QueryExpression)]);
             if (hasGraphExtensions)
@@ -60,7 +62,10 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(UnaryExpression).OneOf([CollateExpression], [Choice("+", "-", "~"), UnaryExpression]);
 
-            gb.Rule(CollateExpression).OneOf([PrimaryExpression], [CollateExpression, "COLLATE", StrictIdentifierTerm]);
+            var atTimeZoneStart = new ContextualKeywordTerminal("AT", "AT_TIME_ZONE_START", "TIME", "ZONE");
+            gb.AddTerminal(atTimeZoneStart);
+            gb.Rule(CollateExpression).OneOf([PrimaryExpression], [CollateExpression, "COLLATE", StrictIdentifierTerm],
+                [CollateExpression, atTimeZoneStart, "TIME", "ZONE", PrimaryExpression]);
 
             gb.Rule(PrimaryExpression).CanBe(Choice(Literal, UnicodeStringLiteral, VariableReference));
             if (hasGraphExtensions)
@@ -132,7 +137,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 TYPE OPENQUERY OPENROWSET BINARY XML JSON MAX AUTO PATH SIZE STATISTICS AT NEXT ROWS OBJECT
                 SCHEMA FUNCTION LOGIN DEFAULT PARTITION COLUMN CONSTRAINT HASH USER ROLE MERGE AFTER SERVER
                 INSTEAD SCOPED CONFIGURATION CLEAR SCHEMABINDING CURRENT PARTITIONS NAME FILENAME LOOP
-                EXTERNAL LOG PAGE N WAITFOR BULK CURSOR DELAY TIME PASSWORD READ_ONLY ALL DATA_SOURCE SOURCE
+                EXTERNAL LOG PAGE N WAITFOR BULK CURSOR DELAY TIME PASSWORD READ_ONLY DATA_SOURCE SOURCE
                 TARGET RESUME INDEX MASKED ENCRYPTED CLUSTERED NONCLUSTERED COLUMNSTORE INCLUDE MATCHED GOTO
                 ROWCOUNT PAGECOUNT MASTER EDGE NODE PREDICT MODEL NATIVE DISTRIBUTED DATA SECURITY POLICY
                 FILTER PREDICATE BLOCK GROUPING SETS PIVOT UNPIVOT LABEL LANGUAGE GENERATED ALWAYS HIDDEN
@@ -140,7 +145,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 DEFAULT_LANGUAGE CHECK_EXPIRATION CHECK_POLICY CREDENTIAL HASHED MUST_CHANGE OBJECT_ID
                 SINGLE_BLOB SINGLE_CLOB SINGLE_NCLOB CODEPAGE DATAFILETYPE FORMATFILE FORMATFILE_DATA_SOURCE
                 FIELDTERMINATOR FIELDQUOTE ROWTERMINATOR FIRSTROW LASTROW MAXERRORS ERRORFILE
-                ERRORFILE_DATA_SOURCE ROWS_PER_BATCH SECONDS MINUTES GRAPH
+                ERRORFILE_DATA_SOURCE ROWS_PER_BATCH SECONDS MINUTES GRAPH CONCAT CHECKSUM SCHEMA_NAME
                 """));
         }
     }

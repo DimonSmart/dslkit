@@ -91,7 +91,7 @@ namespace DSLKIT.Test.GrammarExamples
         {
             var invalidScripts = new (string Script, string Reason)[]
             {
-                ("CREATE PROCEDURE dbo.p(@x int) AS SELECT 1", "CREATE PROCEDURE must not accept outer parentheses around the full parameter list"),
+                ("CREATE PROCEDURE dbo.p(@x int AS SELECT 1", "CREATE PROCEDURE parameter parentheses must be balanced"),
                 ("CREATE PROCEDURE dbo.p AS EXTERNAL Foo A.B.C", "CLR procedures require EXTERNAL NAME"),
                 ("CREATE INDEX IX_T ON dbo.T", "rowstore CREATE INDEX requires a key list"),
                 ("CREATE TABLE dbo.T (ID int, PRIMARY KEY)", "table-level PRIMARY KEY requires a column list"),

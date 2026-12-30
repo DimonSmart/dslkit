@@ -14,14 +14,14 @@ namespace DSLKIT.Test.GrammarExamples
     public partial class MsSqlModernGrammarExampleTests
     {
         [Theory]
-        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL));")]
-        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS ([ALL]));")]
+        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1));")]
+        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (2));")]
         [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 3));")]
         [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1, 2, 3));")]
-        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL), FILLFACTOR = 90);")]
-        [InlineData("ALTER INDEX IX_T ON dbo.T REBUILD WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL));")]
-        [InlineData("ALTER INDEX IX_T ON dbo.T REORGANIZE WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL));")]
-        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (XML_COMPRESSION = ON ON PARTITIONS (ALL));")]
+        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1, 3), FILLFACTOR = 90);")]
+        [InlineData("ALTER INDEX IX_T ON dbo.T REBUILD WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1));")]
+        [InlineData("ALTER INDEX IX_T ON dbo.T REBUILD WITH (DATA_COMPRESSION = ROW ON PARTITIONS (2));")]
+        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (XML_COMPRESSION = ON ON PARTITIONS (1));")]
         public void ParseScript_Stage18_ShouldPreserveIndexPartitionItems(string sql)
         {
             var parsed = ModernMsSqlGrammarExample.ParseBatch(sql);
@@ -36,7 +36,7 @@ namespace DSLKIT.Test.GrammarExamples
         public void ParseScript_Stage18_ShouldKeepPartitionItemsInsideTheirOwnOptionsAndStatements()
         {
             const string sql =
-                "CREATE INDEX IX_A ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL, 3), FILLFACTOR = 90); " +
+                "CREATE INDEX IX_A ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1, 3), FILLFACTOR = 90); " +
                 "ALTER INDEX IX_B ON dbo.T REBUILD WITH (DATA_COMPRESSION = ROW ON PARTITIONS (1 TO 3));";
             var parsed = ModernMsSqlGrammarExample.ParseBatch(sql);
             parsed.IsSuccess.Should().BeTrue(parsed.Error?.Message);
@@ -59,6 +59,7 @@ namespace DSLKIT.Test.GrammarExamples
 
         [Theory]
         [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS ());")]
+        [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL));")]
         [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL,));")]
         [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (,ALL));")]
         [InlineData("CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL ALL));")]
@@ -147,8 +148,8 @@ namespace DSLKIT.Test.GrammarExamples
         {
             var cases = new[]
             {
-                "CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL));",
-                "ALTER INDEX IX_T ON dbo.T REBUILD WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (ALL, 3));",
+                "CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1));",
+                "ALTER INDEX IX_T ON dbo.T REBUILD WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1, 3));",
                 "CREATE INDEX IX_T ON dbo.T (Id) WITH (DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 3), FILLFACTOR = 90);"
             };
             var options = new SqlFormattingOptions

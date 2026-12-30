@@ -17,7 +17,7 @@ namespace DSLKIT.Test.GrammarExamples
         [InlineData("GRANT SELECT ON DATABASE::[AdventureWorks] TO app_role;")]
         [InlineData("GRANT SELECT ON [dbo].[T] TO [app_role];")]
         [InlineData("GRANT SELECT ON \"dbo\".\"T\" TO \"app_role\";")]
-        [InlineData("GRANT SELECT ON dbo.T TO role1, role2 WITH GRANT OPTION AS dbo.owner_role;")]
+        [InlineData("GRANT SELECT ON dbo.T TO role1, role2 WITH GRANT OPTION AS owner_role;")]
         public void ParseScript_Stage22_ShouldAcceptGrantSecurableNames(string sql)
         {
             var result = ModernMsSqlGrammarExample.ParseBatch(sql);

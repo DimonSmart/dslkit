@@ -15,14 +15,14 @@ namespace DSLKIT.Test.GrammarExamples
         [InlineData("GRANT SELECT TO app_role;", "app_role")]
         [InlineData("GRANT SELECT TO [app_role];", "[app_role]")]
         [InlineData("GRANT SELECT TO \"app_role\";", "\"app_role\"")]
-        [InlineData("GRANT SELECT TO dbo.app_role;", "dbo.app_role")]
+        [InlineData("GRANT SELECT TO [dbo.app_role];", "[dbo.app_role]")]
         [InlineData("GRANT SELECT TO PUBLIC;", "PUBLIC")]
         [InlineData("GRANT SELECT TO role1, role2, PUBLIC;", "role1|role2|PUBLIC")]
         [InlineData("GRANT SELECT ON OBJECT::dbo.TableName TO role1;", "role1")]
         [InlineData("GRANT SELECT ON DATABASE::[DatabaseName] TO role1;", "role1")]
         [InlineData("GRANT SELECT TO role1 WITH GRANT OPTION;", "role1")]
         [InlineData("GRANT SELECT TO role1 AS owner_role;", "role1")]
-        [InlineData("GRANT SELECT, INSERT ON OBJECT::dbo.TableName TO role1, role2 WITH GRANT OPTION AS dbo.owner_role;", "role1|role2")]
+        [InlineData("GRANT SELECT, INSERT ON OBJECT::dbo.TableName TO role1, role2 WITH GRANT OPTION AS owner_role;", "role1|role2")]
         [InlineData("GRANT SELECT TO $(RoleName);", "$(RoleName)")]
         public void ParseScript_ShouldPreserveGrantPrincipalLists(string sql, string expectedList)
         {
@@ -35,7 +35,7 @@ namespace DSLKIT.Test.GrammarExamples
             var names = GrantRecipients(statement);
             names.Should().Equal(expectedList.Split('|'));
             var allTokens = GetTerminalNodes(parsed.ParseTree!).Select(node => node.Token.OriginalString).ToArray();
-            allTokens.Should().ContainInOrder(expectedList.Split('|').SelectMany(PrincipalTokens));
+            allTokens.Should().ContainInOrder(expectedList.Split('|'));
             if (expectedList.Split('|').Contains("PUBLIC"))
             {
                 GetTerminalNodes(statement).Where(node => node.Token.OriginalString == "PUBLIC")
@@ -46,7 +46,7 @@ namespace DSLKIT.Test.GrammarExamples
         [Fact]
         public void ParseScript_ShouldNotMoveGrantPrincipalsBetweenStatements()
         {
-            const string sql = "GRANT SELECT TO first_role, PUBLIC; GRANT INSERT ON OBJECT::dbo.T TO dbo.second_role AS owner_role; GRANT UPDATE TO [third_role];";
+            const string sql = "GRANT SELECT TO first_role, PUBLIC; GRANT INSERT ON OBJECT::dbo.T TO [dbo.second_role] AS owner_role; GRANT UPDATE TO [third_role];";
             var parsed = ModernMsSqlGrammarExample.ParseBatch(sql);
             parsed.IsSuccess.Should().BeTrue(parsed.Error?.Message);
             parsed.ParseTree.Should().NotBeNull();
@@ -54,7 +54,7 @@ namespace DSLKIT.Test.GrammarExamples
             var statements = GrantStatements(parsed.ParseTree!).ToArray();
             statements.Should().HaveCount(3);
             GrantRecipients(statements[0]).Should().Equal("first_role", "PUBLIC");
-            GrantRecipients(statements[1]).Should().Equal("dbo.second_role");
+            GrantRecipients(statements[1]).Should().Equal("[dbo.second_role]");
             GrantRecipients(statements[2]).Should().Equal("[third_role]");
             statements.Select(statement => GetTerminalNodes(statement).First().Token.OriginalString)
                 .Should().OnlyContain(token => token == "GRANT");
@@ -69,6 +69,8 @@ namespace DSLKIT.Test.GrammarExamples
         [InlineData("GRANT SELECT TO ,")]
         [InlineData("GRANT SELECT TO role1,")]
         [InlineData("GRANT SELECT TO role1..")]
+        [InlineData("GRANT SELECT TO dbo.role1;")]
+        [InlineData("GRANT SELECT TO role1 AS dbo.owner_role;")]
         [InlineData("GRANT SELECT TO WAITFOR;")]
         [InlineData("GRANT SELECT TO role1, , role2;")]
         [InlineData("GRANT SELECT ON OBJECT::dbo.T TO;")]
@@ -90,20 +92,6 @@ namespace DSLKIT.Test.GrammarExamples
                 .Where(node => node.NonTerminal.Name == "GrantPrincipal")
                 .Select(node => string.Concat(GetTerminalNodes(node).Select(token => token.Token.OriginalString)))
                 .ToArray();
-        }
-
-        private static IEnumerable<string> PrincipalTokens(string name)
-        {
-            if (name.Contains('.') && !name.StartsWith("\"", StringComparison.Ordinal))
-            {
-                var parts = name.Split('.');
-                for (var i = 0; i < parts.Length; i++)
-                {
-                    if (i > 0) yield return ".";
-                    yield return parts[i];
-                }
-            }
-            else yield return name;
         }
 
         private static IEnumerable<NonTerminalNode> DescendantNonTerminals(ParseTreeNode root)
@@ -130,7 +118,7 @@ namespace DSLKIT.Test.GrammarExamples
             {
                 "GRANT SELECT TO app_role;",
                 "GRANT SELECT TO [app_role], \"quoted_role\", PUBLIC;",
-                "GRANT SELECT, INSERT ON OBJECT::dbo.TableName TO dbo.app_role, $(RoleName) WITH GRANT OPTION AS owner_role;",
+                "GRANT SELECT, INSERT ON OBJECT::dbo.TableName TO [dbo.app_role], $(RoleName) WITH GRANT OPTION AS owner_role;",
                 "GRANT SELECT ON DATABASE::[DatabaseName] TO /* grant audit */ role1;"
             };
 
