@@ -115,8 +115,28 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ["ADD", AlterTableAddItemList], ["ALTER", "COLUMN", AlterTableAlterColumnAction],
                 ["DROP", AlterTableDropItemList], ["WITH", AlterTableCheckMode, "ADD", CreateTableConstraint],
                 [AlterTableCheckMode, "CONSTRAINT", AlterTableConstraintTarget],
-                [Choice("ENABLE", "DISABLE"), "TRIGGER", AlterTableTriggerTarget], ["ADD", CreateTablePeriodClause],
+                [Choice("ENABLE", "DISABLE"), "TRIGGER", AlterTableTriggerTarget],
                 ["DROP", "PERIOD", forSystemTimeStart, "SYSTEM_TIME"], ["SET", Parens(IndexOptionList)]);
+            if (!context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
+            {
+                gb.Rule(AlterTableAddItem).CanBe(CreateTablePeriodClause);
+                gb.Rule(CreateTableOption).CanBe(SystemVersioningOption);
+                gb.Rule(AlterTableAction).CanBe("SET", Parens(SystemVersioningOption));
+                gb.Rule(SystemVersioningOption).OneOf(
+                    ["SYSTEM_VERSIONING", "=", "OFF"],
+                    ["SYSTEM_VERSIONING", "=", "ON", Optional(Parens(SystemVersioningDetailList))]);
+                gb.Rule(SystemVersioningDetailList).Repeat(SeparatedBy(",", SystemVersioningDetail));
+                gb.Rule(SystemVersioningDetail).OneOf(
+                    ["HISTORY_TABLE", "=", QualifiedName],
+                    ["DATA_CONSISTENCY_CHECK", "=", IndexOnOffValue],
+                    ["HISTORY_RETENTION_PERIOD", "=", "INFINITE"],
+                    ["HISTORY_RETENTION_PERIOD", "=", context.NumberTerminal,
+                        KeywordChoice("DAY DAYS WEEK WEEKS MONTH MONTHS YEAR YEARS")]);
+            }
+            else
+            {
+                gb.Rule(AlterTableAction).CanBe("ADD", CreateTablePeriodClause);
+            }
             gb.Rule(AlterTableAddItemList).Repeat(SeparatedBy(",", AlterTableAddItem));
             gb.Rule(AlterTableAddItem).CanBe(
                 Choice(CreateTableColumnDefinition, CreateTableConstraint, CreateTableTableIndex, CreateTableComputedColumn));
@@ -221,6 +241,28 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .Or(Optional("PARTITION", "=", AlterIndexPartitionSelector), "WITH", Parens(IndexOptionList));
             gb.Rule(AlterIndexResumeSpec).CanBe("WITH", Parens(IndexOptionList));
             gb.Rule(AlterIndexPartitionSelector).CanBe(Choice("ALL", Expression));
+        }
+
+        public static void BuildSequenceGrammar(MsSqlGrammarContext context)
+        {
+            var gb = context.Gb;
+            gb.Rule(CreateSequenceStatement).CanBe("CREATE", "SEQUENCE", QualifiedName, Optional(SequenceCreateOptionList));
+            gb.Rule(AlterSequenceStatement).CanBe("ALTER", "SEQUENCE", QualifiedName, Optional(SequenceAlterOptionList));
+            gb.Rule(DropSequenceStatement).CanBe("DROP", "SEQUENCE", Optional(DropIfExistsClause), DropSequenceTargetList);
+            gb.Rule(DropSequenceTargetList).Repeat(SeparatedBy(",", QualifiedName));
+
+            gb.Rule(SequenceCreateOptionList).Repeat(OneOrMore(SequenceCreateOption));
+            gb.Rule(SequenceAlterOptionList).Repeat(OneOrMore(SequenceAlterOption));
+            gb.Rule(SequenceCreateOption).OneOf(
+                ["AS", TypeSpec], ["START", "WITH", SequenceNumber], [SequenceCommonOption]);
+            gb.Rule(SequenceAlterOption).OneOf(
+                ["RESTART", Optional("WITH", SequenceNumber)], [SequenceCommonOption]);
+            gb.Rule(SequenceCommonOption).OneOf(
+                ["INCREMENT", "BY", SequenceNumber],
+                ["MINVALUE", SequenceNumber], ["MAXVALUE", SequenceNumber],
+                ["NO", Choice("MINVALUE", "MAXVALUE", "CYCLE", "CACHE")],
+                ["CYCLE"], ["CACHE", Optional(context.NumberTerminal)]);
+            gb.Rule(SequenceNumber).CanBe(Optional(Choice("+", "-")), context.NumberTerminal);
         }
 
         public static void BuildDatabaseGrammar(

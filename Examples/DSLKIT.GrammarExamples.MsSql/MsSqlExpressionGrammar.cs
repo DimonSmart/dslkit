@@ -85,7 +85,11 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [Choice(QualifiedName, VariableReference), ".", ContextualIdentifierTerm, Parens(Optional(FunctionArgumentList))],
                 [KeywordChoice("LEFT RIGHT COALESCE NULLIF"), Parens(FunctionArgumentList)],
                 ["IIF", Parens(IifArgumentList)], ["UPDATE", Parens(FunctionArgumentList)],
-                ["NEXT", ContextualIdentifierTerm, "FOR", QualifiedName], ["OPENROWSET", Parens(OpenRowsetBulk)]);
+                ["OPENROWSET", Parens(OpenRowsetBulk)]);
+            if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
+                gb.Rule(FunctionCall).CanBe("NEXT", ContextualIdentifierTerm, "FOR", QualifiedName);
+            else
+                gb.Rule(FunctionCall).CanBe("NEXT", "VALUE", "FOR", QualifiedName);
             if (!context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
             {
                 gb.Rule(NullTreatmentOpt).CanBe(Optional(Choice("IGNORE", "RESPECT"), "NULLS"));
