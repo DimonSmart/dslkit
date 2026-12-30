@@ -302,7 +302,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateDatabaseGrowthSpec).OneOf(
                 [number, Optional(CreateDatabaseGrowthUnit)], [number, StrictIdentifierTerm]);
 
-            gb.Rule(CreateDatabaseSizeUnit).CanBe(Choice("KB", "MB", "GB", "TB"));
+            gb.Rule(CreateDatabaseSizeUnit).CanBe(KeywordChoice("KB MB GB TB"));
 
             gb.Rule(CreateDatabaseGrowthUnit).CanBe(Choice(CreateDatabaseSizeUnit, "%"));
         }

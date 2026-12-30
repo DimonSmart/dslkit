@@ -78,7 +78,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [QualifiedName, Parens("ALL", FunctionArgumentList)],
                 [QualifiedName, Parens(FunctionArgumentList, ",", "*", ",", FunctionArgumentList)],
                 [Choice(QualifiedName, VariableReference), ".", ContextualIdentifierTerm, Parens(Optional(FunctionArgumentList))],
-                [Choice("LEFT", "RIGHT", "COALESCE", "NULLIF"), Parens(FunctionArgumentList)],
+                [KeywordChoice("LEFT RIGHT COALESCE NULLIF"), Parens(FunctionArgumentList)],
                 ["IIF", Parens(IifArgumentList)], ["UPDATE", Parens(FunctionArgumentList)],
                 ["NEXT", ContextualIdentifierTerm, "FOR", QualifiedName], ["OPENROWSET", Parens(OpenRowsetBulk)]);
             gb.Rule(OpenRowsetBulk).CanBe("BULK", Expression, ",", OpenRowsetBulkOptionList);

@@ -25,7 +25,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 QUOTED_IDENTIFIER REMOTE_PROC_TRANSACTIONS ROWCOUNT SHOWPLAN_ALL SHOWPLAN_TEXT
                 SHOWPLAN_XML TEXTSIZE XACT_ABORT
                 """));
-            gb.Rule(SetStatisticsOption).CanBe("STATISTICS", Choice("IO", "TIME", "XML", "PROFILE"));
+            gb.Rule(SetStatisticsOption).CanBe("STATISTICS", KeywordChoice("IO TIME XML PROFILE"));
             gb.Rule(SetStatement).OneOf(
                 ["SET", VariableReference, Choice("=", CompoundAssignOp), Expression],
                 ["SET", SetOptionName, Choice("ON", "OFF")], ["SET", SetOptionName, Choice("=", Seq()), Expression],
@@ -34,8 +34,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 ["SET", "TRANSACTION", "ISOLATION", "LEVEL", SetTransactionIsolationLevel]);
 
             gb.Rule(SetTransactionIsolationLevel).OneOf(
-                ["READ", "UNCOMMITTED"], ["READ", "COMMITTED"], ["REPEATABLE", "READ"], ["SNAPSHOT"],
-                ["SERIALIZABLE"]);
+                ["READ", Choice("UNCOMMITTED", "COMMITTED")], ["REPEATABLE", "READ"], ["SNAPSHOT"], ["SERIALIZABLE"]);
 
             gb.Rule(PrintStatement).CanBe("PRINT", Expression);
 
@@ -98,7 +97,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(FetchStatement).CanBe(
                 "FETCH", Choice("FROM", Seq(FetchDirection, "FROM"), Seq()), CursorReference,
                 Optional("INTO", FetchTargetList));
-            gb.Rule(FetchDirection).OneOf(["NEXT"], ["PRIOR"], ["FIRST"], ["LAST"], ["ABSOLUTE", Expression], ["RELATIVE", Expression]);
+            gb.Rule(FetchDirection).OneOf([KeywordChoice("NEXT PRIOR FIRST LAST")], [Choice("ABSOLUTE", "RELATIVE"), Expression]);
             gb.Rule(FetchTargetList).Repeat(SeparatedBy(",", VariableReference));
 
             gb.Rule(WaitforTimeValue).CanBe(Choice(stringLiteral, UnicodeStringLiteral, VariableReference));

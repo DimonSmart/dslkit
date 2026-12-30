@@ -79,11 +79,11 @@ namespace DSLKIT.GrammarExamples
             powExpr.CanBe(unaryExpr, "**", powExpr).As<BinaryNode>()
                 .Or(unaryExpr);
             unaryExpr.CanBe(Choice("-", "+"), unaryExpr).As<UnaryNode>()
-                .Or(Choice("sin", "cos", "tg", "ctg", "round", "trunc"), "(", expr, ")").As<UnaryNode>()
+                .Or(KeywordChoice("sin cos tg ctg round trunc"), Parens(expr)).As<UnaryNode>()
                 .Or(primary);
 
             primary.CanBe(Choice(numberLiteral, idLiteral))
-                .Or("(", expr, ")").As(context => context.AstChild<IAstNode>(1));
+                .Or(Parens(expr)).As(context => context.AstChild<IAstNode>(1));
 
             numberLiteral.CanBe(number);
             idLiteral.CanBe(identifier);

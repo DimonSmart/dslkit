@@ -26,8 +26,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 Optional("WHERE", SearchCondition));
             gb.Rule(UpdateSetList).Repeat(SeparatedBy(",", UpdateSetItem));
             gb.Rule(UpdateSetItem).OneOf(
-                [QualifiedName, Choice("=", CompoundAssignOp), Expression],
-                [VariableReference, Choice("=", CompoundAssignOp), Expression], [FunctionCall]);
+                [Choice(QualifiedName, VariableReference), Choice("=", CompoundAssignOp), Expression], [FunctionCall]);
 
             gb.Rule(CompoundAssignOp).CanBe(Choice("+=", "-=", "*=", "/=", "%=", "&=", "|=", "^="));
 
@@ -100,7 +99,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(DeleteOptionClause).CanBe("OPTION", Parens(DeleteQueryHintList));
             gb.Rule(DeleteQueryHintList).Repeat(SeparatedBy(",", DeleteQueryHint));
             gb.Rule(DeleteQueryHint).OneOf(
-                ["MAXDOP", Optional("="), Expression], ["MAXRECURSION", Optional("="), Expression],
+                [Choice("MAXDOP", "MAXRECURSION"), Optional("="), Expression],
                 ["QUERYTRACEON", Expression],
                 [Choice("MIN_GRANT_PERCENT", "MAX_GRANT_PERCENT", "LABEL"), "=", Expression],
                 ["USE", "HINT", Parens(ExpressionList)], [Choice("HASH", "MERGE", "LOOP"), "JOIN"],
