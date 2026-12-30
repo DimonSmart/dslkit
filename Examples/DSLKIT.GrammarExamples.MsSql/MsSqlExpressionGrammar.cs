@@ -95,6 +95,16 @@ namespace DSLKIT.GrammarExamples.MsSql
                     ["LAG", Parens(Expression, Optional(",", Expression, Optional(",", Expression))), NullTreatmentOpt],
                     ["LEAD", Parens(Expression, Optional(",", Expression, Optional(",", Expression))), NullTreatmentOpt]);
                 gb.Rule(ContextualIdentifierTerm).CanBe(KeywordChoice("FIRST_VALUE LAST_VALUE LAG LEAD WINDOW"));
+                // ABSENT is also an identifier; recognize the complete modifier before choosing the clause.
+                var jsonAbsent = new ContextualKeywordTerminal("ABSENT", "JSON_ABSENT_CLAUSE_START", "ON", "NULL");
+                gb.AddTerminal(jsonAbsent);
+                gb.Rule(JsonNullClause).CanBe(Choice("NULL", jsonAbsent), "ON", "NULL");
+                gb.Rule(JsonKeyValue).CanBe(Expression, ":", Expression);
+                gb.Rule(JsonKeyValueList).Repeat(SeparatedBy(",", JsonKeyValue));
+                gb.Rule(FunctionCall).OneOf(
+                    ["JSON_OBJECT", Parens(Optional(JsonKeyValueList), Optional(JsonNullClause))],
+                    ["JSON_ARRAY", Parens(Optional(ExpressionList), Optional(JsonNullClause))]);
+                gb.Rule(ContextualIdentifierTerm).CanBe(Choice("JSON_OBJECT", "JSON_ARRAY"));
             }
             gb.Rule(OpenRowsetBulk).CanBe("BULK", Expression, ",", OpenRowsetBulkOptionList);
             gb.Rule(OpenRowsetBulkOptionList).Repeat(SeparatedBy(",", OpenRowsetBulkOption));
