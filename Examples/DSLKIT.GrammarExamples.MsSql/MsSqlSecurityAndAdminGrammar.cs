@@ -32,11 +32,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(GrantPrincipalList).Repeat(SeparatedBy(",", GrantPrincipal));
             gb.Rule(GrantPrincipal).CanBe(Choice(StrictQualifiedName, "PUBLIC"));
 
+            var grant = Seq("GRANT", GrantPermissionSet, Optional(GrantOnClause), "TO", GrantPrincipalList);
             gb.Rule(GrantStatement).OneOf(
-                ["GRANT", GrantPermissionSet, Optional(GrantOnClause), "TO", GrantPrincipalList],
-                ["GRANT", GrantPermissionSet, Optional(GrantOnClause), "TO", GrantPrincipalList, "WITH", "GRANT", "OPTION"],
-                ["GRANT", GrantPermissionSet, Optional(GrantOnClause), "TO", GrantPrincipalList, "AS", GrantPrincipal],
-                ["GRANT", GrantPermissionSet, Optional(GrantOnClause), "TO", GrantPrincipalList, "WITH", "GRANT", "OPTION", "AS", GrantPrincipal]);
+                [grant], [grant, "WITH", "GRANT", "OPTION"], [grant, "AS", GrantPrincipal],
+                [grant, "WITH", "GRANT", "OPTION", "AS", GrantPrincipal]);
 
             var number = context.NumberTerminal;
             var stringLiteral = context.StringLiteralTerminal;
@@ -105,7 +104,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(DbccOptionList).Repeat(SeparatedBy(",", DbccOption));
             gb.Rule(DbccOption).CanBe(DbccOptionName, Optional("=", DbccOptionValue));
             gb.Rule(DbccOptionName)
-                .CanBe(Choice("NO_INFOMSGS", "ALL_ERRORMSGS", "MAXDOP", "TABLERESULTS"));
+                .CanBe(KeywordChoice("NO_INFOMSGS ALL_ERRORMSGS MAXDOP TABLERESULTS"));
 
             gb.Rule(DropProcStatement)
                 .CanBe("DROP", Choice("PROC", "PROCEDURE"), QualifiedName)

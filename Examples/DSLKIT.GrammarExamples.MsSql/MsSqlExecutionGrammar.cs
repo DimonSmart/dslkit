@@ -33,8 +33,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(ExecuteWithOptions).CanBe("WITH", ExecuteOptionList);
             gb.Rule(ExecuteOptionList).Repeat(SeparatedBy(",", ExecuteOption));
             gb.Rule(ExecuteOption).OneOf(
-                ["RECOMPILE"], ["RESULT", "SETS", "UNDEFINED"], ["RESULT", "SETS", "NONE"],
-                ["RESULT", "SETS", Parens(ExecuteResultSetsDefList)]);
+                ["RECOMPILE"], ["RESULT", "SETS", Choice("UNDEFINED", "NONE", Parens(ExecuteResultSetsDefList))]);
             gb.Rule(ExecuteResultSetsDefList).Repeat(SeparatedBy(",", ExecuteResultSetsDef));
             gb.Rule(ExecuteResultSetsDef).OneOf(
                 [Parens(ExecuteColumnDefList)], ["AS", Choice("OBJECT", "TYPE"), QualifiedName],
@@ -43,7 +42,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(ExecuteColumnDef)
                 .CanBe(ExecuteIdentifierTerm, TypeSpec, Optional("COLLATE", StrictIdentifierTerm))
                 .Or(ExecuteIdentifierTerm, TypeSpec, Optional("COLLATE", StrictIdentifierTerm), ExecuteNullability);
-            gb.Rule(ExecuteNullability).OneOf(["NULL"], ["NOT", "NULL"]);
+            gb.Rule(ExecuteNullability).CanBe(Optional("NOT"), "NULL");
 
             gb.Rule(ExecuteDynamicCall)
                 .CanBe(Parens(Expression), Optional(ExecuteAsContext))

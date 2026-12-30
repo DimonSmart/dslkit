@@ -40,8 +40,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(ForJsonMode).CanBe(Choice("AUTO", "PATH", "NONE"));
 
             gb.Rule(ForJsonOptionList).Repeat(SeparatedBy(",", ForJsonOption));
-            gb.Rule(ForJsonOption).CanBe(Choice("WITHOUT_ARRAY_WRAPPER", "INCLUDE_NULL_VALUES", "ROOT"));
-            gb.Rule(ForJsonOption).CanBe("ROOT", Parens(Expression));
+            gb.Rule(ForJsonOption).CanBe(Choice("WITHOUT_ARRAY_WRAPPER", "INCLUDE_NULL_VALUES"))
+                .Or("ROOT", Optional(Parens(Expression)));
 
             gb.Rule(ForXmlMode).OneOf(["AUTO"], [Choice("PATH", "RAW"), Optional(Parens(Expression))], ["EXPLICIT"]);
 
