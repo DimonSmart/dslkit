@@ -113,11 +113,11 @@ namespace DSLKIT.Test.GrammarExamples
         [InlineData("OPEN GRAPH;")]
         [InlineData("GOTO GRAPH;")]
         [InlineData("GRAPH: PRINT 1;")]
-        public void ParseScript_ShouldRejectProceduralIdentifiers_WithContextualKeywords(string script)
+        public void ParseScript_ShouldAcceptProceduralIdentifiers_WithContextualKeywords(string script)
         {
             var parseResult = ModernMsSqlGrammarExample.ParseBatch(script);
 
-            parseResult.IsSuccess.Should().BeFalse("procedural identifiers should not accept unrelated contextual keywords.");
+            parseResult.IsSuccess.Should().BeTrue("GRAPH is a legal SQL Server identifier.");
         }
 
         [Fact]

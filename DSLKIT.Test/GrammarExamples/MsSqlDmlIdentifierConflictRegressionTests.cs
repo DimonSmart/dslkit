@@ -99,10 +99,10 @@ namespace DSLKIT.Test.GrammarExamples
                 $"invalid SQL was accepted: {sql}");
         }
 
-        // Record original acceptance of contextual keywords before changing the grammar.
+        // Record the current acceptance of contextual keywords.
         // The matrix is a CI artifact, not an assertion that every keyword is legal in every position.
         [Fact]
-        public void ParseScript_Stage6_ShouldRecordOriginalContextualKeywordMatrix()
+        public void ParseScript_ShouldRecordContextualKeywordMatrix()
         {
             var cases = new (string Context, string Template)[]
             {
@@ -117,7 +117,7 @@ namespace DSLKIT.Test.GrammarExamples
                 ("cursor", "DELETE FROM dbo.Orders WHERE CURRENT OF {0};")
             };
             var report = new StringBuilder();
-            report.AppendLine("# Stage 6 original contextual keyword acceptance");
+            report.AppendLine("# SQL Server contextual keyword acceptance");
             report.AppendLine();
             report.AppendLine("| Context | Identifier | Bare keyword | Accepted |");
             report.AppendLine("| --- | --- | --- | --- |");

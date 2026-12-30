@@ -23,5 +23,6 @@ namespace DSLKIT.Parser
         ActionAndGotoTable ActionAndGotoTable { get; }
         IEofTerminal Eof { get; }
         IAstBindings AstBindings { get; }
+        IReadOnlyDictionary<KeywordTerminal, IdentifierTerminal>? ContextualKeywords => null;
     }
 }

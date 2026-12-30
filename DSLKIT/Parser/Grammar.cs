@@ -53,6 +53,7 @@ namespace DSLKIT.Parser
         public ActionAndGotoTable ActionAndGotoTable { get; }
         public IEofTerminal Eof { get; }
         public IAstBindings AstBindings { get; }
+        public IReadOnlyDictionary<KeywordTerminal, IdentifierTerminal>? ContextualKeywords { get; internal init; }
 
         public override string ToString()
         {

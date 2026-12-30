@@ -192,6 +192,8 @@ internal enum SqlRule
     CreateTableTailClauseList,
     CreateTableTextImageClause,
     CreateTableTextImageClauseOpt,
+    CreateDdlTriggerEventList,
+    CreateDdlTriggerFireClause,
     CreateTriggerEvent,
     CreateTriggerEventList,
     CreateTriggerFireClause,

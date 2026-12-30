@@ -418,6 +418,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             MsSqlExtensionsGrammar.BuildMergeGrammar(gb);
             SqlDialectGrammarModules.Resolve(dialectFeatures).Apply(grammarContext);
 
+            if (!HasFeature(dialectFeatures, MsSqlDialectFeatures.SnowflakeCompat))
+                gb.WithContextualKeywords(identifier, MsSqlContextualKeywords.Names);
             return gb.BuildGrammar(Script);
         }
 

@@ -97,77 +97,37 @@ namespace DSLKIT.Test.GrammarExamples
             parseResult.IsSuccess.Should().BeFalse(reason);
         }
 
+        // ScriptDom 2022 accepts these syntactically; name existence is not a parser concern.
         [Theory]
-        [InlineData(
-            "SELECT Name COLLATE PATH FROM dbo.Company;",
-            "COLLATE should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE DATABASE Sales COLLATE PATH;",
-            "CREATE DATABASE COLLATE should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "EXECUTE dbo.usp_DoWork WITH RESULT SETS ((Name NVARCHAR(100) COLLATE PATH));",
-            "RESULT SETS column COLLATE should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        public void ParseScript_ShouldRejectCollate_WithContextualKeywordFallback(string script, string reason)
+        [InlineData("SELECT Name COLLATE PATH FROM dbo.Company;")]
+        [InlineData("CREATE DATABASE Sales COLLATE PATH;")]
+        [InlineData("EXECUTE dbo.usp_DoWork WITH RESULT SETS ((Name NVARCHAR(100) COLLATE PATH));")]
+        [InlineData("USE PATH;")]
+        [InlineData("CREATE DATABASE PATH;")]
+        [InlineData("DROP DATABASE PATH;")]
+        [InlineData("ALTER DATABASE PATH SET READ_ONLY;")]
+        [InlineData("CREATE ROLE PATH;")]
+        [InlineData("CREATE SCHEMA PATH;")]
+        [InlineData("CREATE LOGIN PATH WITH PASSWORD = N'P@ssw0rd!';")]
+        [InlineData("CREATE USER PATH WITHOUT LOGIN;")]
+        [InlineData("CREATE STATISTICS PATH ON dbo.Customers (CustomerId);")]
+        [InlineData("DROP COLUMN ENCRYPTION KEY PATH;")]
+        [InlineData("DROP EVENT SESSION PATH ON SERVER;")]
+        [InlineData("CREATE TABLE dbo.T (ID int, CONSTRAINT PATH PRIMARY KEY (ID));")]
+        [InlineData("CREATE INDEX PATH ON dbo.T (ID);")]
+        [InlineData("ALTER INDEX GRAPH ON dbo.T DISABLE;")]
+        public void ParseScript_ShouldAcceptContextualObjectIdentifiers(string script)
         {
-            var parseResult = ModernMsSqlGrammarExample.ParseBatch(script);
-
-            parseResult.IsSuccess.Should().BeFalse(reason);
+            ModernMsSqlGrammarExample.ParseBatch(script).IsSuccess.Should().BeTrue();
         }
 
         [Theory]
-        [InlineData(
-            "USE PATH;",
-            "USE should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE DATABASE PATH;",
-            "CREATE DATABASE should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "DROP DATABASE PATH;",
-            "DROP DATABASE should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "ALTER DATABASE PATH SET READ_ONLY;",
-            "ALTER DATABASE database names should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE ROLE PATH;",
-            "CREATE ROLE should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE SCHEMA PATH;",
-            "CREATE SCHEMA should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE LOGIN PATH WITH PASSWORD = N'P@ssw0rd!';",
-            "CREATE LOGIN should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE USER PATH WITHOUT LOGIN;",
-            "CREATE USER should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE STATISTICS PATH ON dbo.Customers (CustomerId);",
-            "CREATE STATISTICS should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "DROP COLUMN ENCRYPTION KEY PATH;",
-            "DROP COLUMN ENCRYPTION KEY should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "DROP EVENT SESSION PATH ON SERVER;",
-            "DROP EVENT SESSION should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE TABLE dbo.T (ID int, CONSTRAINT PATH PRIMARY KEY (ID));",
-            "Named table constraints should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "CREATE INDEX PATH ON dbo.T (ID);",
-            "CREATE INDEX should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "DROP INDEX dbo.T.PATH;",
-            "DROP INDEX should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "DROP STATISTICS dbo.T.PATH;",
-            "DROP STATISTICS should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        [InlineData(
-            "ALTER INDEX GRAPH ON dbo.T DISABLE;",
-            "ALTER INDEX should not accept contextual keywords through broad IdentifierTerm fallback.")]
-        public void ParseScript_ShouldRejectObjectNames_WithContextualKeywordFallback(string script, string reason)
+        [InlineData("DROP INDEX dbo.T.WAITFOR;")]
+        [InlineData("DROP STATISTICS dbo.T.WAITFOR;")]
+        [InlineData("USE WAITFOR;")]
+        public void ParseScript_ShouldRejectReservedObjectIdentifiers(string script)
         {
-            var parseResult = ModernMsSqlGrammarExample.ParseBatch(script);
-
-            parseResult.IsSuccess.Should().BeFalse(reason);
+            ModernMsSqlGrammarExample.ParseBatch(script).IsSuccess.Should().BeFalse();
         }
 
         [Theory]
@@ -747,6 +707,17 @@ namespace DSLKIT.Test.GrammarExamples
             var parseResult = ModernMsSqlGrammarExample.ParseBatch(script);
 
             parseResult.IsSuccess.Should().BeFalse("trigger events should not accept unrelated contextual keywords.");
+        }
+
+        [Theory]
+        [InlineData("DATABASE")]
+        [InlineData("ALL SERVER")]
+        public void ParseScript_ShouldRejectDmlEventsOnDdlTrigger(string target)
+        {
+            // INSERT is a table/view event, not a database/server DDL event.
+            ModernMsSqlGrammarExample.ParseBatch(
+                $"CREATE TRIGGER reminder ON {target} FOR INSERT AS PRINT N'bad';")
+                .IsSuccess.Should().BeFalse();
         }
 
         [Fact]
