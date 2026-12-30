@@ -34,6 +34,14 @@ namespace DSLKIT.Test.GrammarExamples
         [InlineData("CREATE TABLE dbo.t (id int PRIMARY KEY, ValidFrom datetime2 GENERATED ALWAYS AS ROW START NOT NULL, ValidTo datetime2 GENERATED ALWAYS AS ROW END NOT NULL, PERIOD FOR SYSTEM_TIME (ValidFrom, ValidTo));")]
         [InlineData("GRANT SELECT ON dbo.t TO [dbo.role];")]
         [InlineData("DELETE FROM OPENQUERY([RemoteServer], 'SELECT id FROM t') WHERE id = 1;")]
+        [InlineData("SELECT a,b,SUM(v) FROM t GROUP BY a, GROUPING SETS ((b), ());")]
+        [InlineData("SELECT a,b,SUM(v) FROM t GROUP BY GROUPING SETS (a,b,());")]
+        [InlineData("SELECT a,b,c,SUM(v) FROM t GROUP BY ROLLUP(a,(b,c));")]
+        [InlineData("SELECT a,b,c,SUM(v) FROM t GROUP BY CUBE((a,b),c);")]
+        [InlineData("SELECT a,b,c,SUM(v) FROM t GROUP BY GROUPING SETS (ROLLUP(a,b), CUBE(a,c), ());")]
+        [InlineData("SELECT SUM(v) FROM t GROUP BY ();")]
+        [InlineData("SELECT a FROM t GROUP BY GROUPING SETS(a), ROLLUP(a);")]
+        [InlineData("SELECT rollup, cube, grouping, sets FROM t GROUP BY rollup,cube,grouping,sets;")]
         public void Parse_VerifiedSqlServerSyntax(string sql)
         {
             var parsed = ModernMsSqlGrammarExample.ParseDocument(sql, SqlDialect.SqlServer);
@@ -75,6 +83,13 @@ namespace DSLKIT.Test.GrammarExamples
         [InlineData("CREATE PROCEDURE dbo.p (@a int AS SELECT @a;")]
         [InlineData("GRANT SELECT ON dbo.t TO dbo.role;")]
         [InlineData("DELETE FROM OPENQUERY('RemoteServer', 'SELECT id FROM t') WHERE id = 1;")]
+        [InlineData("SELECT a,b,SUM(v) FROM t GROUP BY (a,b);")]
+        [InlineData("SELECT SUM(v) FROM t GROUP BY GROUPING SETS (GROUPING SETS(a));")]
+        [InlineData("SELECT SUM(v) FROM t GROUP BY ROLLUP(a) WITH CUBE;")]
+        [InlineData("SELECT SUM(v) FROM t GROUP BY GROUPING SETS ((a)) WITH ROLLUP;")]
+        [InlineData("SELECT SUM(v) FROM t GROUP BY ALL GROUPING SETS ((a));")]
+        [InlineData("SELECT SUM(v) FROM t GROUP BY CUBE();")]
+        [InlineData("SELECT SUM(v) FROM t GROUP BY GROUPING SETS ();")]
         public void Parse_RejectsMalformedSqlServerSyntax(string sql)
         {
             ModernMsSqlGrammarExample.ParseDocument(sql, SqlDialect.SqlServer)

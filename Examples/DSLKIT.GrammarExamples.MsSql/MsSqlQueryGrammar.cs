@@ -61,11 +61,26 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(QuerySpecificationGroupByWithOpt).CanBe(Optional("WITH", Choice("ROLLUP", "CUBE")));
             gb.Rule(QuerySpecificationGroupByExpressionList).CanBe(ExpressionList, QuerySpecificationGroupByWithOpt);
             gb.Rule(QuerySpecificationGroupByGroupingSets).CanBe("GROUPING", "SETS", Parens(GroupingSetList));
-            gb.Rule(QuerySpecificationGroupByClause).CanBe(
-                "GROUP", "BY",
-                Choice(QuerySpecificationGroupByExpressionList, QuerySpecificationGroupByGroupingSets,
-                    Seq("ALL", Choice(QuerySpecificationGroupByExpressionList, GroupingSet))),
-                QuerySpecificationHavingOpt);
+            if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
+            {
+                gb.Rule(QuerySpecificationGroupByClause).CanBe(
+                    "GROUP", "BY",
+                    Choice(QuerySpecificationGroupByExpressionList, QuerySpecificationGroupByGroupingSets,
+                        Seq("ALL", Choice(QuerySpecificationGroupByExpressionList, GroupingSet))),
+                    QuerySpecificationHavingOpt);
+            }
+            else
+            {
+                gb.Rule(GroupByItem).CanBe(Choice(GroupingRollupCube, QuerySpecificationGroupByGroupingSets, Parens()));
+                gb.Rule(GroupByModernItemList).Repeat(SeparatedBy(",", Choice(Expression, GroupByItem)));
+                gb.Rule(GroupByItemList).OneOf(
+                    [Expression, Choice(Seq(",", GroupByItemList), QuerySpecificationGroupByWithOpt)],
+                    [GroupByItem, Optional(",", GroupByModernItemList)]);
+                gb.Rule(QuerySpecificationGroupByClause).CanBe(
+                    "GROUP", "BY",
+                    Choice(GroupByItemList, Seq("ALL", Choice(QuerySpecificationGroupByExpressionList, Parens()))),
+                    QuerySpecificationHavingOpt);
+            }
             gb.Rule(QuerySpecification).OneOf(
                 [SelectCore], [SelectCore, QuerySpecificationWhereClause],
                 [SelectCore, "HAVING", SearchCondition],
