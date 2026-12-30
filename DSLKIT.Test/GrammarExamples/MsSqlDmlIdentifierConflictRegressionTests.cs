@@ -23,7 +23,7 @@ namespace DSLKIT.Test.GrammarExamples
         [InlineData("DELETE FROM dbo.Orders OUTPUT deleted.Id INTO @DeletedRows (Id);")]
         [InlineData("DELETE FROM dbo.Orders WHERE CURRENT OF CurDelete;")]
         [InlineData("DELETE FROM @Orders WHERE Id = 1;")]
-        [InlineData("DELETE FROM OPENQUERY('Server', 'SELECT Id FROM dbo.Orders') WHERE Id = 1;")]
+        [InlineData("DELETE FROM OPENQUERY([Server], 'SELECT Id FROM dbo.Orders') WHERE Id = 1;")]
         [InlineData("DELETE FROM [dbo].[Orders] WHERE [Id] = 1;")]
         [InlineData("DELETE FROM \"dbo\".\"Orders\" WHERE \"Id\" = 1;")]
         [InlineData("DELETE FROM $(SchemaName).$(TableName) WHERE Id = 1;")]

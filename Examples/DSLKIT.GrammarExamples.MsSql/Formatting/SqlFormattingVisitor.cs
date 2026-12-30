@@ -640,13 +640,9 @@ namespace DSLKIT.GrammarExamples.MsSql.Formatting
             UpdatePreviousToken(CreateKeywordToken("SET"));
             Visit(setListNode);
 
-            if (node.Children.Count >= 6)
+            for (var index = 4; index < node.Children.Count; index++)
             {
-                var whereKeyword = FormatToken("WHERE", "WHERE", isKeyword: true);
-                _writer.WriteLine();
-                _writer.WriteToken(whereKeyword);
-                UpdatePreviousToken(CreateKeywordToken("WHERE"));
-                Visit(node.Children[5]);
+                Visit(node.Children[index]);
             }
 
             UpdatePreviousTokenFromNode(node);

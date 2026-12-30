@@ -63,10 +63,13 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(QuerySpecificationGroupByGroupingSets).CanBe("GROUPING", "SETS", Parens(GroupingSetList));
             gb.Rule(QuerySpecificationGroupByClause).CanBe(
                 "GROUP", "BY",
-                Choice(QuerySpecificationGroupByExpressionList, QuerySpecificationGroupByGroupingSets),
+                Choice(QuerySpecificationGroupByExpressionList, QuerySpecificationGroupByGroupingSets,
+                    Seq("ALL", Choice(QuerySpecificationGroupByExpressionList, GroupingSet))),
                 QuerySpecificationHavingOpt);
             gb.Rule(QuerySpecification).OneOf(
                 [SelectCore], [SelectCore, QuerySpecificationWhereClause],
+                [SelectCore, "HAVING", SearchCondition],
+                [SelectCore, QuerySpecificationWhereClause, "HAVING", SearchCondition],
                 [SelectCore, QuerySpecificationGroupByClause],
                 [SelectCore, QuerySpecificationWhereClause, QuerySpecificationGroupByClause]);
 
@@ -80,10 +83,11 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(SelectList).CanBe(SelectItemList);
             gb.Rule(SelectItemList).Repeat(SeparatedBy(",", SelectItem));
-            gb.Rule(QueryAliasTerm).CanBe(StrictIdentifierTerm);
+            gb.Rule(QueryAliasTerm).CanBe(Choice(StrictIdentifierTerm, "RESULT"));
             gb.Rule(SelectItem).OneOf(
                 ["*"], [Expression, Choice("AS", Seq()), Choice(QueryAliasTerm, stringLiteral)], [Expression],
-                [QualifiedName, ".", "*"], [VariableReference, Choice("=", CompoundAssignOp), Expression]);
+                [QualifiedName, ".", "*"], [VariableReference, Choice("=", CompoundAssignOp), Expression],
+                [Choice(QueryAliasTerm, stringLiteral), "=", Expression]);
         }
     }
 }

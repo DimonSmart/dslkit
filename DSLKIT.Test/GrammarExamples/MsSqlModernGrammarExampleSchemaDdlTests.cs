@@ -188,9 +188,9 @@ namespace DSLKIT.Test.GrammarExamples
             CREATE TABLE dbo.T
             (
                 ValidFrom DATETIME2 NOT NULL,
-                ValidTo DATETIME2 NOT NULL
-            )
-            PERIOD FOR SYSTEM_TIME (WAITFOR, ValidTo);
+                ValidTo DATETIME2 NOT NULL,
+                PERIOD FOR SYSTEM_TIME (WAITFOR, ValidTo)
+            );
             """,
             "PERIOD FOR SYSTEM_TIME column names should not accept contextual keywords through broad IdentifierTerm fallback.")]
         [InlineData(
@@ -598,9 +598,9 @@ namespace DSLKIT.Test.GrammarExamples
                     RowGuid UNIQUEIDENTIFIER ROWGUIDCOL NOT NULL UNIQUE,
                     Payload VARBINARY(MAX) FILESTREAM NULL,
                     ValidFrom DATETIME2 GENERATED ALWAYS AS ROW START HIDDEN NOT NULL,
-                    ValidTo DATETIME2 GENERATED ALWAYS AS ROW END HIDDEN NOT NULL
-                )
-                PERIOD FOR SYSTEM_TIME (ValidFrom, ValidTo);
+                    ValidTo DATETIME2 GENERATED ALWAYS AS ROW END HIDDEN NOT NULL,
+                    PERIOD FOR SYSTEM_TIME (ValidFrom, ValidTo)
+                );
                 """;
 
             var parseResult = ModernMsSqlGrammarExample.ParseBatch(script);
@@ -660,7 +660,8 @@ namespace DSLKIT.Test.GrammarExamples
         {
             const string script = """
                 UPDATE STATISTICS dbo.Customers IX_Customers_Name
-                WITH FULLSCAN, NORECOMPUTE, SAMPLE 20 PERCENT, MAXDOP = 2, AUTO_DROP = ON, ROWCOUNT = 10, PAGECOUNT = 2;
+                WITH SAMPLE 20 PERCENT, NORECOMPUTE, MAXDOP = 2, AUTO_DROP = ON;
+                UPDATE STATISTICS dbo.Customers IX_Customers_Name WITH FULLSCAN;
                 """;
 
             var parseResult = ModernMsSqlGrammarExample.ParseBatch(script);

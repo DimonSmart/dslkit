@@ -22,6 +22,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(UpdateStatement).CanBe(
                 "UPDATE", TableFactor, "SET", UpdateSetList,
+                Optional(DeleteOutputClause),
                 Optional("FROM", TableSourceList),
                 Optional("WHERE", SearchCondition));
             gb.Rule(UpdateSetList).Repeat(SeparatedBy(",", UpdateSetItem));
@@ -34,7 +35,8 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe("INSERT", InsertTarget, "VALUES", RowValueList)
                 .Or("INSERT", InsertTarget, Choice(ExecuteStatement, QueryExpression))
                 .Or("INSERT", InsertTarget, DeleteOutputClause, "VALUES", RowValueList)
-                .Or("INSERT", InsertTarget, DeleteOutputClause, QueryExpression);
+                .Or("INSERT", InsertTarget, DeleteOutputClause, QueryExpression)
+                .Or("INSERT", InsertTarget, Optional(DeleteOutputClause), "DEFAULT", "VALUES");
             var optionalInto = Choice("INTO", Seq());
             gb.Rule(InsertTarget).OneOf(
                 [optionalInto, DmlQualifiedName],
@@ -68,7 +70,9 @@ namespace DSLKIT.GrammarExamples.MsSql
                 [Choice("NAME", "SOURCE", "TARGET", DmlQualifiedName), "WITH", Parens(TableHintLimitedList)]);
 
             gb.Rule(DeleteTargetRowset).CanBe(RowsetFunctionLimited, Optional("WITH", Parens(TableHintLimitedList)));
-            gb.Rule(RowsetFunctionLimited).CanBe(Choice("OPENQUERY", "OPENROWSET"), Parens(ExpressionList));
+            gb.Rule(RowsetFunctionLimited).OneOf(
+                ["OPENQUERY", Parens(StrictIdentifierTerm, ",", Choice(context.StringLiteralTerminal, UnicodeStringLiteral))],
+                ["OPENROWSET", Parens(ExpressionList)]);
 
             gb.Rule(TableHintLimitedList).Repeat(SeparatedBy(",", TableHintLimited));
             gb.Rule(TableHintLimited).OneOf(

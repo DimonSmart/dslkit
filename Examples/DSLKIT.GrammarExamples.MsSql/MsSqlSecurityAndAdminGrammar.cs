@@ -30,7 +30,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(GrantSecurable).CanBe(StrictQualifiedName);
 
             gb.Rule(GrantPrincipalList).Repeat(SeparatedBy(",", GrantPrincipal));
-            gb.Rule(GrantPrincipal).CanBe(Choice(StrictQualifiedName, "PUBLIC"));
+            gb.Rule(GrantPrincipal).CanBe(Choice(StrictIdentifierTerm, "PUBLIC"));
 
             var grant = Seq("GRANT", GrantPermissionSet, Optional(GrantOnClause), "TO", GrantPrincipalList);
             gb.Rule(GrantStatement).OneOf(

@@ -28,19 +28,17 @@ namespace DSLKIT.GrammarExamples.MsSql
             }
 
             gb.Rule(CreateTableTailClauseList).OneOf(
-                [CreateTablePeriodClause, CreateTableOptionsOpt, CreateTableOnClauseOpt, CreateTableTextImageClauseOpt, CreateTableFileStreamClauseOpt],
                 [CreateTableOptions, CreateTableOnClauseOpt, CreateTableTextImageClauseOpt, CreateTableFileStreamClauseOpt],
                 [CreateTableOnClause, CreateTableTextImageClauseOpt, CreateTableFileStreamClauseOpt],
                 [CreateTableTextImageClause, CreateTableFileStreamClauseOpt], [CreateIndexFileStreamClause]);
 
-            gb.Rule(CreateTableOptionsOpt).CanBe(Optional(CreateTableOptions));
             gb.Rule(CreateTableOnClauseOpt).CanBe(Optional(CreateTableOnClause));
             gb.Rule(CreateTableTextImageClauseOpt).CanBe(Optional(CreateTableTextImageClause));
             gb.Rule(CreateTableFileStreamClauseOpt).CanBe(Optional(CreateIndexFileStreamClause));
 
             gb.Rule(CreateTableElementList).Repeat(SeparatedBy(",", CreateTableElement));
             gb.Rule(CreateTableElement).CanBe(
-                Choice(CreateTableColumnDefinition, CreateTableComputedColumn, CreateTableColumnSet, CreateTableConstraint, CreateTableTableIndex));
+                Choice(CreateTableColumnDefinition, CreateTableComputedColumn, CreateTableColumnSet, CreateTableConstraint, CreateTableTableIndex, CreateTablePeriodClause));
 
             gb.Rule(CreateTableColumnDefinition).CanBe(SchemaDdlIdentifierTerm, TypeSpec, Optional(CreateTableColumnOptionList));
             gb.Rule(CreateTableColumnOptionList).Repeat(OneOrMore(CreateTableColumnOption));
@@ -222,7 +220,7 @@ namespace DSLKIT.GrammarExamples.MsSql
                 .CanBe("PARTITION", "=", AlterIndexPartitionSelector)
                 .Or(Optional("PARTITION", "=", AlterIndexPartitionSelector), "WITH", Parens(IndexOptionList));
             gb.Rule(AlterIndexResumeSpec).CanBe("WITH", Parens(IndexOptionList));
-            gb.Rule(AlterIndexPartitionSelector).CanBe(Expression);
+            gb.Rule(AlterIndexPartitionSelector).CanBe(Choice("ALL", Expression));
         }
 
         public static void BuildDatabaseGrammar(

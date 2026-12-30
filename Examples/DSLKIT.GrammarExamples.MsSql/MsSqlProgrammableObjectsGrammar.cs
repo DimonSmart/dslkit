@@ -25,7 +25,7 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(CreateProcName).CanBe(QualifiedName, Optional(";", number));
 
-            gb.Rule(CreateProcSignatureParameterListOpt).CanBe(Optional(CreateProcParameterList));
+            gb.Rule(CreateProcSignatureParameterListOpt).CanBe(Optional(Choice(CreateProcParameterList, Parens(CreateProcParameterList))));
             gb.Rule(CreateProcSignatureWithClauseOpt).CanBe(Optional(CreateProcWithClause));
             gb.Rule(CreateProcSignatureForReplicationOpt).CanBe(Optional(CreateProcForReplicationClause));
             gb.Rule(CreateProcSignature).CanBe(CreateProcName, CreateProcSignatureParameterListOpt, CreateProcSignatureWithClauseOpt, CreateProcSignatureForReplicationOpt);
