@@ -81,6 +81,7 @@ Run `dotnet run --project CopyDsl`. The example recognizes a comma-separated lis
 | `Many(item)`, `OneOrMore(item)` | Zero or more / one or more |
 | `SeparatedBy(",", item)` | Delimited list; optional minimum occurrence count (0 or 1) |
 | `list.Repeat(SeparatedBy(",", item))` | Named list rule |
+| `list.Repeat<MyItem>(SeparatedBy(",", item))` | Named list rule with a flat typed AST list |
 | `rule.Ast<MyNode>()` | Default AST binding for a rule |
 | `rule.CanBe(a).As<MyNode>().Or(b)` | AST binding for one authored alternative |
 

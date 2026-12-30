@@ -50,6 +50,19 @@ public sealed class GrammarRuleBuilder : INonTerminal
         return this;
     }
 
+    /// <summary>Defines a named list and binds its single-symbol items to a flat typed AST list.</summary>
+    public GrammarRuleBuilder Repeat<TItem>(RepetitionRulePattern pattern) where TItem : class, IAstNode
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        if (pattern.Terms.Length != 1 || pattern.Terms[0] is not (INonTerminal or ITerminal or string or Enum))
+            throw new ArgumentException("A typed AST list requires one item rule or terminal.", nameof(pattern));
+
+        _lastAlternatives = _grammarBuilder.DefineRepetition(Symbol, pattern,
+            (production, kind) => _grammarBuilder.BindAst(production,
+                new AstNodeBinding(context => AstListNode<TItem>.FromRepetition(context, kind))));
+        return this;
+    }
+
     /// <summary>Sets the default AST binding for all alternatives of this rule.</summary>
     public GrammarRuleBuilder Ast<TAst>() where TAst : IAstNode
     {
@@ -80,3 +93,5 @@ public sealed class GrammarRuleBuilder : INonTerminal
 
     public override string ToString() => Name;
 }
+
+internal enum RepetitionProductionKind { Empty, Single, Append, Forward }
