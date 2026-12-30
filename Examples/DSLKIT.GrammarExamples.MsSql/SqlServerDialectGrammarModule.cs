@@ -27,7 +27,7 @@ namespace DSLKIT.GrammarExamples.MsSql
         {
             statementRegistry.AddRange(
                 BulkInsertStatement, CreateSecurityPolicyStatement, AlterSecurityPolicyStatement,
-                MergeStatement);
+                MergeStatement, CreateSequenceStatement, AlterSequenceStatement, DropSequenceStatement);
 
             if (context.HasFeature(MsSqlDialectFeatures.SynapseExtensions))
             {
@@ -52,6 +52,7 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(FunctionCall).CanBe("::", QualifiedName, Parens(FunctionArgumentList));
 
             MsSqlExtensionsGrammar.BuildBulkInsertGrammar(gb);
+            MsSqlSchemaDdlGrammar.BuildSequenceGrammar(context);
 
             if (context.HasFeature(MsSqlDialectFeatures.GraphExtensions))
             {
