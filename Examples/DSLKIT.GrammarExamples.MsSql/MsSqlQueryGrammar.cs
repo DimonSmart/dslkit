@@ -81,12 +81,24 @@ namespace DSLKIT.GrammarExamples.MsSql
                     Choice(GroupByItemList, Seq("ALL", Choice(QuerySpecificationGroupByExpressionList, Parens()))),
                     QuerySpecificationHavingOpt);
             }
-            gb.Rule(QuerySpecification).OneOf(
-                [SelectCore], [SelectCore, QuerySpecificationWhereClause],
-                [SelectCore, "HAVING", SearchCondition],
-                [SelectCore, QuerySpecificationWhereClause, "HAVING", SearchCondition],
-                [SelectCore, QuerySpecificationGroupByClause],
-                [SelectCore, QuerySpecificationWhereClause, QuerySpecificationGroupByClause]);
+            if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
+            {
+                gb.Rule(QuerySpecification).OneOf(
+                    [SelectCore], [SelectCore, QuerySpecificationWhereClause],
+                    [SelectCore, "HAVING", SearchCondition],
+                    [SelectCore, QuerySpecificationWhereClause, "HAVING", SearchCondition],
+                    [SelectCore, QuerySpecificationGroupByClause],
+                    [SelectCore, QuerySpecificationWhereClause, QuerySpecificationGroupByClause]);
+            }
+            else
+            {
+                gb.Rule(WindowClause).CanBe("WINDOW", WindowDefinitionList);
+                gb.Rule(WindowDefinitionList).Repeat(SeparatedBy(",", WindowDefinition));
+                gb.Rule(WindowDefinition).CanBe(StrictIdentifierTerm, "AS", Parens(OverSpec));
+                gb.Rule(QuerySpecification).CanBe(SelectCore, Optional(QuerySpecificationWhereClause),
+                    Choice(Seq(), Seq("HAVING", SearchCondition), QuerySpecificationGroupByClause),
+                    Optional(WindowClause));
+            }
 
             gb.Rule(SetQuantifier).CanBe(Choice("ALL", "DISTINCT"));
 
@@ -99,6 +111,8 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(SelectList).CanBe(SelectItemList);
             gb.Rule(SelectItemList).Repeat(SeparatedBy(",", SelectItem));
             gb.Rule(QueryAliasTerm).CanBe(Choice(StrictIdentifierTerm, "RESULT"));
+            if (!context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
+                gb.Rule(QueryAliasTerm).CanBe("WINDOW");
             gb.Rule(SelectItem).OneOf(
                 ["*"], [Expression, Choice("AS", Seq()), Choice(QueryAliasTerm, stringLiteral)], [Expression],
                 [QualifiedName, ".", "*"], [VariableReference, Choice("=", CompoundAssignOp), Expression],
