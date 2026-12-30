@@ -126,9 +126,19 @@ namespace DSLKIT.GrammarExamples.MsSql
 
             gb.Rule(ExpressionList).Repeat(SeparatedBy(",", Expression));
             gb.Rule(GroupingSetList).Repeat(SeparatedBy(",", GroupingSet));
-            gb.Rule(GroupingSet)
-                .CanBe(Parens(ExpressionList))
-                .Or(Parens());
+            if (context.HasFeature(MsSqlDialectFeatures.SnowflakeCompat))
+            {
+                gb.Rule(GroupingSet).CanBe(Parens(ExpressionList)).Or(Parens());
+            }
+            else
+            {
+                gb.Rule(GroupingTuple).CanBe(Parens(Expression, ",", ExpressionList));
+                gb.Rule(GroupingRollupCubeList).Repeat(SeparatedBy(",", Choice(Expression, GroupingTuple)));
+                gb.Rule(GroupingRollupCube).OneOf(
+                    ["ROLLUP", Parens(GroupingRollupCubeList)], ["CUBE", Parens(GroupingRollupCubeList)]);
+                gb.Rule(ContextualIdentifierTerm).CanBe(Choice("ROLLUP", "CUBE"));
+                gb.Rule(GroupingSet).CanBe(Choice(Expression, GroupingTuple, GroupingRollupCube, Parens()));
+            }
 
 
             gb.Rule(StrictIdentifierTerm).CanBe(Choice(identifier, bracketIdentifier, quotedIdentifier, tempIdentifier, sqlcmdVariable));
