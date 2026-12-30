@@ -54,6 +54,8 @@ namespace DSLKIT.Terminals
         private bool _keywordIgnoreCase;
         private bool _strictConflicts;
         private Type? _enumSymbolType;
+        private IdentifierTerminal? _contextualIdentifier;
+        private HashSet<string>? _contextualKeywords;
 
         internal INonTerminal GetOrAddNonTerminal(string nonTerminalName)
         {
@@ -139,6 +141,19 @@ namespace DSLKIT.Terminals
         public GrammarBuilder WithGrammarName(string name)
         {
             _name = name;
+            return this;
+        }
+
+        /// <summary>
+        /// Allows the named, registered keywords to act as identifiers only when the parser
+        /// has no action for the original keyword. Does not add productions or lexical tokens.
+        /// </summary>
+        public GrammarBuilder WithContextualKeywords(IdentifierTerminal identifier, IEnumerable<string> keywords)
+        {
+            ArgumentNullException.ThrowIfNull(identifier);
+            ArgumentNullException.ThrowIfNull(keywords);
+            _contextualIdentifier = (IdentifierTerminal)AddTerminalBody(identifier);
+            _contextualKeywords = new HashSet<string>(keywords, _keywordIgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
             return this;
         }
 
@@ -272,7 +287,15 @@ namespace DSLKIT.Terminals
                 translationTable,
                 actionAndGotoTable,
                 _eof,
-                astBindings);
+                astBindings)
+            {
+                ContextualKeywords = _contextualIdentifier is null || _contextualKeywords is null
+                    ? null
+                    : new System.Collections.ObjectModel.ReadOnlyDictionary<KeywordTerminal, IdentifierTerminal>(
+                        _terminals.Values.OfType<KeywordTerminal>()
+                            .Where(keyword => _contextualKeywords.Contains(keyword.Name))
+                            .ToDictionary(keyword => keyword, _ => _contextualIdentifier))
+            };
         }
 
         private INonTerminal GetRootNonTerminal(string? rootProductionName)

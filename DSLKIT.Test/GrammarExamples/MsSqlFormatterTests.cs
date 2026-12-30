@@ -72,6 +72,19 @@ namespace DSLKIT.Test.GrammarExamples
         }
 
         [Fact]
+        public void TryFormat_ContextualIdentifierPreservesCaseAndComment()
+        {
+            const string sql = "use /* database */ pAtH;";
+            var result = ModernMsSqlFormatter.TryFormat(sql, new SqlFormattingOptions
+            {
+                KeywordCase = SqlKeywordCase.Upper
+            });
+            result.IsSuccess.Should().BeTrue();
+            result.FormattedSql.Should().Contain("USE").And.Contain("pAtH").And.Contain("/* database */");
+            ModernMsSqlGrammarExample.ParseBatch(result.FormattedSql!).IsSuccess.Should().BeTrue();
+        }
+
+        [Fact]
         public void TryFormat_ShouldApplyStage1Settings()
         {
             const string sourceSql = "SELECT(a) AS A,b AS B FROM dbo.t AS t WHERE a=1";

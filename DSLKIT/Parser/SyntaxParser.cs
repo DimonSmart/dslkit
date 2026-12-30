@@ -13,9 +13,11 @@ namespace DSLKIT.Parser
         private readonly IGrammar _grammar;
         private readonly IntParserDiagnosticsData _diagnostics;
         private readonly IntParserTables _tables;
+        private readonly IReadOnlyDictionary<KeywordTerminal, IdentifierTerminal>? _fallbacks;
 
         public SyntaxParser(IGrammar grammar)
         {
+            _fallbacks = grammar.ContextualKeywords;
             _grammar = grammar;
             var runtimeData = RuntimeDataCache.GetValue(grammar, IntParserRuntimeData.Create);
             _tables = runtimeData.Tables;
@@ -59,7 +61,18 @@ namespace DSLKIT.Parser
                 var encodedAction = _tables.ActionTable.GetActionCode(currentStateId, terminalId);
                 if (encodedAction == IntParserActionEncoding.Error)
                 {
-                    return BuildNoActionResult(currentToken, currentStateId, output);
+                    if (_fallbacks is null || terminal is not KeywordTerminal keyword ||
+                        !_fallbacks.TryGetValue(keyword, out var fallback) ||
+                        !_tables.TryGetTerminalId(fallback, out var fallbackId))
+                        return BuildNoActionResult(currentToken, currentStateId, output);
+                    encodedAction = _tables.ActionTable.GetActionCode(currentStateId, fallbackId);
+                    if (encodedAction == IntParserActionEncoding.Error)
+                        return BuildNoActionResult(currentToken, currentStateId, output);
+                    // Reductions do not consume the input. Reconsider the original keyword
+                    // in the next state; reinterpret its token only when actually shifting.
+                    if (encodedAction > IntParserActionEncoding.Error)
+                        currentToken = new StringToken(currentToken.Position, currentToken.Length,
+                            currentToken.OriginalString, currentToken.OriginalString, fallback, currentToken.Trivia);
                 }
 
                 if (encodedAction == IntParserActionEncoding.Accept)

@@ -15,7 +15,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateTriggerFireClause).CanBe("INSTEAD", "OF", CreateTriggerEventList);
 
             gb.Rule(CreateTriggerEventList).Repeat(SeparatedBy(",", CreateTriggerEvent));
-            gb.Rule(CreateTriggerEvent).CanBe(Choice(StrictIdentifierTerm, "INSERT", "UPDATE", "DELETE"));
+            gb.Rule(CreateTriggerEvent).CanBe(Choice("INSERT", "UPDATE", "DELETE"));
+
+            gb.Rule(CreateDdlTriggerFireClause).CanBe(Choice("FOR", "AFTER"), CreateDdlTriggerEventList);
+            gb.Rule(CreateDdlTriggerEventList).Repeat(SeparatedBy(",", StrictIdentifierTerm));
 
             gb.Rule(CreateTriggerWithOptionList).Repeat(SeparatedBy(",", CreateTriggerWithOption));
             gb.Rule(CreateTriggerWithOption).CanBe(
@@ -27,10 +30,10 @@ namespace DSLKIT.GrammarExamples.MsSql
             gb.Rule(CreateTriggerStatement).CanBe(
                 CreateTriggerHead, QualifiedName, "ON", QualifiedName, Optional("WITH", CreateTriggerWithOptionList),
                 CreateTriggerFireClause, "NOT", "FOR", "REPLICATION", "AS", CreateProcBodyBlock);
-            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "ALL", "SERVER", CreateTriggerFireClause, "AS", CreateProcBodyBlock);
-            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "DATABASE", CreateTriggerFireClause, "AS", CreateProcBodyBlock);
-            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "ALL", "SERVER", "WITH", CreateTriggerWithOptionList, CreateTriggerFireClause, "AS", CreateProcBodyBlock);
-            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "DATABASE", "WITH", CreateTriggerWithOptionList, CreateTriggerFireClause, "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "ALL", "SERVER", CreateDdlTriggerFireClause, "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "DATABASE", CreateDdlTriggerFireClause, "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "ALL", "SERVER", "WITH", CreateTriggerWithOptionList, CreateDdlTriggerFireClause, "AS", CreateProcBodyBlock);
+            gb.Rule(CreateTriggerStatement).CanBe(CreateTriggerHead, QualifiedName, "ON", "DATABASE", "WITH", CreateTriggerWithOptionList, CreateDdlTriggerFireClause, "AS", CreateProcBodyBlock);
 
             gb.Rule(DropTriggerStatement).CanBe("DROP", "TRIGGER", Optional(DropIfExistsClause), QualifiedName);
             gb.Rule(DropTriggerStatement).CanBe("DROP", "TRIGGER", Optional(DropIfExistsClause), QualifiedName, "ON", "DATABASE");
